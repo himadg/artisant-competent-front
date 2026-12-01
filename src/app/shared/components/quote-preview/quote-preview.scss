@@ -89,6 +89,7 @@
 
 .quote-preview-table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
   font-size: 0.8125rem;
 
@@ -102,6 +103,14 @@
   th {
     background-color: #f9fafb;
     font-weight: 600;
+  }
+
+  // Description : seule colonne de largeur variable, les autres colonnes (chiffres) se partagent le
+  // reste à parts égales — `overflow-wrap` évite qu'un mot sans espace ne fasse déborder le tableau.
+  th:first-child,
+  td:first-child {
+    width: 40%;
+    overflow-wrap: anywhere;
   }
 
   td:not(:first-child),

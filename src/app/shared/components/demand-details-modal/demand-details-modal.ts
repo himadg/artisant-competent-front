@@ -41,9 +41,11 @@ export class DemandDetailsModal {
 
   readonly startingConversation = signal(false);
 
-  /** Le bouton "envoyer un message" n'a de sens que pour un pro faisant partie des destinataires de la demande. */
+  /** Le bouton "envoyer un message" n'a de sens que pour un pro faisant partie des destinataires de
+   * la demande tant qu'elle est disponible. */
   canProSendMessage(demand: DemandDetail | undefined): boolean {
-    if (!demand || this.canEdit() || this.authService.currentUser()?.role?.code !== 'PROFESSIONAL') return false;
+    if (!demand || this.canEdit() || demand.missionStatus !== null) return false;
+    if (this.authService.currentUser()?.role?.code !== 'PROFESSIONAL') return false;
     const professionalProfileId = this.authService.currentUser()?.professionalProfile?.id;
     return !!professionalProfileId && demand?.professionals.some((p) => p.id === professionalProfileId);
   }

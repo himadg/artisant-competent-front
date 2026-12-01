@@ -695,7 +695,7 @@
       "successMessage": "Les professionnels sélectionnés ont bien reçu votre demande.",
       "error": "Une erreur est survenue. Veuillez réessayer ultérieurement ou actualiser."
     },
-    "createSuccess": "Votre demande a bien été envoyée aux professionnels.",
+    "createSuccess": "Votre demande a bien été envoyée aux professionnels. Vous pouvez la retrouver depuis votre espace personnel.",
     "photosUploadFailed": "Votre demande a été créée mais les photos n'ont pas pu être envoyées. Vous pouvez les ajouter depuis votre espace.",
     "addressNotFound": "Nous n'avons pas pu localiser cette adresse. Réessayez en sélectionnant une adresse dans les suggestions.",
     "detail": {
@@ -4003,7 +4003,7 @@
       "s5": "<h3>5. Propriété intellectuelle</h3><p>Sauf mention contraire, les éléments composant le site (textes, éléments graphiques, logos, marques, photographies, illustrations, vidéos, bases de données et présentation) sont protégés par les droits de propriété intellectuelle et appartiennent à ARTISAN COMPÉTENT ou à leurs titulaires respectifs. Toute reproduction, représentation, adaptation ou exploitation sans autorisation préalable lorsqu'elle est requise est interdite.</p>",
       "s6": "<h3>6. Responsabilité et disponibilité</h3><p>ARTISAN COMPÉTENT s'efforce de fournir des informations exactes et de maintenir le site accessible. Des interruptions peuvent intervenir pour maintenance, mise à jour ou en raison d'événements indépendants de sa volonté. Les rôles, obligations et limites de responsabilité de la plateforme, des particuliers et des professionnels sont précisés dans les documents contractuels applicables.</p>",
       "s7": "<h3>7. Liens hypertextes</h3><p>Le site peut contenir des liens vers des sites ou services de tiers. ARTISAN COMPÉTENT ne contrôle pas nécessairement ces ressources externes et ne saurait être tenue responsable de leur contenu ou de leurs pratiques.</p>",
-      "s8": "<h3>8. Médiation de la consommation</h3><p>Lorsque les dispositions relatives à la médiation de la consommation sont applicables, le consommateur peut recourir gratuitement au médiateur de la consommation dont relève ARTISAN COMPÉTENT, après une réclamation écrite préalable à la société et conformément aux conditions légales.</p><ul><li><strong>Médiateur :</strong> [À CONFIRMER — DÉNOMINATION JURIDIQUE ET ADRESSE EXACTES]</li><li><strong>Site internet :</strong> [À COMPLÉTER]</li><li><strong>Adresse postale :</strong> [À COMPLÉTER]</li></ul>",
+      "s8": "<h3>8. Médiation de la consommation</h3><p>Lorsque les dispositions relatives à la médiation de la consommation sont applicables, le consommateur peut recourir gratuitement au médiateur de la consommation dont relève ARTISAN COMPÉTENT, après une réclamation écrite préalable à la société et conformément aux conditions légales.</p><ul><li><strong>Médiateur :</strong> CM2C — Centre de la Médiation de la Consommation de Conciliateurs de Justice</li><li><strong>Site internet :</strong> <a href=\"https://www.cm2c.net\" target=\"_blank\" rel=\"noopener\">www.cm2c.net</a></li><li><strong>Adresse postale :</strong> 49 rue de Ponthieu, 75008 Paris</li></ul>",
       "s9": "<h3>9. Documents contractuels et contact</h3><p>Les conditions d'utilisation, de vente et d'annulation sont détaillées dans les CGU, les CGV et la Politique d'annulation accessibles sur le site. Pour toute question, consultez notre <a href=\"/contact\">formulaire de contact</a> ou écrivez-nous à contact@artisancompetent.com.</p>"
     },
     "withdrawalRight": {

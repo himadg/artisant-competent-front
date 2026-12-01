@@ -695,7 +695,7 @@
       "successMessage": "The selected professionals have received your request.",
       "error": "An error occurred. Please try again later or refresh."
     },
-    "createSuccess": "Your request has been successfully sent to the professionals.",
+    "createSuccess": "Your request has been successfully sent to the professionals. You can find it from your personal space.",
     "photosUploadFailed": "Your request was created but the photos could not be uploaded. You can add them from your dashboard.",
     "addressNotFound": "We couldn't locate this address. Please try again by selecting an address from the suggestions.",
     "detail": {
@@ -4003,7 +4003,7 @@
       "s5": "<h3>5. Intellectual property</h3><p>Unless otherwise stated, the elements making up the site (text, graphic elements, logos, trademarks, photographs, illustrations, videos, databases and layout) are protected by intellectual property rights and belong to ARTISAN COMPÉTENT or their respective owners. Any reproduction, representation, adaptation or use without prior authorisation, where required, is prohibited.</p>",
       "s6": "<h3>6. Liability and availability</h3><p>ARTISAN COMPÉTENT strives to provide accurate information and to keep the site accessible. Interruptions may occur for maintenance, updates, or due to events beyond its control. The roles, obligations and limits of liability of the platform, individuals and professionals are set out in the applicable contractual documents.</p>",
       "s7": "<h3>7. Hyperlinks</h3><p>The site may contain links to third-party sites or services. ARTISAN COMPÉTENT does not necessarily control these external resources and cannot be held liable for their content or practices.</p>",
-      "s8": "<h3>8. Consumer mediation</h3><p>Where consumer mediation provisions apply, the consumer may have free recourse to the consumer mediator ARTISAN COMPÉTENT falls under, after a prior written complaint to the company and in accordance with the legal conditions.</p><ul><li><strong>Mediator:</strong> [TO BE CONFIRMED — EXACT LEGAL NAME AND ADDRESS]</li><li><strong>Website:</strong> [TO BE COMPLETED]</li><li><strong>Postal address:</strong> [TO BE COMPLETED]</li></ul>",
+      "s8": "<h3>8. Consumer mediation</h3><p>Where consumer mediation provisions apply, the consumer may have free recourse to the consumer mediator ARTISAN COMPÉTENT falls under, after a prior written complaint to the company and in accordance with the legal conditions.</p><ul><li><strong>Mediator:</strong> CM2C — Centre de la Médiation de la Consommation de Conciliateurs de Justice</li><li><strong>Website:</strong> <a href=\"https://www.cm2c.net\" target=\"_blank\" rel=\"noopener\">www.cm2c.net</a></li><li><strong>Postal address:</strong> 49 rue de Ponthieu, 75008 Paris, France</li></ul>",
       "s9": "<h3>9. Contractual documents and contact</h3><p>The terms of use, sale and cancellation are detailed in the GTU, GTS and Cancellation Policy available on the site. For any question, see our <a href=\"/contact\">contact form</a> or email us at contact@artisancompetent.com.</p>"
     },
     "withdrawalRight": {
