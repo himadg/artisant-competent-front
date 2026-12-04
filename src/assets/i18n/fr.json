@@ -626,7 +626,9 @@
     "bottomNavigation": "Navigation basse",
     "avatar": "Avatar",
     "back": "Retour",
-    "today": "Aujourd'hui"
+    "today": "Aujourd'hui",
+    "edit": "Modifier",
+    "remove": "Retirer"
   },
   "docModal": {
     "defaultTitle": "Aperçu du document",
@@ -638,6 +640,7 @@
   "mission": {
     "tabs": {
       "infos": "Infos",
+      "entryState": "État des lieux",
       "suivi": "Suivi",
       "documents": "Documents"
     },
@@ -654,6 +657,29 @@
       "submit": "Envoyer le signalement",
       "success": "Signalement envoyé — notre équipe va examiner votre dossier.",
       "error": "Le signalement a échoué. Veuillez réessayer."
+    },
+    "attachments": {
+      "file": "Fichier",
+      "fileAlt": "Fichier {{ index }}"
+    },
+    "entryState": {
+      "draftPro": "Décrivez l'état du chantier avant le début des travaux (pièce par pièce si besoin), puis soumettez l'état des lieux au client pour qu'il le valide avec vous sur place.",
+      "draftOther": "Le professionnel rédige l'état des lieux d'entrée. Il vous le soumettra pour validation sur place avant le début des travaux.",
+      "pendingClient": "Le professionnel vous a soumis l'état des lieux d'entrée. Vérifiez-le avec lui, puis validez-le ou contestez-le pour qu'il le corrige.",
+      "pendingOther": "État des lieux soumis au client, en attente de sa validation.",
+      "validated": "État des lieux validé par le client le {{ date }}. Il ne peut plus être modifié.",
+      "empty": "Aucun élément pour le moment",
+      "add": "Ajouter un élément",
+      "textLabel": "Description de l'état constaté",
+      "placeholder": "Ex. : Salon — parquet rayé près de la fenêtre, plinthe décollée",
+      "addFile": "Ajouter un fichier",
+      "submit": "Soumettre au client",
+      "validate": "Valider l'état des lieux",
+      "contest": "Contester",
+      "validateConfirm": "Une fois validé, l'état des lieux ne pourra plus être modifié. Confirmer la validation ?",
+      "deleteConfirm": "Êtes-vous sûr de vouloir supprimer cet élément ? Cette action est irréversible.",
+      "error": "L'opération a échoué. Veuillez réessayer.",
+      "photoUploadError": "L'élément a été enregistré, mais l'ajout des fichiers a échoué. Vous pourrez réessayer en le modifiant."
     },
     "followUp": {
       "add": "Ajouter une prestation quotidienne",

@@ -1,12 +1,23 @@
-import { ChangeDetectionStrategy, Component, CUSTOM_ELEMENTS_SCHEMA, computed, inject, resource, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  CUSTOM_ELEMENTS_SCHEMA,
+  computed,
+  inject,
+  resource,
+  signal,
+} from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { MissionService } from '../../../core/services/mission.service';
-import { ALLOWED_DOCUMENT_TYPES, isFileTypeAllowed } from '../../../core/utils/file-types';
+import { MissionEntryStateService } from '../../../core/services/mission-entry-state.service';
+import { StagedFiles } from '../../../core/utils/staged-files';
 import { MissionFollowUpEntry } from '../../interfaces/mission';
+import { MissionEntryStateItem } from '../../interfaces/mission-entry-state';
 import { PreviewDocument } from '../../interfaces/preview-document';
+import { AttachmentGrid } from '../attachment-grid/attachment-grid';
 import { DocCard } from '../doc-card/doc-card';
 import { DocModal } from '../doc-modal/doc-modal';
 import { InlineEditActions } from '../inline-edit-actions/inline-edit-actions';
@@ -20,28 +31,31 @@ function toDateInputValue(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
-/** Les images sont converties en `.webp` à l'upload, les PDF gardent leur extension —
- * cf. `StorageService.processAndUpload` côté back. */
-function isPdfKey(key: string): boolean {
-  return key.endsWith('.pdf');
-}
-
-type MissionTab = 'infos' | 'suivi' | 'documents';
+type MissionTab = 'infos' | 'entryState' | 'suivi' | 'documents';
 
 @Component({
   selector: 'mission-detail',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, RouterLink, TranslocoModule, DocCard, DocModal, InlineEditActions, UserAvatar, LocalizedDatePipe],
+  imports: [
+    CommonModule,
+    RouterLink,
+    TranslocoModule,
+    AttachmentGrid,
+    DocCard,
+    DocModal,
+    InlineEditActions,
+    UserAvatar,
+    LocalizedDatePipe,
+  ],
   templateUrl: './mission-detail.html',
   styleUrl: './mission-detail.scss',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class MissionDetailComponent {
-  readonly isPdfKey = isPdfKey;
-
   private readonly route = inject(ActivatedRoute);
   private readonly missionService = inject(MissionService);
+  private readonly entryStateService = inject(MissionEntryStateService);
   private readonly flashMessage = inject(FlashMessageService);
   private readonly authService = inject(AuthService);
   private readonly transloco = inject(TranslocoService);
@@ -68,6 +82,13 @@ export class MissionDetailComponent {
     return !!professionalProfileId && professionalProfileId === recipientId;
   });
 
+  readonly isClient = computed(() => {
+    const mission = this.missionResource.value();
+    if (!mission || this.isProfessional()) return false;
+    const professionalProfileId = this.authService.currentUser()?.professionalProfile?.id;
+    return !professionalProfileId || professionalProfileId !== mission.cmodProfile?.id;
+  });
+
   readonly followUpResource = resource({
     params: this.missionId,
     loader: ({ params }) => this.missionService.getFollowUp(params),
@@ -85,48 +106,27 @@ export class MissionDetailComponent {
     this.docToPreview.set({ url, title: label });
   }
 
+  openAttachment(url: string): void {
+    this.openDoc(url, this.transloco.translate('mission.attachments.file'));
+  }
+
   // ── Suivi : ajout d'une entrée ───────────────────────────────────────────
   readonly addingEntry = signal(false);
   readonly newEntryNote = signal('');
   readonly newEntryDate = signal(toDateInputValue(new Date()));
   readonly savingEntry = signal(false);
-  readonly newEntryPhotoFiles = signal<File[]>([]);
-  readonly newEntryPhotoPreviews = signal<string[]>([]);
+  readonly newEntryFiles = new StagedFiles();
 
   startAddEntry(): void {
     this.newEntryNote.set('');
     this.newEntryDate.set(toDateInputValue(new Date()));
-    this.newEntryPhotoFiles.set([]);
-    this.newEntryPhotoPreviews.set([]);
+    this.newEntryFiles.clear();
     this.addingEntry.set(true);
   }
 
   cancelAddEntry(): void {
-    for (const url of this.newEntryPhotoPreviews()) URL.revokeObjectURL(url);
-    this.newEntryPhotoFiles.set([]);
-    this.newEntryPhotoPreviews.set([]);
+    this.newEntryFiles.clear();
     this.addingEntry.set(false);
-  }
-
-  async onAddNewEntryPhotoFile(event: Event): Promise<void> {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    input.value = '';
-    if (!file) return;
-
-    if (!(await isFileTypeAllowed(file, ALLOWED_DOCUMENT_TYPES))) {
-      this.flashMessage.set({ type: 'error', key: 'mission.followUp.invalidFormat' });
-      return;
-    }
-
-    this.newEntryPhotoFiles.update((files) => [...files, file]);
-    this.newEntryPhotoPreviews.update((urls) => [...urls, URL.createObjectURL(file)]);
-  }
-
-  removeNewEntryPhoto(index: number): void {
-    URL.revokeObjectURL(this.newEntryPhotoPreviews()[index]);
-    this.newEntryPhotoFiles.update((files) => files.filter((_, i) => i !== index));
-    this.newEntryPhotoPreviews.update((urls) => urls.filter((_, i) => i !== index));
   }
 
   /** Le texte prime sur les photos : un échec d'upload ne doit jamais empêcher
@@ -142,19 +142,9 @@ export class MissionDetailComponent {
         note,
         date: new Date(date).toISOString(),
       });
-
-      const files = this.newEntryPhotoFiles();
-      if (files.length > 0) {
-        try {
-          await this.missionService.uploadFollowUpPhotos(this.missionId(), entry.id, files);
-        } catch {
-          this.flashMessage.set({ type: 'warning', key: 'mission.followUp.photoUploadError' });
-        }
-      }
-
-      for (const url of this.newEntryPhotoPreviews()) URL.revokeObjectURL(url);
-      this.newEntryPhotoFiles.set([]);
-      this.newEntryPhotoPreviews.set([]);
+      await this.uploadStaged(this.newEntryFiles, 'mission.followUp.photoUploadError', (files) =>
+        this.missionService.uploadFollowUpPhotos(this.missionId(), entry.id, files),
+      );
       this.followUpResource.reload();
       this.addingEntry.set(false);
     } catch {
@@ -169,43 +159,18 @@ export class MissionDetailComponent {
   readonly editEntryNote = signal('');
   readonly editEntryDate = signal('');
   readonly savingEditEntry = signal(false);
-  readonly editEntryPhotoFiles = signal<File[]>([]);
-  readonly editEntryPhotoPreviews = signal<string[]>([]);
+  readonly editEntryFiles = new StagedFiles();
 
   startEditEntry(entry: MissionFollowUpEntry): void {
     this.editingEntryId.set(entry.id);
     this.editEntryNote.set(entry.note ?? '');
     this.editEntryDate.set(entry.date ? toDateInputValue(new Date(entry.date)) : toDateInputValue(new Date()));
-    this.editEntryPhotoFiles.set([]);
-    this.editEntryPhotoPreviews.set([]);
+    this.editEntryFiles.clear();
   }
 
   cancelEditEntry(): void {
-    for (const url of this.editEntryPhotoPreviews()) URL.revokeObjectURL(url);
-    this.editEntryPhotoFiles.set([]);
-    this.editEntryPhotoPreviews.set([]);
+    this.editEntryFiles.clear();
     this.editingEntryId.set(null);
-  }
-
-  async onAddEditEntryPhotoFile(event: Event): Promise<void> {
-    const input = event.target as HTMLInputElement;
-    const file = input.files?.[0];
-    input.value = '';
-    if (!file) return;
-
-    if (!(await isFileTypeAllowed(file, ALLOWED_DOCUMENT_TYPES))) {
-      this.flashMessage.set({ type: 'error', key: 'mission.followUp.invalidFormat' });
-      return;
-    }
-
-    this.editEntryPhotoFiles.update((files) => [...files, file]);
-    this.editEntryPhotoPreviews.update((urls) => [...urls, URL.createObjectURL(file)]);
-  }
-
-  removeEditEntryPhoto(index: number): void {
-    URL.revokeObjectURL(this.editEntryPhotoPreviews()[index]);
-    this.editEntryPhotoFiles.update((files) => files.filter((_, i) => i !== index));
-    this.editEntryPhotoPreviews.update((urls) => urls.filter((_, i) => i !== index));
   }
 
   /** Même logique que `saveNewEntry` : le texte est validé indépendamment de l'upload des photos. */
@@ -220,19 +185,9 @@ export class MissionDetailComponent {
         note,
         date: new Date(date).toISOString(),
       });
-
-      const files = this.editEntryPhotoFiles();
-      if (files.length > 0) {
-        try {
-          await this.missionService.uploadFollowUpPhotos(this.missionId(), entryId, files);
-        } catch {
-          this.flashMessage.set({ type: 'warning', key: 'mission.followUp.photoUploadError' });
-        }
-      }
-
-      for (const url of this.editEntryPhotoPreviews()) URL.revokeObjectURL(url);
-      this.editEntryPhotoFiles.set([]);
-      this.editEntryPhotoPreviews.set([]);
+      await this.uploadStaged(this.editEntryFiles, 'mission.followUp.photoUploadError', (files) =>
+        this.missionService.uploadFollowUpPhotos(this.missionId(), entryId, files),
+      );
       this.followUpResource.reload();
       this.editingEntryId.set(null);
     } catch {
@@ -242,6 +197,23 @@ export class MissionDetailComponent {
     }
   }
 
+  /** Upload des fichiers en attente après enregistrement du texte — un échec n'annule pas le texte. */
+  private async uploadStaged(
+    staged: StagedFiles,
+    warningKey: string,
+    upload: (files: File[]) => Promise<unknown>,
+  ): Promise<void> {
+    const files = staged.files();
+    if (files.length > 0) {
+      try {
+        await upload(files);
+      } catch {
+        this.flashMessage.set({ type: 'warning', key: warningKey });
+      }
+    }
+    staged.clear();
+  }
+
   deleteEntry(entryId: string): void {
     if (!confirm(this.transloco.translate('mission.followUp.deleteConfirm'))) return;
 
@@ -249,5 +221,117 @@ export class MissionDetailComponent {
       .deleteFollowUpEntry(this.missionId(), entryId)
       .then(() => this.followUpResource.reload())
       .catch(() => this.flashMessage.set({ type: 'error', key: 'mission.followUp.error' }));
+  }
+
+  // ── État des lieux d'entrée ──────────────────────────────────────────────
+  readonly entryStateResource = resource({
+    params: this.missionId,
+    loader: ({ params }) => this.entryStateService.get(params),
+  });
+
+  readonly canEditEntryState = computed(
+    () => this.isProfessional() && this.entryStateResource.value()?.status === 'DRAFT',
+  );
+
+  readonly addingStateItem = signal(false);
+  readonly newStateItemText = signal('');
+  readonly savingStateItem = signal(false);
+  readonly newStateItemFiles = new StagedFiles();
+
+  startAddStateItem(): void {
+    this.newStateItemText.set('');
+    this.newStateItemFiles.clear();
+    this.addingStateItem.set(true);
+  }
+
+  cancelAddStateItem(): void {
+    this.newStateItemFiles.clear();
+    this.addingStateItem.set(false);
+  }
+
+  async saveNewStateItem(): Promise<void> {
+    const text = this.newStateItemText().trim();
+    if (!text) return;
+
+    this.savingStateItem.set(true);
+    try {
+      const item = await this.entryStateService.createItem(this.missionId(), text);
+      await this.uploadStaged(this.newStateItemFiles, 'mission.entryState.photoUploadError', (files) =>
+        this.entryStateService.uploadItemPhotos(this.missionId(), item.id, files),
+      );
+      this.entryStateResource.reload();
+      this.addingStateItem.set(false);
+    } catch {
+      this.flashMessage.set({ type: 'error', key: 'mission.entryState.error' });
+    } finally {
+      this.savingStateItem.set(false);
+    }
+  }
+
+  readonly editingStateItemId = signal<string | null>(null);
+  readonly editStateItemText = signal('');
+  readonly savingEditStateItem = signal(false);
+  readonly editStateItemFiles = new StagedFiles();
+
+  startEditStateItem(item: MissionEntryStateItem): void {
+    this.editingStateItemId.set(item.id);
+    this.editStateItemText.set(item.text);
+    this.editStateItemFiles.clear();
+  }
+
+  cancelEditStateItem(): void {
+    this.editStateItemFiles.clear();
+    this.editingStateItemId.set(null);
+  }
+
+  async saveEditStateItem(itemId: string): Promise<void> {
+    const text = this.editStateItemText().trim();
+    if (!text) return;
+
+    this.savingEditStateItem.set(true);
+    try {
+      await this.entryStateService.updateItem(this.missionId(), itemId, text);
+      await this.uploadStaged(this.editStateItemFiles, 'mission.entryState.photoUploadError', (files) =>
+        this.entryStateService.uploadItemPhotos(this.missionId(), itemId, files),
+      );
+      this.entryStateResource.reload();
+      this.editingStateItemId.set(null);
+    } catch {
+      this.flashMessage.set({ type: 'error', key: 'mission.entryState.error' });
+    } finally {
+      this.savingEditStateItem.set(false);
+    }
+  }
+
+  deleteStateItem(itemId: string): void {
+    if (!confirm(this.transloco.translate('mission.entryState.deleteConfirm'))) return;
+
+    this.entryStateService
+      .deleteItem(this.missionId(), itemId)
+      .then(() => this.entryStateResource.reload())
+      .catch(() => this.flashMessage.set({ type: 'error', key: 'mission.entryState.error' }));
+  }
+
+  readonly changingEntryStateStatus = signal(false);
+
+  submitEntryState(): void {
+    this.changeEntryStateStatus(() => this.entryStateService.submit(this.missionId()));
+  }
+
+  validateEntryState(): void {
+    if (!confirm(this.transloco.translate('mission.entryState.validateConfirm'))) return;
+    this.changeEntryStateStatus(() => this.entryStateService.validate(this.missionId()));
+  }
+
+  contestEntryState(): void {
+    this.changeEntryStateStatus(() => this.entryStateService.contest(this.missionId()));
+  }
+
+  private changeEntryStateStatus(action: () => Promise<unknown>): void {
+    this.changingEntryStateStatus.set(true);
+    action()
+      .then(() => this.entryStateResource.reload())
+      .catch(() => this.flashMessage.set({ type: 'error', key: 'mission.entryState.error' }))
+      .finally(() => this.changingEntryStateStatus.set(false));
   }
 }

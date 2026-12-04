@@ -1,0 +1,42 @@
+<div class="attachment-grid">
+    @for (attachment of attachments(); track attachment.key; let i = $index) {
+        <button
+            type="button"
+            class="attachment-tile"
+            [class.attachment-tile--pdf]="isPdfKey(attachment.key)"
+            (click)="open.emit(attachment.url)"
+        >
+            @if (isPdfKey(attachment.key)) {
+                <iconify-icon icon="vscode-icons:file-type-pdf2"></iconify-icon>
+            } @else {
+                <img [src]="attachment.url" [alt]="'mission.attachments.fileAlt' | transloco: { index: i + 1 }" />
+            }
+        </button>
+    }
+    @if (staged(); as staged) {
+        @for (preview of staged.previews(); track preview; let i = $index) {
+            <div class="attachment-tile attachment-tile--preview" [class.attachment-tile--pdf]="isPdfFile(staged.files()[i])">
+                @if (isPdfFile(staged.files()[i])) {
+                    <iconify-icon icon="vscode-icons:file-type-pdf2"></iconify-icon>
+                } @else {
+                    <img [src]="preview" alt="" />
+                }
+                <button
+                    type="button"
+                    class="attachment-tile__remove"
+                    [attr.aria-label]="'common.delete' | transloco"
+                    (click)="staged.remove(i)"
+                >✕</button>
+            </div>
+        }
+        <label class="attachment-tile attachment-tile--add">
+            <span>+</span>
+            <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp,application/pdf"
+                class="hidden"
+                (change)="onFileSelected($event, staged)"
+            />
+        </label>
+    }
+</div>

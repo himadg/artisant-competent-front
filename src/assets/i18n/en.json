@@ -626,7 +626,9 @@
     "bottomNavigation": "Bottom navigation",
     "avatar": "Avatar",
     "back": "Back",
-    "today": "Today"
+    "today": "Today",
+    "edit": "Edit",
+    "remove": "Remove"
   },
   "docModal": {
     "defaultTitle": "Document preview",
@@ -638,6 +640,7 @@
   "mission": {
     "tabs": {
       "infos": "Info",
+      "entryState": "Initial inspection",
       "suivi": "Follow-up",
       "documents": "Documents"
     },
@@ -654,6 +657,29 @@
       "submit": "Send the report",
       "success": "Report sent — our team will review your case.",
       "error": "The report failed. Please try again."
+    },
+    "attachments": {
+      "file": "File",
+      "fileAlt": "File {{ index }}"
+    },
+    "entryState": {
+      "draftPro": "Describe the condition of the site before work starts (room by room if needed), then submit the inspection to the client so they can validate it with you on site.",
+      "draftOther": "The professional is writing the initial inspection. They will submit it to you for validation on site before work starts.",
+      "pendingClient": "The professional has submitted the initial inspection. Check it with them, then validate it or contest it so they can correct it.",
+      "pendingOther": "Inspection submitted to the client, awaiting their validation.",
+      "validated": "Inspection validated by the client on {{ date }}. It can no longer be modified.",
+      "empty": "No items yet",
+      "add": "Add an item",
+      "textLabel": "Description of the observed condition",
+      "placeholder": "E.g.: Living room — scratched parquet near the window, loose skirting board",
+      "addFile": "Add a file",
+      "submit": "Submit to the client",
+      "validate": "Validate the inspection",
+      "contest": "Contest",
+      "validateConfirm": "Once validated, the inspection can no longer be modified. Confirm validation?",
+      "deleteConfirm": "Are you sure you want to delete this item? This action cannot be undone.",
+      "error": "The operation failed. Please try again.",
+      "photoUploadError": "The item was saved, but adding the files failed. You can retry by editing it."
     },
     "followUp": {
       "add": "Add a daily service",

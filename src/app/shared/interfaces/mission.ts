@@ -50,13 +50,18 @@ export interface MissionDetail {
   cmodProfile: { id: string; companyName: string; user: { firstName: string; lastName: string } } | null;
 }
 
+export interface MissionAttachment {
+  key: string;
+  url: string;
+}
+
 export interface MissionFollowUpEntry {
   id: string;
   missionId: string;
   date: string | null;
   note: string | null;
   photoKeys: string[];
-  photos: { key: string; url: string }[];
+  photos: MissionAttachment[];
   authorUserId: string | null;
   createdAt: string;
   updatedAt: string;
