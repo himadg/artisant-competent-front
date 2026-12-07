@@ -3,35 +3,47 @@ import {
   Component,
   CUSTOM_ELEMENTS_SCHEMA,
   computed,
+  effect,
   inject,
   resource,
   signal,
+  untracked,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { MissionService } from '../../../core/services/mission.service';
+import { CompletionReportService } from '../../../core/services/completion-report.service';
 import { MissionEntryStateService } from '../../../core/services/mission-entry-state.service';
 import { StagedFiles } from '../../../core/utils/staged-files';
-import { MissionFollowUpEntry } from '../../interfaces/mission';
+import { MissionCompletionReportSummary, MissionFollowUpEntry } from '../../interfaces/mission';
 import { MissionEntryStateItem } from '../../interfaces/mission-entry-state';
+import {
+  CompletionReportPrefill,
+  CompletionReportPreviewData,
+  CompletionReportQuoteReference,
+  MissionCompletionReport,
+} from '../../interfaces/mission-completion-report';
 import { PreviewDocument } from '../../interfaces/preview-document';
 import { AttachmentGrid } from '../attachment-grid/attachment-grid';
 import { DocCard } from '../doc-card/doc-card';
 import { DocModal } from '../doc-modal/doc-modal';
+import { CompletionReportPreview } from '../completion-report-preview/completion-report-preview';
 import { InlineEditActions } from '../inline-edit-actions/inline-edit-actions';
 import { UserAvatar } from '../user-avatar/user-avatar';
 import { LocalizedDatePipe } from '../../pipes/localized-date.pipe';
 import { FlashMessageService } from '../../../core/services/flash-message.service';
+import { isFileTypeAllowed } from '../../../core/utils/file-types';
 import { AuthService } from '../../../core/services/auth.service';
+import { NotificationService } from '../../../core/services/notification.service';
 
 /** Format `YYYY-MM-DD` attendu par `<input type="date">`. */
 function toDateInputValue(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
-type MissionTab = 'infos' | 'entryState' | 'suivi' | 'documents';
+type MissionTab = 'infos' | 'entryState' | 'suivi' | 'documents' | 'pv';
 
 @Component({
   selector: 'mission-detail',
@@ -44,6 +56,7 @@ type MissionTab = 'infos' | 'entryState' | 'suivi' | 'documents';
     AttachmentGrid,
     DocCard,
     DocModal,
+    CompletionReportPreview,
     InlineEditActions,
     UserAvatar,
     LocalizedDatePipe,
@@ -55,10 +68,12 @@ type MissionTab = 'infos' | 'entryState' | 'suivi' | 'documents';
 export class MissionDetailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly missionService = inject(MissionService);
+  private readonly completionReportService = inject(CompletionReportService);
   private readonly entryStateService = inject(MissionEntryStateService);
   private readonly flashMessage = inject(FlashMessageService);
   private readonly authService = inject(AuthService);
   private readonly transloco = inject(TranslocoService);
+  private readonly notificationService = inject(NotificationService);
 
   private readonly paramMap = toSignal(this.route.paramMap);
   readonly missionId = computed(() => this.paramMap()?.get('id') ?? '');
@@ -70,34 +85,206 @@ export class MissionDetailComponent {
     this.activeTab.set(tab);
   }
 
+  /** Recharge aussi dès qu'une notification temps réel arrive, le webhook de signature n'étant
+   * jamais synchrone avec le retour du widget. */
+  private lastNotificationId: string | null = null;
+  constructor() {
+    effect(() => {
+      const notifications = this.notificationService.notifications();
+      const latest = notifications[0];
+      if (!latest || latest.id === this.lastNotificationId) return;
+      this.lastNotificationId = latest.id;
+      if (latest.link.includes(`/missions/${this.missionId()}`)) {
+        this.completionReportsResource.reload();
+        this.documentsResource.reload();
+      }
+    });
+
+    // Angular réutilise cette instance en changeant de mission (route missions/:id) : reset
+    // explicite pour ne pas garder les brouillons de la mission précédente.
+    effect(() => {
+      this.missionId();
+      untracked(() => this.resetLocalState());
+    });
+
+    // Recharge la ressource de l'onglet ouvert à chaque fois (un webhook peut avoir mis à jour le
+    // statut après qu'on ait quitté l'onglet, cf. awaitingStatusUpdate côté completion-report-preview).
+    effect(() => {
+      const tab = this.activeTab();
+      untracked(() => {
+        this.missionResource.reload();
+        if (tab === 'entryState') this.entryStateResource.reload();
+        if (tab === 'suivi') this.followUpResource.reload();
+        if (tab === 'pv') this.completionReportsResource.reload();
+        if (tab === 'documents') {
+          this.documentsResource.reload();
+          this.completionReportsResource.reload();
+        }
+      });
+    });
+  }
+
+  private resetLocalState(): void {
+    this.activeTab.set('infos');
+    this.previewReportId.set(null);
+    this.docToPreview.set(null);
+    this.addingEntry.set(false);
+    this.newEntryNote.set('');
+    this.newEntryDate.set(toDateInputValue(new Date()));
+    this.savingEntry.set(false);
+    this.newEntryFiles.clear();
+    this.editingEntryId.set(null);
+    this.editEntryNote.set('');
+    this.editEntryDate.set('');
+    this.savingEditEntry.set(false);
+    this.editEntryFiles.clear();
+    this.addingStateItem.set(false);
+    this.newStateItemText.set('');
+    this.savingStateItem.set(false);
+    this.newStateItemFiles.clear();
+    this.editingStateItemId.set(null);
+    this.editStateItemText.set('');
+    this.savingEditStateItem.set(false);
+    this.editStateItemFiles.clear();
+    this.changingEntryStateStatus.set(false);
+    this.uploadingInvoice.set(false);
+    this.deletingInvoice.set(false);
+    this.validatingInvoice.set(false);
+  }
+
+  /** Une entrée de suivi ne peut pas précéder la date de début prévue de la mission. */
+  readonly followUpMinDate = computed(() => {
+    const date = this.missionResource.value()?.quote.estimatedStartDate;
+    return date ? toDateInputValue(new Date(date)) : undefined;
+  });
+
   readonly missionResource = resource({
     params: this.missionId,
     loader: ({ params }) => this.missionService.getById(params),
   });
 
-  /** Seul le pro de la mission peut modifier le suivi — le client ne peut que le lire. */
-  readonly isProfessional = computed(() => {
+  /** Jamais déduit de `role.code` — compare les profils réellement liés à CETTE mission/conversation. */
+  readonly viewerRole = computed<'pro' | 'client' | 'cmod'>(() => {
     const professionalProfileId = this.authService.currentUser()?.professionalProfile?.id;
-    const recipientId = this.missionResource.value()?.conversation.recipientProfessionalProfile.id;
-    return !!professionalProfileId && professionalProfileId === recipientId;
+    const mission = this.missionResource.value();
+    if (professionalProfileId && professionalProfileId === mission?.conversation.recipientProfessionalProfile.id) {
+      return 'pro';
+    }
+    if (professionalProfileId && professionalProfileId === mission?.cmodProfile?.id) return 'cmod';
+    return 'client';
   });
 
-  readonly isClient = computed(() => {
-    const mission = this.missionResource.value();
-    if (!mission || this.isProfessional()) return false;
-    const professionalProfileId = this.authService.currentUser()?.professionalProfile?.id;
-    return !professionalProfileId || professionalProfileId !== mission.cmodProfile?.id;
-  });
+  /** Seul le pro de la mission peut modifier le suivi — le client ne peut que le lire. */
+  readonly isProfessional = computed(() => this.viewerRole() === 'pro');
+
+  readonly isClient = computed(() => this.viewerRole() === 'client');
 
   readonly followUpResource = resource({
     params: this.missionId,
     loader: ({ params }) => this.missionService.getFollowUp(params),
   });
 
+  /** Condition pour démarrer le suivi ou le PV. */
+  readonly entryStateValidated = computed(() => this.entryStateResource.value()?.status === 'VALIDATED');
+
   readonly documentsResource = resource({
     params: this.missionId,
     loader: ({ params }) => this.missionService.getDocuments(params),
   });
+
+  readonly completionReportsResource = resource({
+    params: this.missionId,
+    loader: ({ params }) => this.completionReportService.getForMission(params),
+  });
+
+  /** Ajoute les identités client/pro (connues de la mission) à un rapport brut. */
+  private toCompletionReportPreviewData(
+    report: MissionCompletionReport & { quote: CompletionReportQuoteReference },
+  ): CompletionReportPreviewData | null {
+    const mission = this.missionResource.value();
+    if (!mission) return null;
+    const clientUser = mission.demand.individualProfile?.user ?? mission.demand.professionalProfile?.user;
+    return {
+      ...report,
+      client: { firstName: clientUser?.firstName ?? '', lastName: clientUser?.lastName ?? '' },
+      professional: {
+        firstName: mission.conversation.recipientProfessionalProfile.user.firstName,
+        lastName: mission.conversation.recipientProfessionalProfile.user.lastName,
+        companyName: mission.conversation.recipientProfessionalProfile.companyName,
+      },
+    };
+  }
+
+  /** Le dernier rapport non-terminal, sinon le plus récent (COMPLETED/REFUSED). */
+  readonly activeCompletionReport = computed<CompletionReportPreviewData | null>(() => {
+    const reports = this.completionReportsResource.value() ?? [];
+    const active = reports.find((r) => r.status !== 'COMPLETED' && r.status !== 'REFUSED') ?? reports[0];
+    return active ? this.toCompletionReportPreviewData(active) : null;
+  });
+
+  /** Plus de nouvelle entrée de suivi tant que le PV le plus récent n'est pas (re)passé en DRAFT. */
+  readonly followUpLockedByCompletionReport = computed(() => {
+    const reports = this.completionReportsResource.value() ?? [];
+    return reports.length > 0 && reports[0].status !== 'DRAFT';
+  });
+
+  /** Aperçu en lecture seule d'un PV pas encore signé des 2 parties (pas de PDF téléchargeable). */
+  readonly previewReportId = signal<string | null>(null);
+  readonly previewReport = computed<CompletionReportPreviewData | null>(() => {
+    const id = this.previewReportId();
+    if (!id) return null;
+    const report = this.completionReportsResource.value()?.find((r) => r.id === id);
+    return report ? this.toCompletionReportPreviewData(report) : null;
+  });
+
+  openCompletionReportPreview(reportId: string): void {
+    this.previewReportId.set(reportId);
+  }
+
+  /** Le PV courant — un refusé bascule dans l'historique dès sa finalisation. */
+  activeCompletionReportOf(reports: MissionCompletionReportSummary[]): MissionCompletionReportSummary | null {
+    return reports.find((r) => r.status !== 'REFUSED') ?? null;
+  }
+
+  refusedCompletionReportsOf(reports: MissionCompletionReportSummary[]): MissionCompletionReportSummary[] {
+    return reports.filter((r) => r.status === 'REFUSED');
+  }
+
+  // Images converties en .webp à l'upload, PDF gardent leur extension.
+  isPdfDocument(fileKey: string): boolean {
+    return fileKey.endsWith('.pdf');
+  }
+
+  closeCompletionReportPreview(): void {
+    this.previewReportId.set(null);
+  }
+
+  /** Pré-remplit la section 1 du PV depuis des infos déjà déclarées ailleurs. */
+  readonly completionReportPrefill = computed<CompletionReportPrefill | null>(() => {
+    const mission = this.missionResource.value();
+    if (!mission) return null;
+
+    const individual = mission.demand.individualProfile;
+    const professional = mission.demand.professionalProfile;
+    const clientFullName = individual
+      ? `${individual.user.firstName} ${individual.user.lastName}`
+      : (professional?.companyName ??
+        `${professional?.user.firstName ?? ''} ${professional?.user.lastName ?? ''}`.trim());
+
+    return {
+      clientFullName,
+      companyName: mission.conversation.recipientProfessionalProfile.companyName,
+      rcProInsurer: mission.quote.rcProInsurer ?? '',
+      rcProPolicyNumber: mission.quote.rcProPolicyNumber ?? '',
+      decennaleInsurer: mission.quote.decennaleInsurer ?? '',
+      decennalePolicyNumber: mission.quote.decennalePolicyNumber ?? '',
+    };
+  });
+
+  onCompletionReportChanged(): void {
+    this.completionReportsResource.reload();
+    this.documentsResource.reload();
+  }
 
   readonly docToPreview = signal<PreviewDocument | null>(null);
 
@@ -108,6 +295,63 @@ export class MissionDetailComponent {
 
   openAttachment(url: string): void {
     this.openDoc(url, this.transloco.translate('mission.attachments.file'));
+  }
+
+  // ── Facture (pro) ──────────────────────────────────────────────────────────
+  readonly uploadingInvoice = signal(false);
+
+  /** Transmissible dès réception des travaux, indépendamment du paiement au pro — un refus bloque. */
+  canUploadInvoice(missionStatus: string): boolean {
+    return this.isProfessional() && (missionStatus === 'AWAITING_PAYMENT' || missionStatus === 'COMPLETED');
+  }
+
+  async onInvoiceFileSelected(event: Event): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    if (!(await isFileTypeAllowed(file, new Set(['application/pdf'])))) {
+      this.flashMessage.set({ type: 'error', key: 'mission.followUp.invalidFormat' });
+      return;
+    }
+    this.uploadingInvoice.set(true);
+    try {
+      await this.missionService.uploadInvoice(this.missionId(), file);
+      this.documentsResource.reload();
+    } catch {
+      this.flashMessage.set({ type: 'error', key: 'errors.unknown' });
+    } finally {
+      this.uploadingInvoice.set(false);
+    }
+  }
+
+  readonly deletingInvoice = signal(false);
+  readonly validatingInvoice = signal(false);
+
+  async deleteInvoice(): Promise<void> {
+    this.deletingInvoice.set(true);
+    try {
+      await this.missionService.deleteInvoice(this.missionId());
+      this.documentsResource.reload();
+    } catch {
+      this.flashMessage.set({ type: 'error', key: 'errors.unknown' });
+    } finally {
+      this.deletingInvoice.set(false);
+    }
+  }
+
+  // Toast sur la validation uniquement, email/notif client restent des effets de bord non reportés.
+  async validateInvoice(): Promise<void> {
+    this.validatingInvoice.set(true);
+    try {
+      await this.missionService.validateInvoice(this.missionId());
+      this.documentsResource.reload();
+      this.flashMessage.set({ type: 'success', key: 'mission.documents.invoiceValidateSuccess' });
+    } catch {
+      this.flashMessage.set({ type: 'error', key: 'mission.documents.invoiceValidateError' });
+    } finally {
+      this.validatingInvoice.set(false);
+    }
   }
 
   // ── Suivi : ajout d'une entrée ───────────────────────────────────────────
@@ -223,6 +467,16 @@ export class MissionDetailComponent {
       .catch(() => this.flashMessage.set({ type: 'error', key: 'mission.followUp.error' }));
   }
 
+  /** Photo déjà enregistrée (appel serveur) — distinct de StagedFiles.remove (local). */
+  removeFollowUpPhoto(entryId: string, key: string): void {
+    if (!confirm(this.transloco.translate('mission.followUp.deletePhotoConfirm'))) return;
+
+    this.missionService
+      .removeFollowUpPhoto(this.missionId(), entryId, key)
+      .then(() => this.followUpResource.reload())
+      .catch(() => this.flashMessage.set({ type: 'error', key: 'mission.followUp.error' }));
+  }
+
   // ── État des lieux d'entrée ──────────────────────────────────────────────
   readonly entryStateResource = resource({
     params: this.missionId,
@@ -315,23 +569,34 @@ export class MissionDetailComponent {
   readonly changingEntryStateStatus = signal(false);
 
   submitEntryState(): void {
-    this.changeEntryStateStatus(() => this.entryStateService.submit(this.missionId()));
+    this.changeEntryStateStatus(
+      () => this.entryStateService.submit(this.missionId()),
+      'mission.entryState.submitError',
+      'mission.entryState.submitSuccess',
+    );
   }
 
   validateEntryState(): void {
     if (!confirm(this.transloco.translate('mission.entryState.validateConfirm'))) return;
-    this.changeEntryStateStatus(() => this.entryStateService.validate(this.missionId()));
+    this.changeEntryStateStatus(
+      () => this.entryStateService.validate(this.missionId()),
+      'mission.entryState.validateError',
+      'mission.entryState.validateSuccess',
+    );
   }
 
   contestEntryState(): void {
-    this.changeEntryStateStatus(() => this.entryStateService.contest(this.missionId()));
+    this.changeEntryStateStatus(() => this.entryStateService.contest(this.missionId()), 'mission.entryState.error');
   }
 
-  private changeEntryStateStatus(action: () => Promise<unknown>): void {
+  private changeEntryStateStatus(action: () => Promise<unknown>, errorKey: string, successKey?: string): void {
     this.changingEntryStateStatus.set(true);
     action()
-      .then(() => this.entryStateResource.reload())
-      .catch(() => this.flashMessage.set({ type: 'error', key: 'mission.entryState.error' }))
+      .then(() => {
+        this.entryStateResource.reload();
+        if (successKey) this.flashMessage.set({ type: 'success', key: successKey });
+      })
+      .catch(() => this.flashMessage.set({ type: 'error', key: errorKey }))
       .finally(() => this.changingEntryStateStatus.set(false));
   }
 }

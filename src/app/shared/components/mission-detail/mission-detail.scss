@@ -60,7 +60,7 @@
 }
 
 .mission-tab {
-  padding: 0.4rem;
+  padding: 0.4rem 1rem;
   border-radius: 0.5rem;
   background: transparent;
   border: none;
@@ -97,7 +97,7 @@
 }
 
 .mission-meta {
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   opacity: 0.65;
 }
 
@@ -242,7 +242,9 @@
   cursor: pointer;
   color: var(--color);
   opacity: 0.4;
-  transition: opacity 0.15s, background 0.15s;
+  transition:
+    opacity 0.15s,
+    background 0.15s;
 
   &:hover {
     opacity: 1;
@@ -256,7 +258,7 @@
   white-space: pre-line;
 }
 
-.mission-entry-state__notice {
+.mission__notice {
   margin: 0 0 1rem;
   padding: 0.6rem 0.8rem;
   border-radius: 0.5rem;
@@ -286,6 +288,11 @@
   color: inherit;
   cursor: pointer;
   width: fit-content;
+
+  &--disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
 }
 
 .mission-doc-grid {
@@ -300,6 +307,7 @@
 }
 
 .mission-doc-quote {
+  display: inline-block;
   max-width: 9.5rem;
 }
 
@@ -326,13 +334,22 @@
     background: color-mix(in srgb, var(--primary-water-green) 8%, transparent);
 
     iconify-icon {
-      font-size: 3rem;
+      font-size: 5rem;
     }
   }
 }
 
 @media (max-width: 768px) {
   .mission-doc-quote {
-    max-width: 7.5rem;
+      display: inline-block;
+      max-width: 7.5rem;
+  }
+
+  .mission-doc-tile {
+    &--pdf {
+      iconify-icon {
+        font-size: 3rem;
+      }
+    }
   }
 }

@@ -2,7 +2,6 @@
 // ni de scroll (le PDF doit contenir tout le contenu, pas juste la portion visible à l'écran).
 .quote-preview-paper--print {
   width: 100%;
-  min-height: 297mm;
   margin: 0 auto;
   background: #fff;
   // Pas de padding ici : les marges "façon Word" (haut/bas/gauche/droite) viennent entièrement de

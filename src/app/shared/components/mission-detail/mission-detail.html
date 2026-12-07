@@ -16,17 +16,40 @@
             </a>
         </div>
 
-        <div class="mission-tabs md:gap-[0.5rem]">
-            <button type="button" class="mission-tab md:!px-4" [class.active]="activeTab() === 'infos'" (click)="setTab('infos')">
+        <div class="mission-tabs justify-around md:justify-normal md:gap-[0.5rem]">
+            <button
+                type="button"
+                class="mission-tab"
+                [class.active]="activeTab() === 'infos'"
+                (click)="setTab('infos')"
+            >
                 {{ 'mission.tabs.infos' | transloco }}
             </button>
-            <button type="button" class="mission-tab md:!px-4" [class.active]="activeTab() === 'entryState'" (click)="setTab('entryState')">
+            <button
+                type="button"
+                class="mission-tab"
+                [class.active]="activeTab() === 'entryState'"
+                (click)="setTab('entryState')"
+            >
                 {{ 'mission.tabs.entryState' | transloco }}
             </button>
-            <button type="button" class="mission-tab md:!px-4" [class.active]="activeTab() === 'suivi'" (click)="setTab('suivi')">
+            <button
+                type="button"
+                class="mission-tab"
+                [class.active]="activeTab() === 'suivi'"
+                (click)="setTab('suivi')"
+            >
                 {{ 'mission.tabs.suivi' | transloco }}
             </button>
-            <button type="button" class="mission-tab md:!px-4" [class.active]="activeTab() === 'documents'" (click)="setTab('documents')">
+            <button type="button" class="mission-tab" [class.active]="activeTab() === 'pv'" (click)="setTab('pv')">
+                {{ 'mission.tabs.pv' | transloco }}
+            </button>
+            <button
+                type="button"
+                class="mission-tab"
+                [class.active]="activeTab() === 'documents'"
+                (click)="setTab('documents')"
+            >
                 {{ 'mission.tabs.documents' | transloco }}
             </button>
         </div>
@@ -35,41 +58,43 @@
             @if (activeTab() === 'infos') {
                 <section class="mission-section">
                     <h2>{{ 'mission.infos.description' | transloco }}</h2>
-                    <p class="mb-6">{{ mission.demand.description }}</p>
+                    <p class="mb-6 whitespace-pre-line">{{ mission.demand.description }}</p>
 
                     <h2>{{ 'mission.infos.trade' | transloco }}</h2>
-                    <p class="mb-6">{{ ('jobs.list.' + mission.demand.trade.name + '.shortName') | transloco }}</p>
+                    <p class="mb-6">{{ 'jobs.list.' + mission.demand.trade.name + '.shortName' | transloco }}</p>
 
-                    <h2>{{ 'mission.infos.client' | transloco }}</h2>
-                    @if (mission.demand.individualProfile; as individual) {
+                    @if (isProfessional()) {
+                        <h2>{{ 'mission.infos.client' | transloco }}</h2>
+                        @if (mission.demand.individualProfile; as individual) {
+                            <div class="mission-infos-identity mb-6">
+                                <user-avatar
+                                    style="--avatar-size: 2.5rem"
+                                    [photoUrl]="individual.photoKey"
+                                    [alt]="individual.user.firstName + ' ' + individual.user.lastName"
+                                />
+                                <p>{{ individual.user.firstName }} {{ individual.user.lastName }}</p>
+                            </div>
+                        } @else if (mission.demand.professionalProfile; as professional) {
+                            <div class="mission-infos-identity mb-6">
+                                <user-avatar
+                                    style="--avatar-size: 2.5rem"
+                                    [photoUrl]="professional.companyLogoKey"
+                                    [alt]="professional.companyName"
+                                />
+                                <p>{{ professional.companyName }}</p>
+                            </div>
+                        }
+                    } @else {
+                        <h2>{{ 'mission.infos.professional' | transloco }}</h2>
                         <div class="mission-infos-identity mb-6">
                             <user-avatar
                                 style="--avatar-size: 2.5rem"
-                                [photoUrl]="individual.photoKey"
-                                [alt]="individual.user.firstName + ' ' + individual.user.lastName"
+                                [photoUrl]="mission.conversation.recipientProfessionalProfile.companyLogoKey"
+                                [alt]="mission.conversation.recipientProfessionalProfile.companyName"
                             />
-                            <p>{{ individual.user.firstName }} {{ individual.user.lastName }}</p>
-                        </div>
-                    } @else if (mission.demand.professionalProfile; as professional) {
-                        <div class="mission-infos-identity mb-6">
-                            <user-avatar
-                                style="--avatar-size: 2.5rem"
-                                [photoUrl]="professional.companyLogoKey"
-                                [alt]="professional.companyName"
-                            />
-                            <p>{{ professional.companyName }}</p>
+                            <p>{{ mission.conversation.recipientProfessionalProfile.companyName }}</p>
                         </div>
                     }
-
-                    <h2>{{ 'mission.infos.professional' | transloco }}</h2>
-                    <div class="mission-infos-identity">
-                        <user-avatar
-                            style="--avatar-size: 2.5rem"
-                            [photoUrl]="mission.conversation.recipientProfessionalProfile.companyLogoKey"
-                            [alt]="mission.conversation.recipientProfessionalProfile.companyName"
-                        />
-                        <p>{{ mission.conversation.recipientProfessionalProfile.companyName }}</p>
-                    </div>
 
                     @if (mission.cmodProfile) {
                         <h2 class="mt-6">{{ 'mission.infos.cmod' | transloco }}</h2>
@@ -80,93 +105,126 @@
 
             @if (activeTab() === 'entryState') {
                 <section class="mission-section">
-                    @if (entryStateResource.isLoading()) {
+                    @if (entryStateResource.isLoading() && !entryStateResource.hasValue()) {
                         <div class="loading"><span class="spinner"></span></div>
                     } @else if (entryStateResource.value(); as entryState) {
-                        <p class="mission-entry-state__notice" [class.mission-entry-state__notice--validated]="entryState.status === 'VALIDATED'">
+                        <p
+                            class="mission__notice"
+                            [class.mission__notice--validated]="entryState.status === 'VALIDATED'"
+                        >
                             @switch (entryState.status) {
                                 @case ('DRAFT') {
-                                    {{ (isProfessional() ? 'mission.entryState.draftPro' : 'mission.entryState.draftOther') | transloco }}
+                                    {{
+                                        (isProfessional()
+                                            ? 'mission.entryState.draftPro'
+                                            : 'mission.entryState.draftOther'
+                                        ) | transloco
+                                    }}
                                 }
                                 @case ('PENDING_CLIENT_DECISION') {
-                                    {{ (isClient() ? 'mission.entryState.pendingClient' : 'mission.entryState.pendingOther') | transloco }}
+                                    {{
+                                        (isClient()
+                                            ? 'mission.entryState.pendingClient'
+                                            : 'mission.entryState.pendingOther'
+                                        ) | transloco
+                                    }}
                                 }
                                 @case ('VALIDATED') {
-                                    {{ 'mission.entryState.validated' | transloco: { date: (entryState.validatedAt | localizedDate:'compact') } }}
+                                    {{
+                                        'mission.entryState.validated'
+                                            | transloco: { date: (entryState.validatedAt | localizedDate: 'compact') }
+                                    }}
                                 }
                             }
                         </p>
 
-                        <div class="mission-follow-up-list">
-                            @for (item of entryState.items; track item.id) {
-                                <div class="mission-follow-up-entry">
-                                    <div class="mission-entry-state-item__row">
+                        @if (isProfessional() || entryState.status !== 'DRAFT') {
+                            <div class="mission-follow-up-list">
+                                @for (item of entryState.items; track item.id) {
+                                    <div class="mission-follow-up-entry">
+                                        <div class="mission-entry-state-item__row">
+                                            @if (editingStateItemId() === item.id) {
+                                                <p class="mission-inline-form__title">
+                                                    {{ 'mission.entryState.textLabel' | transloco }}
+                                                </p>
+                                            } @else {
+                                                <p class="mission-follow-up-entry__note">{{ item.text }}</p>
+                                            }
+                                            @if (canEditEntryState()) {
+                                                <div class="mission-follow-up-entry__actions flex-col md:flex-row">
+                                                    <inline-edit-actions
+                                                        [editing]="editingStateItemId() === item.id"
+                                                        [saving]="savingEditStateItem()"
+                                                        [saveDisabled]="!editStateItemText().trim()"
+                                                        (edit)="startEditStateItem(item)"
+                                                        (cancel)="cancelEditStateItem()"
+                                                        (save)="saveEditStateItem(item.id)"
+                                                    />
+                                                    @if (editingStateItemId() !== item.id) {
+                                                        <button
+                                                            type="button"
+                                                            class="mission-follow-up-entry__delete-btn"
+                                                            [attr.aria-label]="'common.delete' | transloco"
+                                                            (click)="deleteStateItem(item.id)"
+                                                        >
+                                                            <iconify-icon icon="lucide:trash-2"></iconify-icon>
+                                                        </button>
+                                                    }
+                                                </div>
+                                            }
+                                        </div>
                                         @if (editingStateItemId() === item.id) {
-                                            <p class="mission-inline-form__title">{{ 'mission.entryState.textLabel' | transloco }}</p>
-                                        } @else {
-                                            <p class="mission-follow-up-entry__note">{{ item.text }}</p>
-                                        }
-                                        @if (canEditEntryState()) {
-                                            <div class="mission-follow-up-entry__actions flex-col md:flex-row">
-                                                <inline-edit-actions
-                                                    [editing]="editingStateItemId() === item.id"
-                                                    [saving]="savingEditStateItem()"
-                                                    [saveDisabled]="!editStateItemText().trim()"
-                                                    (edit)="startEditStateItem(item)"
-                                                    (cancel)="cancelEditStateItem()"
-                                                    (save)="saveEditStateItem(item.id)"
+                                            <div class="mission-inline-form">
+                                                <textarea
+                                                    rows="3"
+                                                    [value]="editStateItemText()"
+                                                    (input)="editStateItemText.set($any($event.target).value)"
+                                                    [placeholder]="'mission.entryState.placeholder' | transloco"
+                                                ></textarea>
+                                                <p class="mission-inline-form__title">
+                                                    {{ 'mission.entryState.addFile' | transloco }}
+                                                </p>
+                                                <attachment-grid
+                                                    [attachments]="item.photos"
+                                                    [staged]="editStateItemFiles"
+                                                    (open)="openAttachment($event)"
                                                 />
-                                                @if (editingStateItemId() !== item.id) {
-                                                    <button
-                                                        type="button"
-                                                        class="mission-follow-up-entry__delete-btn"
-                                                        [attr.aria-label]="'common.delete' | transloco"
-                                                        (click)="deleteStateItem(item.id)"
-                                                    >
-                                                        <iconify-icon icon="lucide:trash-2"></iconify-icon>
-                                                    </button>
-                                                }
                                             </div>
-                                        }
-                                    </div>
-                                    @if (editingStateItemId() === item.id) {
-                                        <div class="mission-inline-form">
-                                            <textarea
-                                                rows="3"
-                                                [value]="editStateItemText()"
-                                                (input)="editStateItemText.set($any($event.target).value)"
-                                                [placeholder]="'mission.entryState.placeholder' | transloco"
-                                            ></textarea>
-                                            <p class="mission-inline-form__title">{{ 'mission.entryState.addFile' | transloco }}</p>
+                                        } @else if (item.photos.length > 0) {
                                             <attachment-grid
                                                 [attachments]="item.photos"
-                                                [staged]="editStateItemFiles"
                                                 (open)="openAttachment($event)"
                                             />
-                                        </div>
-                                    } @else if (item.photos.length > 0) {
-                                        <attachment-grid [attachments]="item.photos" (open)="openAttachment($event)" />
-                                    }
-                                </div>
-                            } @empty {
-                                <p class="pro-empty text-center">{{ 'mission.entryState.empty' | transloco }}</p>
-                            }
-                        </div>
+                                        }
+                                    </div>
+                                } @empty {
+                                    <p class="pro-empty text-center">{{ 'mission.entryState.empty' | transloco }}</p>
+                                }
+                            </div>
+                        }
 
                         @if (canEditEntryState()) {
                             @if (addingStateItem()) {
                                 <div class="mission-inline-form">
-                                    <p class="mission-inline-form__title">{{ 'mission.entryState.textLabel' | transloco }}</p>
+                                    <p class="mission-inline-form__title">
+                                        {{ 'mission.entryState.textLabel' | transloco }}
+                                    </p>
                                     <textarea
                                         rows="3"
                                         [value]="newStateItemText()"
                                         (input)="newStateItemText.set($any($event.target).value)"
                                         [placeholder]="'mission.entryState.placeholder' | transloco"
                                     ></textarea>
-                                    <p class="mission-inline-form__title">{{ 'mission.entryState.addFile' | transloco }}</p>
+                                    <p class="mission-inline-form__title">
+                                        {{ 'mission.entryState.addFile' | transloco }}
+                                    </p>
                                     <attachment-grid [staged]="newStateItemFiles" />
                                     <div class="mission-inline-form__actions">
-                                        <button type="button" class="mission-btn-secondary" (click)="cancelAddStateItem()">
+                                        <button
+                                            type="button"
+                                            class="mission-btn-secondary"
+                                            (click)="cancelAddStateItem()"
+                                        >
                                             {{ 'common.cancel' | transloco }}
                                         </button>
                                         <button
@@ -187,7 +245,11 @@
                                     <button
                                         type="button"
                                         class="mission-action-btn mission-btn-primary"
-                                        [disabled]="changingEntryStateStatus() || entryState.items.length === 0 || editingStateItemId() !== null"
+                                        [disabled]="
+                                            changingEntryStateStatus() ||
+                                            entryState.items.length === 0 ||
+                                            editingStateItemId() !== null
+                                        "
                                         (click)="submitEntryState()"
                                     >
                                         {{ 'mission.entryState.submit' | transloco }}
@@ -222,7 +284,13 @@
 
             @if (activeTab() === 'suivi') {
                 <section class="mission-section">
-                    @if (followUpResource.isLoading()) {
+                    @if (isProfessional() && followUpLockedByCompletionReport()) {
+                        <p class="mission__notice mission__notice--validated">
+                            {{ 'mission.followUp.lockedByCompletionReport' | transloco }}
+                        </p>
+                    }
+
+                    @if (followUpResource.isLoading() && !followUpResource.hasValue()) {
                         <div class="loading"><span class="spinner"></span></div>
                     } @else {
                         <div class="mission-follow-up-list">
@@ -236,12 +304,15 @@
                                                 [attr.aria-label]="'mission.followUp.date' | transloco"
                                                 [value]="editEntryDate()"
                                                 (input)="editEntryDate.set($any($event.target).value)"
+                                                [min]="followUpMinDate()"
                                                 [max]="today"
                                             />
                                         } @else {
-                                            <span class="text-[0.8rem]">{{ entry.date | localizedDate:'compact' }}</span>
+                                            <span class="text-[0.8rem]">{{
+                                                entry.date | localizedDate: 'compact'
+                                            }}</span>
                                         }
-                                        @if (isProfessional()) {
+                                        @if (isProfessional() && !followUpLockedByCompletionReport()) {
                                             <div class="mission-follow-up-entry__actions">
                                                 <inline-edit-actions
                                                     [editing]="editingEntryId() === entry.id"
@@ -266,18 +337,23 @@
                                     </div>
                                     @if (editingEntryId() === entry.id) {
                                         <div class="mission-inline-form">
-                                            <p class="mission-inline-form__title">{{ 'mission.followUp.descriptionLabel' | transloco }}</p>
+                                            <p class="mission-inline-form__title">
+                                                {{ 'mission.followUp.descriptionLabel' | transloco }}
+                                            </p>
                                             <textarea
                                                 rows="3"
                                                 [value]="editEntryNote()"
                                                 (input)="editEntryNote.set($any($event.target).value)"
                                                 [placeholder]="'mission.followUp.placeholder' | transloco"
                                             ></textarea>
-                                            <p class="mission-inline-form__title">{{ 'mission.followUp.addPhoto' | transloco }}</p>
+                                            <p class="mission-inline-form__title">
+                                                {{ 'mission.followUp.addPhoto' | transloco }}
+                                            </p>
                                             <attachment-grid
                                                 [attachments]="entry.photos"
                                                 [staged]="editEntryFiles"
                                                 (open)="openAttachment($event)"
+                                                (removeAttachment)="removeFollowUpPhoto(entry.id, $event)"
                                             />
                                         </div>
                                     } @else {
@@ -293,24 +369,38 @@
                                     }
                                 </div>
                             } @empty {
-                                <p class="pro-empty text-center">{{ 'mission.followUp.empty' | transloco }}</p>
+                                @if (isProfessional()) {
+                                    @if (entryStateValidated()) {
+                                        <p class="pro-empty text-center">{{ 'mission.followUp.empty' | transloco }}</p>
+                                    }
+                                } @else {
+                                    <p class="pro-empty mission__notice">
+                                        {{ 'mission.followUp.clientEmpty' | transloco }}
+                                    </p>
+                                }
                             }
                         </div>
                     }
 
-                    @if (isProfessional()) {
+                    @if (isProfessional() && !entryStateValidated()) {
+                        <p class="mission__notice">{{ 'mission.followUp.waitingForEntryStateValidation' | transloco }}</p>
+                    } @else if (isProfessional() && !followUpLockedByCompletionReport()) {
                         @if (addingEntry()) {
                             <div class="mission-inline-form">
                                 <label class="mission-inline-form__date-label">
                                     <p class="text-[0.8rem] font-semibold">{{ 'mission.followUp.date' | transloco }}</p>
                                     <input
                                         type="date"
+                                        class="mission-follow-up-entry__date-input"
                                         [value]="newEntryDate()"
                                         (input)="newEntryDate.set($any($event.target).value)"
+                                        [min]="followUpMinDate()"
                                         [max]="today"
                                     />
                                 </label>
-                                <p class="mission-inline-form__title">{{ 'mission.followUp.descriptionLabel' | transloco }}</p>
+                                <p class="mission-inline-form__title">
+                                    {{ 'mission.followUp.descriptionLabel' | transloco }}
+                                </p>
                                 <textarea
                                     rows="3"
                                     [value]="newEntryNote()"
@@ -320,44 +410,90 @@
                                 <p class="mission-inline-form__title">{{ 'mission.followUp.addPhoto' | transloco }}</p>
                                 <attachment-grid [staged]="newEntryFiles" />
                                 <div class="mission-inline-form__actions">
-                                    <button type="button" class="mission-btn-secondary" (click)="cancelAddEntry()">{{ 'common.cancel' | transloco }}</button>
-                                    <button type="button" class="mission-btn-primary" [disabled]="savingEntry()" (click)="saveNewEntry()">
+                                    <button type="button" class="mission-btn-secondary" (click)="cancelAddEntry()">
+                                        {{ 'common.cancel' | transloco }}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="mission-btn-primary"
+                                        [disabled]="savingEntry()"
+                                        (click)="saveNewEntry()"
+                                    >
                                         {{ 'common.save' | transloco }}
                                     </button>
                                 </div>
                             </div>
                         } @else {
-                            <button type="button" class="mission-action-btn mission-btn-primary" (click)="startAddEntry()">
-                                {{ 'mission.followUp.add' | transloco }}
-                            </button>
+                            <div class="flex justify-center">
+                                <button
+                                    type="button"
+                                    class="mission-action-btn mission-btn-primary"
+                                    (click)="startAddEntry()"
+                                >
+                                    {{ 'mission.followUp.add' | transloco }}
+                                </button>
+                            </div>
                         }
+                    }
+                </section>
+            }
+
+            @if (activeTab() === 'pv') {
+                <section class="mission-section">
+                    @if (completionReportsResource.isLoading() && !completionReportsResource.hasValue()) {
+                        <div class="loading"><span class="spinner"></span></div>
+                    } @else if (!activeCompletionReport() && !entryStateValidated()) {
+                        <p class="mission__notice">
+                            {{ 'mission.completionReport.waitingForEntryStateValidation' | transloco }}
+                        </p>
+                    } @else {
+                        <completion-report-preview
+                            [data]="activeCompletionReport()"
+                            [missionId]="missionId()"
+                            [prefill]="completionReportPrefill()"
+                            [viewerRole]="viewerRole()"
+                            (changed)="onCompletionReportChanged()"
+                        />
                     }
                 </section>
             }
 
             @if (activeTab() === 'documents') {
                 <section class="mission-section">
-                    @if (documentsResource.isLoading()) {
+                    @if (documentsResource.isLoading() && !documentsResource.hasValue()) {
                         <div class="loading"><span class="spinner"></span></div>
                     } @else if (documentsResource.value(); as documents) {
                         <div class="flex flex-col md:flex-row justify-between gap-8">
                             <div class="flex-1">
                                 <h3>{{ 'mission.documents.quote' | transloco }}</h3>
-                                <div class="mission-doc-quote">
-                                    <doc-card
-                                        [label]="mission.quote.quoteNumber"
-                                        [url]="documents.quoteSignedPdfUrl"
-                                        (open)="openDoc(documents.quoteSignedPdfUrl, mission.quote.quoteNumber)"
-                                    />
-                                </div>
+                                <doc-card
+                                    class="mission-doc-quote"
+                                    [label]="mission.quote.quoteNumber"
+                                    [url]="documents.quoteSignedPdfUrl"
+                                    (open)="openDoc(documents.quoteSignedPdfUrl, mission.quote.quoteNumber)"
+                                />
                             </div>
 
                             <div class="flex-1">
                                 <h3>{{ 'mission.documents.completionReport' | transloco }}</h3>
-                                @if (documents.completionReportUrl) {
-                                    <button type="button" class="mission-doc-link" (click)="openDoc(documents.completionReportUrl, 'PV')">
-                                        {{ 'mission.documents.viewCompletionReport' | transloco }}
-                                    </button>
+                                @let activeReport = activeCompletionReportOf(documents.completionReports);
+                                @if (activeReport) {
+                                    @if (activeReport.signedPdfUrl) {
+                                        <doc-card
+                                            class="mission-doc-quote"
+                                            [label]="activeReport.number"
+                                            [url]="activeReport.signedPdfUrl"
+                                            (open)="openDoc(activeReport.signedPdfUrl, activeReport.number)"
+                                        />
+                                    } @else {
+                                        <button
+                                            type="button"
+                                            class="mission-doc-link"
+                                            (click)="openCompletionReportPreview(activeReport.id)"
+                                        >
+                                            {{ 'mission.documents.viewCompletionReport' | transloco }}
+                                        </button>
+                                    }
                                 } @else {
                                     <p class="mission-meta">{{ 'mission.documents.notAvailableYet' | transloco }}</p>
                                 }
@@ -365,10 +501,60 @@
 
                             <div class="flex-1">
                                 <h3>{{ 'mission.documents.invoice' | transloco }}</h3>
-                                @if (documents.invoiceUrl) {
-                                    <button type="button" class="mission-doc-link" (click)="openDoc(documents.invoiceUrl, 'Facture')">
-                                        {{ 'mission.documents.viewInvoice' | transloco }}
+                                @if (documents.invoiceUrl && documents.invoiceValidated) {
+                                    <doc-card
+                                        class="mission-doc-quote"
+                                        [label]="'mission.documents.invoice' | transloco"
+                                        [url]="documents.invoiceUrl"
+                                        (open)="openDoc(documents.invoiceUrl, 'Facture')"
+                                    />
+                                } @else if (documents.invoiceUrl && isProfessional()) {
+                                    <button
+                                        type="button"
+                                        class="mission-doc-tile mission-doc-tile--pdf"
+                                        (click)="openDoc(documents.invoiceUrl, 'Facture')"
+                                    >
+                                        <iconify-icon icon="vscode-icons:file-type-pdf2"></iconify-icon>
                                     </button>
+                                    <div class="mission-entry-state__actions mt-2">
+                                        <button
+                                            type="button"
+                                            class="mission-doc-link"
+                                            [disabled]="deletingInvoice() || validatingInvoice()"
+                                            (click)="deleteInvoice()"
+                                        >
+                                            {{ 'common.delete' | transloco }}
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="mission-doc-link"
+                                            [disabled]="deletingInvoice() || validatingInvoice()"
+                                            (click)="validateInvoice()"
+                                        >
+                                            @if (validatingInvoice()) {
+                                                <span
+                                                    class="inline-block w-3 h-3 mr-1 border-2 border-current/30 border-t-current rounded-full animate-spin align-middle"
+                                                ></span>
+                                            }
+                                            {{ 'mission.documents.validateInvoice' | transloco }}
+                                        </button>
+                                    </div>
+                                } @else if (canUploadInvoice(mission.status)) {
+                                    <label class="mission-doc-link" [class.mission-doc-link--disabled]="uploadingInvoice()">
+                                        @if (uploadingInvoice()) {
+                                            <span
+                                                class="inline-block w-3 h-3 mr-1 border-2 border-current/30 border-t-current rounded-full animate-spin align-middle"
+                                            ></span>
+                                        }
+                                        {{ 'mission.documents.uploadInvoice' | transloco }}
+                                        <input
+                                            type="file"
+                                            accept="application/pdf"
+                                            hidden
+                                            [disabled]="uploadingInvoice()"
+                                            (change)="onInvoiceFileSelected($event)"
+                                        />
+                                    </label>
                                 } @else {
                                     <p class="mission-meta">{{ 'mission.documents.notAvailableYet' | transloco }}</p>
                                 }
@@ -380,7 +566,11 @@
                                 <h3>{{ 'mission.documents.demandPhotos' | transloco }}</h3>
                                 <div class="mission-doc-grid mission-doc-grid--sm">
                                     @for (photo of documents.demandPhotos; track photo.key) {
-                                        <button type="button" class="mission-doc-tile" (click)="openDoc(photo.url, 'Photo')">
+                                        <button
+                                            type="button"
+                                            class="mission-doc-tile"
+                                            (click)="openDoc(photo.url, 'Photo')"
+                                        >
                                             <img [src]="photo.url" alt="" />
                                         </button>
                                     }
@@ -393,13 +583,72 @@
                                 <h3>{{ 'mission.documents.attachments' | transloco }}</h3>
                                 <div class="mission-doc-grid mission-doc-grid--sm">
                                     @for (attachment of documents.messageAttachments; track attachment.id) {
-                                        <button type="button" class="mission-doc-tile" [class.mission-doc-tile--pdf]="attachment.type === 'DOCUMENT'" (click)="openDoc(attachment.url, 'Pièce jointe')">
+                                        <button
+                                            type="button"
+                                            class="mission-doc-tile"
+                                            [class.mission-doc-tile--pdf]="attachment.type === 'DOCUMENT'"
+                                            (click)="openDoc(attachment.url, 'Pièce jointe')"
+                                        >
                                             @if (attachment.type === 'DOCUMENT') {
                                                 <iconify-icon icon="vscode-icons:file-type-pdf2"></iconify-icon>
                                             } @else {
                                                 <img [src]="attachment.url" alt="" />
                                             }
                                         </button>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        @if (activeCompletionReportOf(documents.completionReports); as activeReportDocuments) {
+                            @if (activeReportDocuments.documentsHandedOver.length > 0) {
+                            <div class="mt-12">
+                                <h3>{{ 'mission.documents.handedOver' | transloco }}</h3>
+                                <div class="mission-doc-grid mission-doc-grid--sm">
+                                    @for (doc of activeReportDocuments.documentsHandedOver; track doc.fileKey) {
+                                        <button
+                                            type="button"
+                                            class="mission-doc-tile"
+                                            [class.mission-doc-tile--pdf]="isPdfDocument(doc.fileKey)"
+                                            [title]="doc.name"
+                                            (click)="openDoc(doc.url ?? null, doc.name)"
+                                        >
+                                            @if (isPdfDocument(doc.fileKey)) {
+                                                <iconify-icon icon="vscode-icons:file-type-pdf2"></iconify-icon>
+                                            } @else {
+                                                <img [src]="doc.url" alt="" />
+                                            }
+                                        </button>
+                                    }
+                                </div>
+                            </div>
+                            }
+                        }
+
+                        @let refusedReports = refusedCompletionReportsOf(documents.completionReports);
+                        @if (refusedReports.length > 0) {
+                            <div class="mt-12">
+                                <h3>{{ 'mission.documents.completionReportHistory' | transloco }}</h3>
+                                <div class="flex flex-wrap gap-4">
+                                    @for (report of refusedReports; track report.id) {
+                                        @if (report.signedPdfUrl) {
+                                            <doc-card
+                                                class="mission-doc-quote"
+                                                [label]="report.number"
+                                                [meta]="'mission.documents.completionReportRefused' | transloco"
+                                                [url]="report.signedPdfUrl"
+                                                (open)="openDoc(report.signedPdfUrl, report.number)"
+                                            />
+                                        } @else {
+                                            <button
+                                                type="button"
+                                                class="mission-doc-link"
+                                                (click)="openCompletionReportPreview(report.id)"
+                                            >
+                                                {{ report.number }}
+                                                ({{ 'mission.documents.completionReportRefused' | transloco }})
+                                            </button>
+                                        }
                                     }
                                 </div>
                             </div>
@@ -413,4 +662,13 @@
 
 @if (docToPreview()) {
     <doc-modal [document]="docToPreview()" (closeModal)="docToPreview.set(null)" />
+}
+
+@if (previewReport(); as report) {
+    <completion-report-preview
+        [data]="report"
+        [missionId]="missionId()"
+        [previewMode]="true"
+        (closePreview)="closeCompletionReportPreview()"
+    />
 }

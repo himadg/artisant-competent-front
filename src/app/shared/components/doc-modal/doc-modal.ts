@@ -22,14 +22,22 @@ export class DocModal {
 
   private readonly sanitizer = inject(DomSanitizer);
 
+  /** Une URL `blob:` (fichier pas encore uploadé, cf. `URL.createObjectURL`) n'a pas d'extension —
+   * l'affecter à l'extension ne fonctionne pas, on relit alors son vrai type MIME d'origine. */
+  private readonly blobMimeType = signal<string | null>(null);
+
   isWebp = computed(() => {
     const url = this.document()?.url?.toLowerCase();
-    return !!url && !!new RegExp(/\.webp(\?.*)?$/).exec(url);
+    if (!url) return false;
+    if (url.startsWith('blob:')) return (this.blobMimeType() ?? '').startsWith('image/');
+    return !!new RegExp(/\.webp(\?.*)?$/).exec(url);
   });
 
   isPdf = computed(() => {
     const url = this.document()?.url?.toLowerCase();
-    return !!url && !!new RegExp(/\.pdf(\?.*)?$/).exec(url);
+    if (!url) return false;
+    if (url.startsWith('blob:')) return this.blobMimeType() === 'application/pdf';
+    return !!new RegExp(/\.pdf(\?.*)?$/).exec(url);
   });
 
   safePdfUrl = computed<SafeResourceUrl | null>(() => {
@@ -58,6 +66,16 @@ export class DocModal {
     effect(() => {
       this.document();
       this.resetZoom();
+    });
+
+    effect(() => {
+      const url = this.document()?.url;
+      this.blobMimeType.set(null);
+      if (!url?.startsWith('blob:')) return;
+      fetch(url)
+        .then((res) => res.blob())
+        .then((blob) => this.blobMimeType.set(blob.type))
+        .catch(() => this.blobMimeType.set(null));
     });
   }
 

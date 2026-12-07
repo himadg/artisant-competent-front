@@ -1,4 +1,4 @@
-export type NotificationType = 'NEW_DEMAND';
+export type NotificationType = 'NEW_DEMAND' | 'QUOTE' | 'MISSION';
 
 export interface AppNotification {
   id: string;

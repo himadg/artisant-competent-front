@@ -19,10 +19,14 @@ export class AttachmentGrid {
   private readonly flashMessage = inject(FlashMessageService);
 
   readonly attachments = input<MissionAttachment[]>([]);
-  /** Absent en lecture seule : pas de tuile d'ajout. */
+  /** Absent en lecture seule : pas de tuile d'ajout, ni de croix de suppression sur les fichiers
+   * déjà enregistrés (`attachments()`) — sa seule présence signale un contexte éditable. */
   readonly staged = input<StagedFiles | null>(null);
 
   readonly open = output<string>();
+  /** Émis avec la clé du fichier déjà enregistré à retirer — l'appelant gère l'appel serveur et le
+   * rechargement, cette grille reste un composant d'affichage pur pour les fichiers déjà existants. */
+  readonly removeAttachment = output<string>();
 
   // Les images sont converties en .webp à l'upload, les PDF gardent leur extension.
   isPdfKey(key: string): boolean {

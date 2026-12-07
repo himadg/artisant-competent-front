@@ -49,6 +49,13 @@ export const routes: Routes = [
     data: { showHeader: false, showFooter: false },
     loadComponent: () => import('./pages/print/quote-print/quote-print').then((p) => p.QuotePrintPage),
   },
+  // Même principe que la route d'impression du devis, pour le procès-verbal de fin de mission.
+  {
+    path: 'print/mission-completion-report/:reportId',
+    data: { showHeader: false, showFooter: false },
+    loadComponent: () =>
+      import('./pages/print/completion-report-print/completion-report-print').then((p) => p.CompletionReportPrintPage),
+  },
   {
     path: 'about-us',
     title: 'home.presentation.title',

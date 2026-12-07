@@ -1,3 +1,9 @@
+import {
+  CompletionReportDecision,
+  CompletionReportDocument,
+  MissionCompletionReportStatus,
+} from './mission-completion-report';
+
 export type MissionStatus = 'IN_PROGRESS' | 'DISPUTED' | 'STOPPED' | 'AWAITING_PAYMENT' | 'COMPLETED';
 
 export interface MissionSummary {
@@ -13,7 +19,6 @@ export interface MissionDetail {
   reference: string;
   status: MissionStatus;
   createdAt: string;
-  completionReportKey: string | null;
   invoiceKey: string | null;
   demand: {
     id: string;
@@ -21,21 +26,22 @@ export interface MissionDetail {
     photoKeys: string[];
     address: unknown;
     trade: { id: string; name: string };
-    individualProfile:
-      | { photoKey: string | null; user: { firstName: string; lastName: string; email: string } }
-      | null;
-    professionalProfile:
-      | {
-          companyName: string;
-          companyLogoKey: string | null;
-          user: { firstName: string; lastName: string; email: string };
-        }
-      | null;
+    individualProfile: { photoKey: string | null; user: { firstName: string; lastName: string; email: string } } | null;
+    professionalProfile: {
+      companyName: string;
+      companyLogoKey: string | null;
+      user: { firstName: string; lastName: string; email: string };
+    } | null;
   };
   quote: {
     id: string;
     quoteNumber: string;
     status: string;
+    estimatedStartDate: string | null;
+    rcProInsurer: string | null;
+    rcProPolicyNumber: string | null;
+    decennaleInsurer: string | null;
+    decennalePolicyNumber: string | null;
   };
   conversation: {
     id: string;
@@ -75,9 +81,20 @@ export interface MissionDocumentAttachment {
   url: string | null;
 }
 
+export interface MissionCompletionReportSummary {
+  id: string;
+  number: string;
+  status: MissionCompletionReportStatus;
+  decision: CompletionReportDecision;
+  createdAt: string;
+  signedPdfUrl: string | null;
+  documentsHandedOver: CompletionReportDocument[];
+}
+
 export interface MissionDocuments {
-  completionReportUrl: string | null;
+  completionReports: MissionCompletionReportSummary[];
   invoiceUrl: string | null;
+  invoiceValidated: boolean;
   quoteSignedPdfUrl: string | null;
   demandPhotos: MissionDocumentAttachment[];
   messageAttachments: MissionDocumentAttachment[];
