@@ -45,6 +45,9 @@ function buildContentSecurityPolicy(): string {
 
   const connectSrc = [
     "'self'",
+    // Lecture du vrai type MIME d'une preview locale pas encore uploadée (doc-modal, via fetch()
+    // sur l'URL blob: générée par URL.createObjectURL) — même raison que blob: dans img-src.
+    'blob:',
     'https://api.iconify.design',
     // GA4 envoie ses mesures vers des sous-domaines régionaux (region1., region2., ...).
     'https://*.google-analytics.com',
@@ -75,7 +78,9 @@ function buildContentSecurityPolicy(): string {
     `connect-src ${connectSrc.join(' ')}`,
     // Backblaze : aperçu PDF affiché en iframe (doc-modal) depuis une URL signée du bucket.
     // yousign.app (domaine nu, réellement utilisé) + son wildcard : iframe de signature embarquée.
-    'frame-src https://challenges.cloudflare.com https://www.googletagmanager.com https://*.backblazeb2.com https://*.stripe.com https://yousign.app https://*.yousign.app',
+    // blob: : même aperçu PDF en iframe mais pour un fichier local pas encore uploadé/rechargé
+    // depuis le serveur (ex. document remis du PV juste ajouté), via URL.createObjectURL.
+    'frame-src https://challenges.cloudflare.com https://www.googletagmanager.com https://*.backblazeb2.com https://*.stripe.com https://yousign.app https://*.yousign.app blob:',
     // Angular utilise des Web Workers via blob: en interne (dev + certains outils internes).
     "worker-src 'self' blob:",
     // blob: pour la prévisualisation caméra (MediaRecorder) ; Backblaze pour les vidéos déjà uploadées.

@@ -1,17 +1,22 @@
 <div class="attachment-grid">
     @for (attachment of attachments(); track attachment.key; let i = $index) {
-        <button
-            type="button"
-            class="attachment-tile"
-            [class.attachment-tile--pdf]="isPdfKey(attachment.key)"
-            (click)="open.emit(attachment.url)"
-        >
-            @if (isPdfKey(attachment.key)) {
-                <iconify-icon icon="vscode-icons:file-type-pdf2"></iconify-icon>
-            } @else {
-                <img [src]="attachment.url" [alt]="'mission.attachments.fileAlt' | transloco: { index: i + 1 }" />
+        <div class="attachment-tile" [class.attachment-tile--pdf]="isPdfKey(attachment.key)">
+            <button type="button" class="attachment-tile__open" (click)="open.emit(attachment.url)">
+                @if (isPdfKey(attachment.key)) {
+                    <iconify-icon icon="vscode-icons:file-type-pdf2"></iconify-icon>
+                } @else {
+                    <img [src]="attachment.url" [alt]="'mission.attachments.fileAlt' | transloco: { index: i + 1 }" />
+                }
+            </button>
+            @if (staged()) {
+                <button
+                    type="button"
+                    class="attachment-tile__remove"
+                    [attr.aria-label]="'common.delete' | transloco"
+                    (click)="removeAttachment.emit(attachment.key)"
+                >✕</button>
             }
-        </button>
+        </div>
     }
     @if (staged(); as staged) {
         @for (preview of staged.previews(); track preview; let i = $index) {

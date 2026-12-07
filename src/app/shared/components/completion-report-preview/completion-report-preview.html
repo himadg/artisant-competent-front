@@ -1,0 +1,950 @@
+@if (printMode()) {
+    @if (data(); as d) {
+        <div class="cr-paper bg-white text-gray-900">
+            <ng-container *ngTemplateOutlet="content; context: { $implicit: d }"></ng-container>
+        </div>
+    }
+} @else if (previewMode()) {
+    @if (data(); as d) {
+        <div class="cr-preview-overlay" (click)="closePreview.emit(); $event.stopPropagation()">
+            <div class="cr-preview-paper bg-white text-gray-900" (click)="$event.stopPropagation()">
+                <div class="cr-preview-header">
+                    <h2>{{ 'mission.completionReport.previewTitle' | transloco }}</h2>
+                    <button
+                        type="button"
+                        class="cr-preview-close-btn"
+                        [attr.aria-label]="'mission.completionReport.previewClose' | transloco"
+                        (click)="closePreview.emit()"
+                    >
+                        <iconify-icon icon="lucide:x" width="20"></iconify-icon>
+                    </button>
+                </div>
+                <div class="cr-preview-body">
+                    <ng-container *ngTemplateOutlet="content; context: { $implicit: d }"></ng-container>
+                </div>
+            </div>
+        </div>
+    }
+} @else {
+    <ng-template #section1FormTpl>
+        <section class="cr-form">
+            <label>{{ 'mission.completionReport.siteAddress' | transloco }} <span class="cr-required">*</span></label>
+            <div class="cr-address-field" [class.cr-field-invalid]="invalidFields().has('siteAddress')">
+                <input
+                    class="w-full"
+                    type="text"
+                    [value]="section1().siteAddress"
+                    (input)="onAddressInput($event)"
+                    (focus)="addressSuggestions().length > 0 && addressOpen.set(true)"
+                    (blur)="closeAddressSuggestions()"
+                    [placeholder]="'mission.completionReport.siteAddressPlaceholder' | transloco"
+                />
+                @if (addressOpen() && addressSuggestions().length > 0) {
+                    <ul class="cr-address-suggestions">
+                        @for (suggestion of addressSuggestions(); track suggestion.label) {
+                            <li>
+                                <button type="button" (click)="selectAddress(suggestion)">
+                                    {{ suggestion.label }}
+                                </button>
+                            </li>
+                        }
+                    </ul>
+                }
+            </div>
+            <input
+                type="text"
+                class="mt-2"
+                [value]="section1().siteAddressAdditionalInfo"
+                (input)="updateAddressAdditionalInfo($any($event.target).value)"
+                [placeholder]="'mission.completionReport.siteAddressComplement' | transloco"
+            />
+
+            <label>{{ 'mission.completionReport.client' | transloco }} <span class="cr-required">*</span></label>
+            <input
+                type="text"
+                [class.cr-field-invalid]="invalidFields().has('clientFullName')"
+                [value]="section1().clientFullName"
+                (input)="section1.update((s) => ({ ...s, clientFullName: $any($event.target).value }))"
+            />
+
+            <label>{{ 'mission.completionReport.companyName' | transloco }} <span class="cr-required">*</span></label>
+            <input
+                type="text"
+                [class.cr-field-invalid]="invalidFields().has('companyName')"
+                [value]="section1().companyName"
+                (input)="section1.update((s) => ({ ...s, companyName: $any($event.target).value }))"
+            />
+
+            <label>{{ 'mission.completionReport.rcPro' | transloco }} <span class="cr-required">*</span></label>
+            <input
+                type="text"
+                [class.cr-field-invalid]="invalidFields().has('rcProInsurer')"
+                [value]="section1().rcProInsurer"
+                (input)="section1.update((s) => ({ ...s, rcProInsurer: $any($event.target).value }))"
+                [placeholder]="'mission.completionReport.insurerPlaceholder' | transloco"
+            />
+            <input
+                type="text"
+                [class.cr-field-invalid]="invalidFields().has('rcProPolicyNumber')"
+                [value]="section1().rcProPolicyNumber"
+                (input)="section1.update((s) => ({ ...s, rcProPolicyNumber: $any($event.target).value }))"
+                [placeholder]="'mission.completionReport.policyNumberPlaceholder' | transloco"
+            />
+
+            <label>{{ 'mission.completionReport.decennale' | transloco }}</label>
+            <input
+                type="text"
+                [value]="section1().decennaleInsurer"
+                (input)="section1.update((s) => ({ ...s, decennaleInsurer: $any($event.target).value }))"
+                [placeholder]="'mission.completionReport.insurerPlaceholder' | transloco"
+            />
+            <input
+                type="text"
+                [value]="section1().decennalePolicyNumber"
+                (input)="section1.update((s) => ({ ...s, decennalePolicyNumber: $any($event.target).value }))"
+                [placeholder]="'mission.completionReport.policyNumberPlaceholder' | transloco"
+            />
+
+            <label>{{ 'mission.completionReport.sections.workPerformed' | transloco }} <span class="cr-required">*</span></label>
+            @for (line of section1().workPerformedLines; track $index; let lineIndex = $index) {
+                <div class="cr-form-row">
+                    <textarea
+                        rows="3"
+                        class="w-full"
+                        [class.cr-field-invalid]="invalidFields().has('workPerformedLines')"
+                        [value]="line.description"
+                        (input)="updateWorkLine(lineIndex, $any($event.target).value)"
+                    ></textarea>
+                    <div class="cr-photo-grid">
+                        @for (photo of line.existingPhotos; track photo.key) {
+                            <div class="cr-photo-tile">
+                                <button type="button" class="cr-photo-open" (click)="openImage(photo.url)">
+                                    <img [src]="photo.url" alt="" />
+                                </button>
+                                <button
+                                    type="button"
+                                    class="cr-photo-remove"
+                                    (click)="removeWorkLineExistingPhoto(lineIndex, photo.key)"
+                                >
+                                    ✕
+                                </button>
+                            </div>
+                        }
+                        @for (preview of line.previews; track preview; let photoIndex = $index) {
+                            <div class="cr-photo-tile">
+                                <button type="button" class="cr-photo-open" (click)="openImage(preview)">
+                                    <img [src]="preview" alt="" />
+                                </button>
+                                <button
+                                    type="button"
+                                    class="cr-photo-remove"
+                                    (click)="removeWorkLineStagedPhoto(lineIndex, photoIndex)"
+                                >
+                                    ✕
+                                </button>
+                            </div>
+                        }
+                        <label class="cr-photo-add">
+                            +
+                            <input
+                                type="file"
+                                accept="image/*"
+                                hidden
+                                (change)="onWorkLinePhotoSelected(lineIndex, $event)"
+                            />
+                        </label>
+                    </div>
+                    <button type="button" class="cr-btn cr-btn--secondary cr-btn--sm" (click)="removeWorkLine(lineIndex)">
+                        {{ 'mission.completionReport.removeWorkLine' | transloco }}
+                    </button>
+                </div>
+            }
+            <button type="button" class="cr-btn cr-btn--secondary cr-btn--sm !self-center" (click)="addWorkLine()">
+                {{ 'mission.completionReport.addWorkLine' | transloco }}
+            </button>
+
+            <label>{{ 'mission.completionReport.documentsHandedOver' | transloco }}</label>
+            @for (doc of section1().documentsHandedOver; track doc.fileKey) {
+                <div class="cr-document-row">
+                    <span>{{ doc.name }}</span>
+                    @if (doc.url) {
+                        <button type="button" class="cr-document-preview" [title]="doc.name" (click)="openImage(doc.url, doc.name)">
+                            @if (isPdfDocument(doc.fileKey)) {
+                                <iconify-icon icon="vscode-icons:file-type-pdf2" width="100%" height="100%"></iconify-icon>
+                            } @else {
+                                <img [src]="doc.url" [alt]="doc.name" />
+                            }
+                        </button>
+                    }
+                    <button
+                        type="button"
+                        class="cr-document-remove"
+                        [attr.aria-label]="'common.remove' | transloco"
+                        (click)="removeDocument(doc.fileKey)"
+                    >
+                        ✕
+                    </button>
+                </div>
+            }
+            @if (addingDocument()) {
+                <div class="cr-form-row">
+                    <input
+                        class="w-full"
+                        type="text"
+                        [value]="newDocumentName()"
+                        (input)="newDocumentName.set($any($event.target).value)"
+                        [placeholder]="'mission.completionReport.documentNamePlaceholder' | transloco"
+                    />
+                    <input class="w-full" type="file" accept="application/pdf,image/*" (change)="onDocumentFileSelected($event)" />
+                    <div class="cr-form-actions">
+                        <button type="button" class="cr-btn cr-btn--secondary cr-btn--sm" (click)="cancelAddDocument()">
+                            {{ 'common.cancel' | transloco }}
+                        </button>
+                        <button
+                            type="button"
+                            class="cr-btn cr-btn--secondary cr-btn--sm"
+                            [disabled]="uploadingDocument() || !newDocumentName().trim() || !newDocumentFile()"
+                            (click)="addDocument()"
+                        >
+                            {{ 'common.save' | transloco }}
+                        </button>
+                    </div>
+                </div>
+            } @else {
+                <button type="button" class="cr-btn cr-btn--secondary cr-btn--sm" (click)="startAddDocument()">
+                    {{ 'mission.completionReport.addDocument' | transloco }}
+                </button>
+            }
+
+            @if (invalidFields().size > 0) {
+                <p class="text-red-600 text-sm">{{ 'mission.completionReport.missingFields' | transloco }}</p>
+            }
+
+            <div class="cr-form-actions">
+                <button
+                    type="button"
+                    class="cr-btn cr-btn--secondary"
+                    [disabled]="savingSection1()"
+                    (click)="saveSection1()"
+                >
+                    {{ 'common.save' | transloco }}
+                </button>
+                <button
+                    type="button"
+                    class="cr-btn cr-btn--primary"
+                    [disabled]="savingSection1()"
+                    (click)="submitSection1()"
+                >
+                    {{ 'mission.completionReport.submit' | transloco }}
+                </button>
+            </div>
+        </section>
+    </ng-template>
+
+    <!-- Récapitulatif en lecture seule de la section 1 — le client doit pouvoir relire ce que le pro
+         a rédigé avant de décider (et le pro, relire ce qu'il a soumis en attendant la décision). -->
+    <ng-template #section1RecapTpl let-report>
+        <section class="cr-form cr-recap">
+            <h2 class="cr-section-title">{{ 'mission.completionReport.recapTitle' | transloco }}</h2>
+            <p>
+                <span class="font-semibold">{{ 'mission.completionReport.pvNumber' | transloco }}</span> : {{ report.number }}<br />
+                <span class="font-semibold">{{ 'mission.completionReport.quoteReference' | transloco }}</span> : {{ report.quote.quoteNumber }}
+            </p>
+            @if (report.quote.estimatedStartDate || report.quote.estimatedEndDate) {
+                <p>
+                    <span class="font-semibold">{{ 'mission.completionReport.dates' | transloco }}</span>:
+                    @if (report.quote.estimatedStartDate) {
+                        {{ 'mission.completionReport.startDate' | transloco }}
+                        {{ report.quote.estimatedStartDate | localizedDate: 'compact' }}
+                    }
+                    @if (report.quote.estimatedEndDate) {
+                        → {{ 'mission.completionReport.endDate' | transloco }}
+                        {{ report.quote.estimatedEndDate | localizedDate: 'compact' }}
+                    }
+                </p>
+            }
+            <p>
+                <span class="font-semibold">{{ 'mission.completionReport.siteAddress' | transloco }}</span> :
+                @if (report.siteAddressAdditionalInfo) {
+                    {{ report.siteAddressAdditionalInfo }},
+                }
+                {{ report.siteAddress }}
+            </p>
+            <p><span class="font-semibold">{{ 'mission.completionReport.client' | transloco }}</span> : {{ report.clientFullName }}</p>
+            <p><span class="font-semibold">{{ 'mission.completionReport.companyName' | transloco }}</span> : {{ report.companyName }}</p>
+            <p>
+                <span class="font-semibold">{{ 'mission.completionReport.rcPro' | transloco }}</span> : {{ report.rcProInsurer }} ({{
+                    report.rcProPolicyNumber
+                }})
+            </p>
+            @if (report.decennaleInsurer) {
+                <p>
+                    <span class="font-semibold">{{ 'mission.completionReport.decennale' | transloco }}</span> : {{ report.decennaleInsurer }} ({{
+                        report.decennalePolicyNumber
+                    }})
+                </p>
+            }
+            <h3 class="cr-section-title mt-8">{{ 'mission.completionReport.sections.workPerformed' | transloco }}</h3>
+            @for (line of report.workPerformedLines; track $index) {
+                <div class="cr-form-row">
+                    <p>{{ line.description }}</p>
+                    @if (line.photos?.length) {
+                        <div class="cr-photo-grid">
+                            @for (photo of line.photos; track photo.key) {
+                                <div class="cr-photo-tile">
+                                    <button type="button" class="cr-photo-open" (click)="openImage(photo.url)">
+                                        <img [src]="photo.url" alt="" />
+                                    </button>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            }
+
+            @if (report.documentsHandedOver?.length) {
+                <h3 class="cr-section-title mt-8">{{ 'mission.completionReport.documentsHandedOver' | transloco }}</h3>
+                <div class="cr-photo-grid">
+                    @for (doc of report.documentsHandedOver; track doc.fileKey) {
+                        <div class="cr-document-tile">
+                            @if (isPdfDocument(doc.fileKey)) {
+                                <div class="cr-photo-tile">
+                                    <button type="button" class="cr-photo-open" [title]="doc.name" (click)="openImage(doc.url, doc.name)">
+                                        <iconify-icon icon="vscode-icons:file-type-pdf2" width="100%" height="100%"></iconify-icon>
+                                    </button>
+                                </div>
+                            } @else {
+                                <div class="cr-photo-tile">
+                                    <button type="button" class="cr-photo-open" [title]="doc.name" (click)="openImage(doc.url, doc.name)">
+                                        <img [src]="doc.url" [alt]="doc.name" />
+                                    </button>
+                                </div>
+                            }
+                            <span class="cr-document-tile-name">{{ doc.name }}</span>
+                        </div>
+                    }
+                </div>
+            }
+        </section>
+    </ng-template>
+
+    <div class="cr-interactive">
+        @if (awaitingStatusUpdate()) {
+            <p class="cr-notice">{{ 'mission.completionReport.finalizing' | transloco }}</p>
+        }
+        @if (!data()) {
+            @if (viewerRole() === 'pro') {
+                <ng-container *ngTemplateOutlet="section1FormTpl"></ng-container>
+            } @else {
+                <p class="cr-notice">{{ 'mission.completionReport.waitingForPro' | transloco }}</p>
+            }
+        } @else {
+            @let report = data()!;
+
+            @if (report.status === 'DRAFT') {
+                @if (viewerRole() === 'pro') {
+                    <ng-container *ngTemplateOutlet="section1FormTpl"></ng-container>
+                } @else {
+                    <p class="cr-notice">{{ 'mission.completionReport.waitingForDraft' | transloco }}</p>
+                }
+            }
+
+            @if (report.status === 'PENDING_CLIENT_DECISION') {
+                @if (viewerRole() !== 'client') {
+                    <p class="cr-notice">{{ 'mission.completionReport.waitingForClientDecision' | transloco }}</p>
+                }
+                <ng-container *ngTemplateOutlet="section1RecapTpl; context: { $implicit: report }"></ng-container>
+                @if (viewerRole() === 'client' && !awaitingStatusUpdate()) {
+                    <section class="cr-form">
+                        <h2 class="cr-section-title">{{ 'mission.completionReport.decideTitle' | transloco }}</h2>
+
+                        <div class="cr-decision-options">
+                            <button
+                                type="button"
+                                [class.active]="decisionChoice() === 'SANS_RESERVE'"
+                                (click)="selectDecision('SANS_RESERVE')"
+                            >
+                                {{ 'mission.completionReport.decisions.SANS_RESERVE' | transloco }}
+                            </button>
+                            <button
+                                type="button"
+                                [class.active]="decisionChoice() === 'AVEC_RESERVES'"
+                                (click)="selectDecision('AVEC_RESERVES')"
+                            >
+                                {{ 'mission.completionReport.decisions.AVEC_RESERVES' | transloco }}
+                            </button>
+                            <button
+                                type="button"
+                                [class.active]="decisionChoice() === 'REFUS'"
+                                (click)="selectDecision('REFUS')"
+                            >
+                                {{ 'mission.completionReport.decisions.REFUS' | transloco }}
+                            </button>
+                        </div>
+
+                        @if (decisionChoice() === 'AVEC_RESERVES') {
+                            @for (draft of reservationDrafts(); track $index; let reservationIndex = $index) {
+                                <div class="cr-reservation-draft">
+                                    <input
+                                        type="text"
+                                        [value]="draft.location"
+                                        (input)="
+                                            updateReservationDraft($index, { location: $any($event.target).value })
+                                        "
+                                        [placeholder]="'mission.completionReport.reservations.location' | transloco"
+                                    />
+                                    <select
+                                        [value]="draft.severity"
+                                        (change)="
+                                            updateReservationDraft($index, { severity: $any($event.target).value })
+                                        "
+                                    >
+                                        <option value="MINOR">
+                                            {{
+                                                'mission.completionReport.reservations.severityLabel.MINOR' | transloco
+                                            }}
+                                        </option>
+                                        <option value="MEDIUM">
+                                            {{
+                                                'mission.completionReport.reservations.severityLabel.MEDIUM' | transloco
+                                            }}
+                                        </option>
+                                        <option value="MAJOR">
+                                            {{
+                                                'mission.completionReport.reservations.severityLabel.MAJOR' | transloco
+                                            }}
+                                        </option>
+                                    </select>
+                                    <textarea
+                                        [value]="draft.description"
+                                        (input)="
+                                            updateReservationDraft($index, { description: $any($event.target).value })
+                                        "
+                                        [placeholder]="'mission.completionReport.reservations.description' | transloco"
+                                    ></textarea>
+                                    <div class="cr-photo-grid">
+                                        @for (preview of draft.previews; track preview; let photoIndex = $index) {
+                                            <div class="cr-photo-tile">
+                                                <button type="button" class="cr-photo-open" (click)="openImage(preview)">
+                                                    <img [src]="preview" alt="" />
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    class="cr-photo-remove"
+                                                    (click)="removeReservationPhoto(reservationIndex, photoIndex)"
+                                                >
+                                                    ✕
+                                                </button>
+                                            </div>
+                                        }
+                                        <label class="cr-photo-add">
+                                            +
+                                            <input
+                                                type="file"
+                                                accept="image/*"
+                                                hidden
+                                                (change)="onReservationPhotoSelected($index, $event)"
+                                            />
+                                        </label>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        class="cr-btn cr-btn--secondary cr-btn--sm"
+                                        (click)="removeReservationDraft($index)"
+                                    >
+                                        {{ 'mission.completionReport.reservations.remove' | transloco }}
+                                    </button>
+                                </div>
+                            }
+                            <button type="button" class="cr-btn cr-btn--secondary cr-btn--sm !self-center" (click)="addReservationDraft()">
+                                {{ 'mission.completionReport.reservations.add' | transloco }}
+                            </button>
+                        }
+
+                        @if (decisionChoice() === 'REFUS') {
+                            <textarea
+                                [value]="refusMotif()"
+                                (input)="refusMotif.set($any($event.target).value)"
+                                [placeholder]="'mission.completionReport.refusMotifPlaceholder' | transloco"
+                            ></textarea>
+                            <div class="cr-photo-grid">
+                                @for (preview of refusPreviews(); track preview; let photoIndex = $index) {
+                                    <div class="cr-photo-tile">
+                                        <button type="button" class="cr-photo-open" (click)="openImage(preview)">
+                                            <img [src]="preview" alt="" />
+                                        </button>
+                                        <button type="button" class="cr-photo-remove" (click)="removeRefusPhoto(photoIndex)">
+                                            ✕
+                                        </button>
+                                    </div>
+                                }
+                                <label class="cr-photo-add">
+                                    +
+                                    <input
+                                        type="file"
+                                        accept="image/*"
+                                        hidden
+                                        (change)="onRefusPhotoSelected($event)"
+                                    />
+                                </label>
+                            </div>
+                        }
+
+                        @if (decisionChoice() === 'SANS_RESERVE' || decisionChoice() === 'AVEC_RESERVES') {
+                            <label class="cr-checkbox">
+                                <input
+                                    type="checkbox"
+                                    [checked]="consentChecked()"
+                                    (change)="consentChecked.set($any($event.target).checked)"
+                                />
+                                <span>{{ 'mission.completionReport.consentText' | transloco }}<span class="cr-required">*</span></span>
+                            </label>
+                        }
+
+                        @if (decisionChoice()) {
+                            <button
+                                type="button"
+                                class="cr-submit-btn"
+                                [disabled]="submittingDecision()"
+                                (click)="submitDecision()"
+                            >
+                                @if (submittingDecision()) {
+                                    <span
+                                        class="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"
+                                    ></span>
+                                }
+                                {{ 'mission.completionReport.confirmDecision' | transloco }}
+                            </button>
+                        }
+                    </section>
+                }
+            }
+
+            @if (report.status === 'SIGNED_BY_CLIENT') {
+                @if (viewerRole() === 'pro') {
+                    @if (!awaitingStatusUpdate()) {
+                        @let decisionLabel = ('mission.completionReport.decisions.' + report.decision | transloco);
+                        <p class="cr-notice">
+                            {{ 'mission.completionReport.clientSignedNotice' | transloco: { decision: decisionLabel } }}
+                        </p>
+                        <button type="button" class="cr-btn cr-btn--primary" [disabled]="signing()" (click)="signInitial()">
+                            @if (signing()) {
+                                <span
+                                    class="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"
+                                ></span>
+                            }
+                            {{ 'mission.completionReport.signNow' | transloco }}
+                        </button>
+                    }
+                } @else {
+                    <p class="cr-notice">{{ 'mission.completionReport.waitingForProSignature' | transloco }}</p>
+                }
+            }
+
+            @if (report.status === 'AWAITING_RESERVATIONS_LEVEE') {
+                @if (viewerRole() === 'pro') {
+                    @if (!awaitingStatusUpdate()) {
+                    <section class="cr-form">
+                        <h2>{{ 'mission.completionReport.leveeTitle' | transloco }}</h2>
+                        @if (report.retainedAmountCents) {
+                            <p class="cr-meta">
+                                {{ 'mission.completionReport.retainedAmount' | transloco: { amount: formatRetainedAmount(report.retainedAmountCents) } }}
+                            </p>
+                        }
+                        @for (reservation of report.reservations; track reservation.id) {
+                            <div class="cr-reservation-levee">
+                                <p>{{ reservation.location }} — {{ reservation.description }}</p>
+                                <textarea
+                                    [value]="getLeveeDraft(reservation.id).note"
+                                    (input)="updateLeveeNote(reservation.id, $any($event.target).value)"
+                                    [placeholder]="'mission.completionReport.reservations.leveeNote' | transloco"
+                                ></textarea>
+                                <div class="cr-photo-grid">
+                                    @for (preview of getLeveeDraft(reservation.id).previews; track preview; let photoIndex = $index) {
+                                        <div class="cr-photo-tile">
+                                            <button type="button" class="cr-photo-open" (click)="openImage(preview)">
+                                                <img [src]="preview" alt="" />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="cr-photo-remove"
+                                                (click)="removeLeveePhoto(reservation.id, photoIndex)"
+                                            >
+                                                ✕
+                                            </button>
+                                        </div>
+                                    }
+                                    <label class="cr-photo-add">
+                                        +
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            hidden
+                                            (change)="onLeveePhotoSelected(reservation.id, $event)"
+                                        />
+                                    </label>
+                                </div>
+                                <div class="cr-form-actions">
+                                    <button
+                                        type="button"
+                                        class="cr-btn cr-btn--secondary cr-btn--sm"
+                                        (click)="setReservationLevee(reservation.id, 'LEVEE')"
+                                    >
+                                        {{ 'mission.completionReport.reservations.leveeStatusLabel.LEVEE' | transloco }}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="cr-btn cr-btn--secondary cr-btn--sm"
+                                        (click)="setReservationLevee(reservation.id, 'PARTIELLE')"
+                                    >
+                                        {{
+                                            'mission.completionReport.reservations.leveeStatusLabel.PARTIELLE'
+                                                | transloco
+                                        }}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="cr-btn cr-btn--secondary cr-btn--sm"
+                                        (click)="setReservationLevee(reservation.id, 'NON_LEVEE')"
+                                    >
+                                        {{
+                                            'mission.completionReport.reservations.leveeStatusLabel.NON_LEVEE'
+                                                | transloco
+                                        }}
+                                    </button>
+                                </div>
+                                <p class="cr-meta">
+                                    {{ 'mission.completionReport.reservations.leveeStatus' | transloco }} :
+                                    {{
+                                        'mission.completionReport.reservations.leveeStatusLabel.' +
+                                            currentLeveeStatus(reservation) | transloco
+                                    }}
+                                </p>
+                            </div>
+                        }
+                        <button
+                            type="button"
+                            class="cr-submit-btn"
+                            [disabled]="submittingLevee()"
+                            (click)="submitLevee()"
+                        >
+                            @if (submittingLevee()) {
+                                <span
+                                    class="inline-block w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin"
+                                ></span>
+                            }
+                            {{ 'mission.completionReport.submitLevee' | transloco }}
+                        </button>
+                    </section>
+                    }
+                } @else {
+                    <p class="cr-notice">{{ 'mission.completionReport.waitingForLevee' | transloco }}</p>
+                    @if (report.retainedAmountCents) {
+                        <p class="cr-meta">
+                            {{ 'mission.completionReport.retainedAmount' | transloco: { amount: formatRetainedAmount(report.retainedAmountCents) } }}
+                        </p>
+                    }
+                }
+            }
+
+            @if (report.status === 'LEVEE_SIGNED_BY_PRO') {
+                @if (viewerRole() === 'client') {
+                    @if (!awaitingStatusUpdate()) {
+                        <p class="cr-notice">{{ 'mission.completionReport.proLeveeSignedNotice' | transloco }}</p>
+                        <button type="button" class="cr-btn cr-btn--secondary" [disabled]="signing()" (click)="signLevee()">
+                            @if (signing()) {
+                                <span
+                                    class="inline-block w-4 h-4 border-2 border-current/30 border-t-current rounded-full animate-spin"
+                                ></span>
+                            }
+                            {{ 'mission.completionReport.signNow' | transloco }}
+                        </button>
+                    }
+                } @else {
+                    <p class="cr-notice">{{ 'mission.completionReport.waitingForClientSignature' | transloco }}</p>
+                }
+            }
+
+            @if (report.status === 'COMPLETED') {
+                <p class="cr-notice cr-notice--validated">{{ 'mission.completionReport.completed' | transloco }}</p>
+            }
+
+            @if (report.status === 'REFUSED') {
+                @if (viewerRole() === 'pro' && startingNewReport()) {
+                    <ng-container *ngTemplateOutlet="section1FormTpl"></ng-container>
+                } @else if (viewerRole() === 'pro') {
+                    <p class="cr-notice">{{ 'mission.completionReport.refused' | transloco }}</p>
+                    <button type="button" class="cr-btn cr-btn--primary" (click)="startNewReportFromRefused(report)">
+                        {{ 'mission.completionReport.startNewReport' | transloco }}
+                    </button>
+                } @else {
+                    <p class="cr-notice">{{ 'mission.completionReport.refused' | transloco }}</p>
+                }
+            }
+        }
+
+        @if (signatureLink(); as link) {
+            <youtrust-signature-widget
+                [signatureLink]="link"
+                [isSandbox]="isSandbox()"
+                (success)="onSigned()"
+                (closed)="onSignatureWidgetClosed()"
+            />
+        }
+    </div>
+}
+
+<!-- Contenu complet du PV — partagé entre le rendu PDF (`printMode`, avec les ancres YouTrust à
+     remplacer par les vraies signatures) et l'aperçu interactif en lecture seule (`previewMode`,
+     avec le texte légal lisible mais sans ancres ni signatures, document pas encore signé). -->
+<ng-template #content let-d>
+    <h1 class="cr-title">{{ 'mission.completionReport.documentTitle' | transloco }}</h1>
+
+    <section class="mt-6">
+        <p>
+            {{ 'mission.completionReport.pvNumber' | transloco }} : {{ d.number }}<br />
+            {{ 'mission.completionReport.quoteReference' | transloco }} : {{ d.quote.quoteNumber }}
+        </p>
+        <p>
+            {{ 'mission.completionReport.client' | transloco }} : {{ d.client.firstName }}
+            {{ d.client.lastName }}
+        </p>
+        <p>
+            {{ 'mission.completionReport.professional' | transloco }} : {{ d.professional.companyName }} ({{
+                d.professional.firstName
+            }}
+            {{ d.professional.lastName }})
+        </p>
+        <p>
+            {{ 'mission.completionReport.siteAddress' | transloco }} :
+            @if (d.siteAddressAdditionalInfo) {
+                {{ d.siteAddressAdditionalInfo }},
+            }
+            {{ d.siteAddress }}
+        </p>
+        <p>
+            {{ 'mission.completionReport.rcPro' | transloco }} : {{ d.rcProInsurer }} ({{ d.rcProPolicyNumber }})
+        </p>
+        @if (d.decennaleInsurer) {
+            <p>
+                {{ 'mission.completionReport.decennale' | transloco }} : {{ d.decennaleInsurer }} ({{
+                    d.decennalePolicyNumber
+                }})
+            </p>
+        }
+        @if (d.quote.estimatedStartDate || d.quote.estimatedEndDate) {
+            <p>
+                {{ 'mission.completionReport.dates' | transloco }} :
+                @if (d.quote.estimatedStartDate) {
+                    {{ 'mission.completionReport.startDate' | transloco }}
+                    {{ d.quote.estimatedStartDate | localizedDate: 'compact' }}
+                }
+                @if (d.quote.estimatedEndDate) {
+                    → {{ 'mission.completionReport.endDate' | transloco }}
+                    {{ d.quote.estimatedEndDate | localizedDate: 'compact' }}
+                }
+            </p>
+        }
+    </section>
+
+    <section class="mt-6">
+        <h2 class="cr-section-title">{{ 'mission.completionReport.sections.workPerformed' | transloco }}</h2>
+        <ul class="list-disc pl-5">
+            @for (line of d.workPerformedLines; track $index) {
+                <li>{{ line.description }}</li>
+            }
+        </ul>
+    </section>
+
+    @if (d.documentsHandedOver?.length) {
+        <section class="mt-6">
+            <h2 class="cr-section-title">{{ 'mission.completionReport.documentsHandedOver' | transloco }}</h2>
+            <ul class="list-disc pl-5">
+                @for (doc of d.documentsHandedOver; track doc.fileKey) {
+                    <li>{{ doc.name }}</li>
+                }
+            </ul>
+        </section>
+    }
+
+    <section class="mt-6">
+        <h2 class="cr-section-title">{{ 'mission.completionReport.sections.decision' | transloco }}</h2>
+        <p>{{ 'mission.completionReport.decisions.' + d.decision | transloco }}</p>
+
+        @if (d.decision === 'AVEC_RESERVES' && phase() === 'initial') {
+            <table class="cr-table mt-3">
+                <thead>
+                    <tr>
+                        <th>{{ 'mission.completionReport.reservations.location' | transloco }}</th>
+                        <th>{{ 'mission.completionReport.reservations.severity' | transloco }}</th>
+                        <th>{{ 'mission.completionReport.reservations.description' | transloco }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (reservation of d.reservations; track reservation.id) {
+                        <tr>
+                            <td>{{ reservation.location }}</td>
+                            <td>
+                                {{
+                                    'mission.completionReport.reservations.severityLabel.' + reservation.severity
+                                        | transloco
+                                }}
+                            </td>
+                            <td>{{ reservation.description }}</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        @if (phase() === 'levee') {
+            <table class="cr-table mt-3">
+                <thead>
+                    <tr>
+                        <th>{{ 'mission.completionReport.reservations.location' | transloco }}</th>
+                        <th>{{ 'mission.completionReport.reservations.leveeStatus' | transloco }}</th>
+                        <th>{{ 'mission.completionReport.reservations.leveeNote' | transloco }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (reservation of d.reservations; track reservation.id) {
+                        <tr>
+                            <td>{{ reservation.location }}</td>
+                            <td>
+                                {{
+                                    'mission.completionReport.reservations.leveeStatusLabel.' +
+                                        reservation.leveeStatus | transloco
+                                }}
+                            </td>
+                            <td>{{ reservation.leveeNote }}</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+
+        @if (d.decision === 'REFUS') {
+            <p>{{ 'mission.completionReport.refusMotif' | transloco }} : {{ d.refusMotif }}</p>
+        }
+
+        @if (d.decision === 'AVEC_RESERVES' && d.retainedAmountCents) {
+            <p class="mt-3">
+                {{ 'mission.completionReport.retainedAmount' | transloco: { amount: formatRetainedAmount(d.retainedAmountCents) } }}
+            </p>
+        }
+    </section>
+
+    @if (phase() === 'initial' && d.decision !== 'REFUS') {
+        <section class="mt-6">
+            <h2 class="cr-section-title">{{ 'mission.completionReport.sections.guarantees' | transloco }}</h2>
+            <p>
+                <span [innerHTML]="'mission.completionReport.guarantees.parfaitAchevement' | transloco"></span>
+                @if (d.parfaitAchevementEndDate) {
+                    — {{ 'mission.completionReport.guarantees.until' | transloco }}
+                    {{ d.parfaitAchevementEndDate | localizedDate: 'compact' }}
+                }
+            </p>
+            <p>
+                <span [innerHTML]="'mission.completionReport.guarantees.bonFonctionnement' | transloco"></span>
+                @if (d.bonFonctionnementEndDate) {
+                    — {{ 'mission.completionReport.guarantees.until' | transloco }}
+                    {{ d.bonFonctionnementEndDate | localizedDate: 'compact' }}
+                }
+            </p>
+            <p>
+                <span [innerHTML]="'mission.completionReport.guarantees.decennale' | transloco"></span>
+                @if (d.decennaleEndDate) {
+                    — {{ 'mission.completionReport.guarantees.until' | transloco }}
+                    {{ d.decennaleEndDate | localizedDate: 'compact' }}
+                }
+            </p>
+            @if (printMode()) {
+                <p class="relative pl-5 mt-3">
+                    <span class="text-transparent cr-anchor cr-anchor--checkbox">{{
+                        '{{s1|checkbox|16|f|f|ClientGuarantees}}'
+                    }}</span>
+                    <span>{{ 'mission.completionReport.guarantees.clientAck' | transloco }}</span>
+                </p>
+                <p class="relative pl-5">
+                    <span class="text-transparent cr-anchor cr-anchor--checkbox">{{
+                        '{{s2|checkbox|16|f|f|ProGuarantees}}'
+                    }}</span>
+                    <span>{{ 'mission.completionReport.guarantees.proAck' | transloco }}</span>
+                </p>
+            } @else {
+                <p>{{ 'mission.completionReport.guarantees.clientAck' | transloco }}</p>
+                <p>{{ 'mission.completionReport.guarantees.proAck' | transloco }}</p>
+            }
+        </section>
+    }
+
+    @if (phase() === 'initial') {
+        <section class="mt-6">
+            <h2 class="cr-section-title">{{ 'mission.completionReport.sections.mediation' | transloco }}</h2>
+            <p [innerHTML]="'mission.completionReport.mediationText' | transloco"></p>
+        </section>
+    }
+
+    @if (phase() === 'initial' && d.decision !== 'REFUS') {
+        <section class="mt-6">
+            <h2 class="cr-section-title">{{ 'mission.completionReport.sections.consent' | transloco }}</h2>
+            @if (printMode()) {
+                <p class="relative pl-5 mb-3">
+                    <span class="text-transparent cr-anchor cr-anchor--checkbox">{{
+                        '{{s1|checkbox|16|f|f|ClientConsent}}'
+                    }}</span>
+                    <span>{{ 'mission.completionReport.consentText' | transloco }}</span>
+                </p>
+                <p class="relative pl-5">
+                    <span class="text-transparent cr-anchor cr-anchor--checkbox">{{
+                        '{{s2|checkbox|16|f|f|ProAcknowledgement}}'
+                    }}</span>
+                    <span>{{ 'mission.completionReport.proAcknowledgementText' | transloco }}</span>
+                </p>
+            } @else {
+                <p class="mb-3">{{ 'mission.completionReport.consentTextSummary' | transloco }}</p>
+                <p>{{ 'mission.completionReport.proAcknowledgementTextSummary' | transloco }}</p>
+            }
+        </section>
+    }
+
+    @if (phase() === 'levee') {
+        <section class="mt-6">
+            <h2 class="cr-section-title">{{ 'mission.completionReport.sections.leveeConsent' | transloco }}</h2>
+            @if (printMode()) {
+                <p class="relative pl-5 mb-3">
+                    <span class="text-transparent cr-anchor cr-anchor--checkbox">{{
+                        '{{s1|checkbox|16|f|f|ProLeveeAck}}'
+                    }}</span>
+                    <span>{{ 'mission.completionReport.leveeProAckText' | transloco }}</span>
+                </p>
+                <p class="relative pl-5">
+                    <span class="text-transparent cr-anchor cr-anchor--checkbox">{{
+                        '{{s2|checkbox|16|f|f|ClientLeveeAck}}'
+                    }}</span>
+                    <span>{{ 'mission.completionReport.leveeClientAckText' | transloco }}</span>
+                </p>
+            } @else {
+                <p class="mb-3">{{ 'mission.completionReport.leveeProAckTextSummary' | transloco }}</p>
+                <p>{{ 'mission.completionReport.leveeClientAckTextSummary' | transloco }}</p>
+            }
+        </section>
+    }
+
+    <p class="mt-6 text-xs italic text-gray-500">{{ 'mission.completionReport.eidasNotice' | transloco }}</p>
+
+    @if (printMode()) {
+        <div class="cr-signature-row mt-16">
+            <p class="text-transparent cr-anchor cr-anchor--signature">
+                {{ '{{s1|signature|150|65|detailed|dd/MM/yyyy HH:mm|t|f}}' }}
+            </p>
+            <p class="text-transparent cr-anchor cr-anchor--signature">
+                {{ '{{s2|signature|150|65|detailed|dd/MM/yyyy HH:mm|t|f}}' }}
+            </p>
+        </div>
+    }
+</ng-template>
+
+@if (docToPreview()) {
+    <doc-modal [document]="docToPreview()" (closeModal)="docToPreview.set(null)" />
+}
