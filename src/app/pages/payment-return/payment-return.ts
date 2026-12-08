@@ -16,9 +16,11 @@ import { FlashMessageService } from '../../core/services/flash-message.service';
 import { QuoteService } from '../../core/services/quote.service';
 import { QuotePaymentState } from '../../shared/interfaces/quote';
 
-type View = 'checking' | 'confirmed' | 'review' | 'cancelled' | 'processing' | 'error';
+type View = 'checking' | 'confirmed' | 'awaiting' | 'review' | 'cancelled' | 'processing' | 'error';
 
 const POLL_INTERVAL_MS = 2000;
+// Virement attendu : il peut mettre des jours, on rafraîchit seulement tant que la page est ouverte.
+const AWAITING_POLL_INTERVAL_MS = 10000;
 const MAX_POLLS = 15;
 
 /**
@@ -59,6 +61,7 @@ export class PaymentReturnPage implements OnInit, OnDestroy {
 
     const status = state.payment?.status;
     if (status === 'SUCCEEDED') return 'review';
+    if (status === 'AWAITING_FUNDS') return 'awaiting';
     if (!status || status === 'FAILED' || status === 'CANCELLED' || (status === 'PENDING' && this.cancelled)) {
       return 'cancelled';
     }
@@ -100,11 +103,15 @@ export class PaymentReturnPage implements OnInit, OnDestroy {
       .getPayment(quoteId)
       .then((state) => {
         this.state.set(state);
-        if (this.view() !== 'checking') return;
-        this.pollTimeout = setTimeout(() => {
-          this.polls.update((count) => count + 1);
-          this.load(quoteId);
-        }, POLL_INTERVAL_MS);
+        const view = this.view();
+        if (view !== 'checking' && view !== 'awaiting') return;
+        this.pollTimeout = setTimeout(
+          () => {
+            this.polls.update((count) => count + 1);
+            this.load(quoteId);
+          },
+          view === 'awaiting' ? AWAITING_POLL_INTERVAL_MS : POLL_INTERVAL_MS,
+        );
       })
       .catch(() => this.failed.set(true));
   }

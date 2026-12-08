@@ -4405,6 +4405,11 @@
     "ariaLabel": "Best practices video"
   },
   "paymentReturn": {
+    "awaitingTitle": "Waiting for your bank transfer",
+    "awaiting": "Your quote will be paid and the mission will start once the full amount is received.",
+    "received": "Received so far:",
+    "instructions": "See the transfer instructions",
+    "changeMethod": "Choose another payment method",
     "title": "Payment",
     "quote": "Quote no. {{number}}",
     "checking": "Checking your payment...",

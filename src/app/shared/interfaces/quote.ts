@@ -116,6 +116,8 @@ export interface QuotePaymentState {
     amountCents: number;
     receivedCents: number;
   } | null;
+  /** Page Stripe rappelant l'IBAN et la référence, tant qu'un virement est attendu. */
+  instructionsUrl: string | null;
 }
 
 export interface SignatureLinkResult {

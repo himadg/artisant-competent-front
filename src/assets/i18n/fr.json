@@ -4405,6 +4405,11 @@
     "ariaLabel": "Vidéo des bonnes pratiques"
   },
   "paymentReturn": {
+    "awaitingTitle": "En attente de votre virement",
+    "awaiting": "Votre devis sera payé et la mission démarrera à la réception du montant complet.",
+    "received": "Déjà reçu :",
+    "instructions": "Voir les instructions de virement",
+    "changeMethod": "Choisir un autre moyen de paiement",
     "title": "Paiement",
     "quote": "Devis n° {{number}}",
     "checking": "Vérification de votre paiement...",

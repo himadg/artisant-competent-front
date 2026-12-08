@@ -9,6 +9,19 @@
             <h1>{{ 'paymentReturn.confirmedTitle' | transloco }}</h1>
             <p>{{ 'paymentReturn.confirmed' | transloco: { reference: state()?.mission?.reference ?? '' } }}</p>
         }
+        @case ('awaiting') {
+            <iconify-icon class="payment-return-icon" icon="lucide:landmark"></iconify-icon>
+            <h1>{{ 'paymentReturn.awaitingTitle' | transloco }}</h1>
+            <p>{{ 'paymentReturn.awaiting' | transloco }}</p>
+            @if (state()?.payment; as payment) {
+                @if (payment.receivedCents > 0) {
+                    <p>
+                        {{ 'paymentReturn.received' | transloco }}
+                        <strong>{{ payment.receivedCents / 100 | number: '1.2-2' }} € / {{ payment.amountCents / 100 | number: '1.2-2' }} €</strong>
+                    </p>
+                }
+            }
+        }
         @case ('processing') {
             <iconify-icon class="payment-return-icon" icon="lucide:clock"></iconify-icon>
             <h1>{{ 'paymentReturn.processingTitle' | transloco }}</h1>
@@ -43,6 +56,16 @@
             @if (view() === 'cancelled') {
                 <button type="button" class="payment-return-btn" [disabled]="redirecting()" (click)="pay()">
                     {{ 'paymentReturn.pay' | transloco }}
+                </button>
+            }
+            @if (view() === 'awaiting') {
+                @if (state()?.instructionsUrl; as instructionsUrl) {
+                    <a class="payment-return-btn" [href]="instructionsUrl" target="_blank" rel="noopener">
+                        {{ 'paymentReturn.instructions' | transloco }}
+                    </a>
+                }
+                <button type="button" class="payment-return-link" [disabled]="redirecting()" (click)="pay(true)">
+                    {{ 'paymentReturn.changeMethod' | transloco }}
                 </button>
             }
             @if (view() === 'processing') {

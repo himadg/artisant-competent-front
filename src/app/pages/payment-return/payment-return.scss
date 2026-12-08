@@ -54,6 +54,11 @@
 }
 
 .payment-return-link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  cursor: pointer;
   font-size: 0.9rem;
   text-decoration: underline;
 }
