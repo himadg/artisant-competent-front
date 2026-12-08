@@ -1,0 +1,67 @@
+<section class="payment-return" aria-live="polite">
+    @switch (view()) {
+        @case ('checking') {
+            <span class="spinner"></span>
+            <p>{{ 'paymentReturn.checking' | transloco }}</p>
+        }
+        @case ('confirmed') {
+            <iconify-icon class="payment-return-icon success" icon="lucide:circle-check"></iconify-icon>
+            <h1>{{ 'paymentReturn.confirmedTitle' | transloco }}</h1>
+            <p>{{ 'paymentReturn.confirmed' | transloco: { reference: state()?.mission?.reference ?? '' } }}</p>
+        }
+        @case ('processing') {
+            <iconify-icon class="payment-return-icon" icon="lucide:clock"></iconify-icon>
+            <h1>{{ 'paymentReturn.processingTitle' | transloco }}</h1>
+            <p>{{ 'paymentReturn.processing' | transloco }}</p>
+        }
+        @case ('cancelled') {
+            <iconify-icon class="payment-return-icon" icon="lucide:circle-x"></iconify-icon>
+            <h1>{{ 'paymentReturn.cancelledTitle' | transloco }}</h1>
+            <p>{{ 'paymentReturn.cancelled' | transloco }}</p>
+        }
+        @case ('review') {
+            <iconify-icon class="payment-return-icon" icon="lucide:triangle-alert"></iconify-icon>
+            <h1>{{ 'paymentReturn.reviewTitle' | transloco }}</h1>
+            <p>{{ 'paymentReturn.review' | transloco }}</p>
+        }
+        @case ('error') {
+            <iconify-icon class="payment-return-icon" icon="lucide:triangle-alert"></iconify-icon>
+            <h1>{{ 'paymentReturn.errorTitle' | transloco }}</h1>
+            <p>{{ 'paymentReturn.error' | transloco }}</p>
+        }
+    }
+
+    @if (view() !== 'checking') {
+        @if (state(); as s) {
+            <p class="payment-return-amount">
+                {{ 'paymentReturn.quote' | transloco: { number: s.quoteNumber } }} —
+                <strong>{{ s.amountCents / 100 | number: '1.2-2' }} €</strong>
+            </p>
+        }
+
+        <div class="payment-return-actions">
+            @if (view() === 'cancelled') {
+                <button type="button" class="payment-return-btn" [disabled]="redirecting()" (click)="pay()">
+                    {{ 'paymentReturn.pay' | transloco }}
+                </button>
+            }
+            @if (view() === 'processing') {
+                <button type="button" class="payment-return-btn" (click)="refresh()">
+                    {{ 'paymentReturn.refresh' | transloco }}
+                </button>
+            }
+            @if (state()?.mission; as mission) {
+                <a class="payment-return-btn" [routerLink]="['/dashboard/missions', mission.id]">
+                    {{ 'paymentReturn.viewMission' | transloco }}
+                </a>
+            }
+            @if (state()?.conversationId; as conversationId) {
+                <a class="payment-return-link" routerLink="/dashboard/messages" [queryParams]="{ c: conversationId }">
+                    {{ 'paymentReturn.backToConversation' | transloco }}
+                </a>
+            } @else {
+                <a class="payment-return-link" routerLink="/dashboard">{{ 'paymentReturn.home' | transloco }}</a>
+            }
+        </div>
+    }
+</section>

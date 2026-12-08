@@ -108,7 +108,7 @@
                     }
                     <span class="chat-bubble-time">{{ formatBubbleTime(message.createdAt) }}</span>
                 </div>
-                @if (conversation().isAuthor && message.type === 'QUOTE' && message.quoteStatus === 'PENDING_PAYMENT' && !comingSoonEnabled) {
+                @if (conversation().isAuthor && message.type === 'QUOTE' && message.quoteStatus === 'PENDING_PAYMENT' && !isLocked() && !comingSoonEnabled) {
                     <div class="chat-quote-milestone">
                         <span class="chat-quote-milestone-line"></span>
                         <button

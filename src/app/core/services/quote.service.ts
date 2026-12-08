@@ -1,7 +1,13 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { firstValueFrom } from 'rxjs';
-import { Quote, QuoteViewerData, SaveQuoteDraftPayload, SignatureLinkResult } from '../../shared/interfaces/quote';
+import {
+  Quote,
+  QuotePaymentState,
+  QuoteViewerData,
+  SaveQuoteDraftPayload,
+  SignatureLinkResult,
+} from '../../shared/interfaces/quote';
 import { LangService } from './lang.service';
 
 @Injectable({ providedIn: 'root' })
@@ -56,9 +62,21 @@ export class QuoteService {
     return firstValueFrom(this.http.post<Quote>(`/quotes/${quoteId}/decline`, {}));
   }
 
-  /** Confirme le paiement du client — PENDING_PAYMENT -> PAID. */
-  confirmPayment(quoteId: string): Promise<void> {
-    return firstValueFrom(this.http.post<void>(`/quotes/${quoteId}/confirm-payment`, {}));
+  /** Quitte l'application pour la page de paiement Stripe (ou la page de retour s'il n'y a plus rien
+   * à saisir). Le devis ne passe PAID que sur confirmation de Stripe au backend, jamais d'ici.
+   * `replacePending` : abandonne un virement attendu pour choisir un autre moyen. */
+  async redirectToCheckout(quoteId: string, replacePending = false): Promise<void> {
+    const { url } = await firstValueFrom(
+      this.http.post<{ url: string }>(`/quotes/${quoteId}/checkout`, {
+        lang: this.langService.lang(),
+        replacePending,
+      }),
+    );
+    window.location.assign(url);
+  }
+
+  getPayment(quoteId: string): Promise<QuotePaymentState> {
+    return firstValueFrom(this.http.get<QuotePaymentState>(`/quotes/${quoteId}/payment`));
   }
 
   /** Réservé à la route d'impression (`/print/quote/:quoteId`) : l'autorisation vient du jeton posé

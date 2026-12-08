@@ -34,6 +34,9 @@ import { DATE_STYLE_COMPACT, formatLocalizedDate, formatLocalizedTime } from '..
   templateUrl: './conversation-view.html',
   styleUrl: './conversation-view.scss',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  // Retour arrière depuis la page Stripe : le navigateur peut restaurer la page telle quelle, bouton
+  // encore grisé.
+  host: { '(window:pageshow)': 'resumingPaymentQuoteId.set(null)' },
 })
 export class ConversationView {
   private readonly flashMessage = inject(FlashMessageService);
@@ -189,11 +192,11 @@ export class ConversationView {
   onResumePayment(message: ConversationMessage): void {
     if (!message.quoteId || this.resumingPaymentQuoteId()) return;
     this.resumingPaymentQuoteId.set(message.quoteId);
-    this.quoteService
-      .confirmPayment(message.quoteId)
-      .then(() => this.flashMessage.set({ type: 'success', key: 'quote.agreement.paymentSuccess' }))
-      .catch(() => this.flashMessage.set({ type: 'error', key: 'quote.agreement.paymentError' }))
-      .finally(() => this.resumingPaymentQuoteId.set(null));
+    // Pas de réarmement en cas de succès : le bouton reste grisé jusqu'au départ vers Stripe.
+    this.quoteService.redirectToCheckout(message.quoteId).catch(() => {
+      this.flashMessage.set({ type: 'error', key: 'quote.agreement.paymentError' });
+      this.resumingPaymentQuoteId.set(null);
+    });
   }
 
   toggleActionsMenu(): void {

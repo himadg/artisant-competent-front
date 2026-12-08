@@ -101,6 +101,23 @@ export interface QuoteViewerData extends Quote {
   demandStatus: DemandStatus;
 }
 
+export type PaymentStatus = 'PENDING' | 'AWAITING_FUNDS' | 'SUCCEEDED' | 'FAILED' | 'CANCELLED';
+
+/** Réponse de `GET /quotes/:quoteId/payment` (client uniquement). */
+export interface QuotePaymentState {
+  quoteNumber: string;
+  quoteStatus: QuoteStatus;
+  amountCents: number;
+  conversationId: string | null;
+  mission: { id: string; reference: string } | null;
+  payment: {
+    status: PaymentStatus;
+    method: 'CARD' | 'KLARNA' | 'BANK_TRANSFER' | null;
+    amountCents: number;
+    receivedCents: number;
+  } | null;
+}
+
 export interface SignatureLinkResult {
   signatureLink: string | null;
   isSandbox: boolean;

@@ -1,5 +1,5 @@
 import { Routes } from '@angular/router';
-import { dashboardGuard } from './core/guards/auth.guard';
+import { authGuard, dashboardGuard } from './core/guards/auth.guard';
 import { roleMatch } from './core/guards/role-match.guard';
 import { comingSoonGuard } from './core/guards/coming-soon.guard';
 
@@ -175,6 +175,12 @@ export const routes: Routes = [
     path: 'contact',
     title: 'contact.title',
     loadComponent: () => import('./pages/contact/contact').then((p) => p.ContactPage),
+  },
+  {
+    path: 'payment/return',
+    title: 'paymentReturn.title',
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/payment-return/payment-return').then((p) => p.PaymentReturnPage),
   },
   {
     path: '**',

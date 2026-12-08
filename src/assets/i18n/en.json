@@ -33,7 +33,7 @@
       }
     },
     "milestone": {
-      "resumePayment": "Resume payment"
+      "resumePayment": "Pay / resume payment"
     },
     "preview": {
       "close": "Close preview",
@@ -146,10 +146,9 @@
       "decline": "Decline the quote",
       "acceptSuccess": "Quote signed and accepted.",
       "declineSuccess": "Quote declined.",
-      "signSuccess": "Quote signed — finalising payment.",
-      "paymentProcessing": "Processing payment...",
-      "paymentSuccess": "Payment completed, the quote is now finalised.",
-      "paymentError": "The payment could not be completed. Please try again in a moment.",
+      "signSuccess": "Quote signed — taking you to the payment page.",
+      "paymentProcessing": "Redirecting to payment...",
+      "paymentError": "The payment page could not be opened. Please try again from the conversation.",
       "noticeDeclined": "You declined this quote — it can no longer be signed.",
       "noticeDeclinedByClient": "The client declined this quote.",
       "summaryTitle": "Summary",
@@ -4404,5 +4403,25 @@
   },
   "videoModal": {
     "ariaLabel": "Best practices video"
+  },
+  "paymentReturn": {
+    "title": "Payment",
+    "quote": "Quote no. {{number}}",
+    "checking": "Checking your payment...",
+    "confirmedTitle": "Payment confirmed",
+    "confirmed": "Your quote is paid, mission {{reference}} can start.",
+    "processingTitle": "Payment being processed",
+    "processing": "Confirmation is taking longer than expected. You can refresh in a moment.",
+    "cancelledTitle": "Payment not completed",
+    "cancelled": "Nothing was charged. Your quote is still to be paid.",
+    "reviewTitle": "Payment received, review needed",
+    "review": "We have received your payment but this request is no longer available. Our team will contact you.",
+    "errorTitle": "This payment cannot be displayed",
+    "error": "You can find your quote in your messages.",
+    "pay": "Pay the quote",
+    "refresh": "Refresh",
+    "viewMission": "View the mission",
+    "backToConversation": "Back to the conversation",
+    "home": "Back to my space"
   }
 }

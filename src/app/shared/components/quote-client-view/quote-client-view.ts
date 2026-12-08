@@ -69,9 +69,6 @@ export class QuoteClientView implements OnInit, OnDestroy {
 
 
   private readonly awaitingPayment = signal(false);
-  private readonly webhookConfirmed = signal(false);
-  private readonly minDelayDone = signal(false);
-  private minDelayTimeout: ReturnType<typeof setTimeout> | null = null;
   private paymentSafetyTimeout: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
@@ -79,8 +76,7 @@ export class QuoteClientView implements OnInit, OnDestroy {
       const message = this.chatService.updatedMessage();
       if (!message || !this.awaitingPayment()) return;
       if (message.quoteId !== this.quoteId() || message.quoteStatus !== 'PENDING_PAYMENT') return;
-      this.webhookConfirmed.set(true);
-      this.tryConfirmPayment();
+      this.goToCheckout();
     });
 
     effect(() => {
@@ -95,8 +91,7 @@ export class QuoteClientView implements OnInit, OnDestroy {
       .getForViewer(this.quoteId())
       .then((quote) => {
         if (quote.status !== 'PENDING_PAYMENT') return;
-        this.webhookConfirmed.set(true);
-        this.tryConfirmPayment();
+        this.goToCheckout();
       })
       .catch(() => {});
   }
@@ -105,18 +100,20 @@ export class QuoteClientView implements OnInit, OnDestroy {
     this.clearTimers();
   }
 
-  private tryConfirmPayment(): void {
-    if (!this.webhookConfirmed() || !this.minDelayDone()) return;
+  /** La signature des 2 parties est confirmée (PENDING_PAYMENT) : direction la page de paiement.
+   * L'écran d'attente reste affiché jusqu'à ce que le navigateur quitte l'application. */
+  private goToCheckout(): void {
+    if (!this.awaitingPayment()) return;
     this.awaitingPayment.set(false);
     this.clearTimers();
-    this.confirmPayment();
+    this.quoteService.redirectToCheckout(this.quoteId()).catch(() => {
+      this.processingPayment.set(false);
+      this.flash.set({ type: 'error', key: 'quote.agreement.paymentError' });
+      this.closed.emit();
+    });
   }
 
   private clearTimers(): void {
-    if (this.minDelayTimeout !== null) {
-      clearTimeout(this.minDelayTimeout);
-      this.minDelayTimeout = null;
-    }
     if (this.paymentSafetyTimeout !== null) {
       clearTimeout(this.paymentSafetyTimeout);
       this.paymentSafetyTimeout = null;
@@ -170,13 +167,6 @@ export class QuoteClientView implements OnInit, OnDestroy {
     this.flash.set({ type: 'success', key: 'quote.agreement.signSuccess' });
     this.processingPayment.set(true);
     this.awaitingPayment.set(true);
-    this.webhookConfirmed.set(false);
-    this.minDelayDone.set(false);
-
-    this.minDelayTimeout = setTimeout(() => {
-      this.minDelayDone.set(true);
-      this.tryConfirmPayment();
-    }, 10000);
 
     this.paymentSafetyTimeout = setTimeout(() => {
       this.awaitingPayment.set(false);
@@ -184,20 +174,6 @@ export class QuoteClientView implements OnInit, OnDestroy {
       this.flash.set({ type: 'error', key: 'quote.agreement.paymentError' });
       this.closed.emit();
     }, 30000);
-  }
-
-  private confirmPayment(): void {
-    this.quoteService
-      .confirmPayment(this.quoteId())
-      .then(() => {
-        this.flash.set({ type: 'success', key: 'quote.agreement.paymentSuccess' });
-        this.closed.emit();
-      })
-      .catch(() => {
-        this.flash.set({ type: 'error', key: 'quote.agreement.paymentError' });
-        this.closed.emit();
-      })
-      .finally(() => this.processingPayment.set(false));
   }
 
   onDecline(): void {

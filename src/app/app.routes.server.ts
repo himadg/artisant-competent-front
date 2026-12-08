@@ -67,6 +67,9 @@ export const serverRoutes: ServerRoute[] = [
     },
   },
 
+  // Retour de la page de paiement Stripe : propre à l'utilisateur connecté, rendu côté client.
+  { path: 'payment/return', renderMode: RenderMode.Client },
+
   // Toutes les autres pages publiques → SSR à la demande
   { path: '**', renderMode: RenderMode.Server },
 ];

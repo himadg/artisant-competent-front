@@ -33,7 +33,7 @@
       }
     },
     "milestone": {
-      "resumePayment": "Reprendre le paiement"
+      "resumePayment": "Payer / reprendre le paiement"
     },
     "preview": {
       "close": "Fermer l'aperçu",
@@ -146,10 +146,9 @@
       "decline": "Refuser le devis",
       "acceptSuccess": "Devis signé et accepté.",
       "declineSuccess": "Devis refusé.",
-      "signSuccess": "Devis signé — finalisation du paiement en cours.",
-      "paymentProcessing": "Paiement en cours...",
-      "paymentSuccess": "Paiement effectué, le devis est désormais finalisé.",
-      "paymentError": "Le paiement n'a pas pu être finalisé. Réessayez dans quelques instants.",
+      "signSuccess": "Devis signé — direction la page de paiement.",
+      "paymentProcessing": "Redirection vers le paiement...",
+      "paymentError": "La page de paiement n'a pas pu s'ouvrir. Réessayez depuis la conversation.",
       "noticeDeclined": "Vous avez refusé ce devis — il n'est plus possible de le signer.",
       "noticeDeclinedByClient": "Le client a refusé ce devis.",
       "summaryTitle": "Récapitulatif",
@@ -4404,5 +4403,25 @@
   },
   "videoModal": {
     "ariaLabel": "Vidéo des bonnes pratiques"
+  },
+  "paymentReturn": {
+    "title": "Paiement",
+    "quote": "Devis n° {{number}}",
+    "checking": "Vérification de votre paiement...",
+    "confirmedTitle": "Paiement confirmé",
+    "confirmed": "Votre devis est payé, la mission {{reference}} peut démarrer.",
+    "processingTitle": "Paiement en cours de traitement",
+    "processing": "La confirmation prend plus de temps que prévu. Vous pouvez actualiser dans quelques instants.",
+    "cancelledTitle": "Paiement non effectué",
+    "cancelled": "Rien n'a été débité. Votre devis reste à payer.",
+    "reviewTitle": "Paiement reçu, vérification nécessaire",
+    "review": "Nous avons bien reçu votre paiement mais cette demande n'est plus disponible. Notre équipe va vous contacter.",
+    "errorTitle": "Impossible d'afficher ce paiement",
+    "error": "Retrouvez votre devis dans vos messages.",
+    "pay": "Payer le devis",
+    "refresh": "Actualiser",
+    "viewMission": "Voir la mission",
+    "backToConversation": "Retour à la conversation",
+    "home": "Retour à mon espace"
   }
 }
