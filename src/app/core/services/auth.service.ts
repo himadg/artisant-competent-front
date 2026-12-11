@@ -35,7 +35,7 @@ export class AuthService {
   readonly isAuthenticated = computed(() => this._currentUser() !== null);
   readonly isAdmin = computed(() => {
     const role = this._currentUser()?.role?.code;
-    return role === 'ADMIN' || role === 'DIRECTION';
+    return role === 'ADMIN';
   });
 
   get accessToken(): string | null {

@@ -1,7 +1,23 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { PendingUser, RejectProfessionalPayload, RejectProfessionalResult } from '../../shared/interfaces/user';
+import { CmodCandidate, MissionConflictReport } from '../../shared/interfaces/mission-conflict';
+import { ListQueryParams, PaginatedResult } from '../../shared/interfaces/admin-list';
+import { AdminProfessionalListItem } from '../../shared/interfaces/admin-professional';
+import { AdminIndividualListItem } from '../../shared/interfaces/admin-individual';
+import { AdminDemandDetails, AdminDemandListItem, AdminDemandStatus } from '../../shared/interfaces/admin-demand';
+import { AdminMissionDetails, AdminMissionListItem } from '../../shared/interfaces/admin-mission';
+import { MissionStatus } from '../../shared/interfaces/mission';
+import { ConflictConversationMessage } from '../../shared/interfaces/admin-conflict-conversation';
+
+function toHttpParams(params: object): HttpParams {
+  let httpParams = new HttpParams();
+  for (const [key, value] of Object.entries(params as Record<string, unknown>)) {
+    if (value !== undefined && value !== '') httpParams = httpParams.set(key, value as string | number);
+  }
+  return httpParams;
+}
 
 @Injectable({ providedIn: 'root' })
 export class AdminApiService {
@@ -21,5 +37,57 @@ export class AdminApiService {
 
   rejectProfessional(id: string, payload: RejectProfessionalPayload): Observable<RejectProfessionalResult> {
     return this.http.post<RejectProfessionalResult>(`/admin/users/${id}/reject`, payload);
+  }
+
+  listOpenConflicts(): Observable<MissionConflictReport[]> {
+    return this.http.get<MissionConflictReport[]>('/admin/mission-conflicts');
+  }
+
+  getEligibleCmods(reportId: string): Observable<CmodCandidate[]> {
+    return this.http.get<CmodCandidate[]>(`/admin/mission-conflicts/${reportId}/eligible-cmods`);
+  }
+
+  listAllCmods(): Observable<CmodCandidate[]> {
+    return this.http.get<CmodCandidate[]>('/admin/mission-conflicts/cmods');
+  }
+
+  assignCmod(reportId: string, cmodProfileId: string): Observable<void> {
+    return this.http.post<void>(`/admin/mission-conflicts/${reportId}/assign-cmod`, { cmodProfileId });
+  }
+
+  selfAssignCmod(reportId: string): Observable<void> {
+    return this.http.post<void>(`/admin/mission-conflicts/${reportId}/self-assign-cmod`, {});
+  }
+
+  resolveConflict(reportId: string): Observable<void> {
+    return this.http.post<void>(`/admin/mission-conflicts/${reportId}/resolve`, {});
+  }
+
+  getConflictConversation(reportId: string): Observable<{ messages: ConflictConversationMessage[] }> {
+    return this.http.get<{ messages: ConflictConversationMessage[] }>(`/admin/mission-conflicts/${reportId}/conversation`);
+  }
+
+  listActiveProfessionals(params: ListQueryParams): Observable<PaginatedResult<AdminProfessionalListItem>> {
+    return this.http.get<PaginatedResult<AdminProfessionalListItem>>('/admin/professionals', { params: toHttpParams(params) });
+  }
+
+  listIndividuals(params: ListQueryParams): Observable<PaginatedResult<AdminIndividualListItem>> {
+    return this.http.get<PaginatedResult<AdminIndividualListItem>>('/admin/individuals', { params: toHttpParams(params) });
+  }
+
+  listDemands(params: ListQueryParams & { status?: AdminDemandStatus }): Observable<PaginatedResult<AdminDemandListItem>> {
+    return this.http.get<PaginatedResult<AdminDemandListItem>>('/admin/demands', { params: toHttpParams(params) });
+  }
+
+  getDemandDetails(id: string): Observable<AdminDemandDetails> {
+    return this.http.get<AdminDemandDetails>(`/admin/demands/${id}`);
+  }
+
+  listMissions(params: ListQueryParams & { status?: MissionStatus }): Observable<PaginatedResult<AdminMissionListItem>> {
+    return this.http.get<PaginatedResult<AdminMissionListItem>>('/admin/missions', { params: toHttpParams(params) });
+  }
+
+  getMissionDetails(id: string): Observable<AdminMissionDetails> {
+    return this.http.get<AdminMissionDetails>(`/admin/missions/${id}`);
   }
 }

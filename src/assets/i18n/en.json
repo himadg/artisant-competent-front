@@ -1012,49 +1012,19 @@
         "comparatif": {
           "title": "Comparison: Artisan Compétent vs other platforms vs Google search",
           "lead": "Three ways to find an electrician in France. Three radically different levels of protection, particularly around regulatory compliance.",
-          "headers": [
-            "Criterion",
-            "Other platforms",
-            "Google search",
-            "Artisan Compétent"
-          ],
+          "headers": ["Criterion", "Other platforms", "Google search", "Artisan Compétent"],
           "rows": [
-            [
-              "SIRET verification",
-              "Variable",
-              "None",
-              "Systematic before validation"
-            ],
+            ["SIRET verification", "Variable", "None", "Systematic before validation"],
             [
               "Insurance & NF C 18-510 certification check",
               "Rare",
               "None",
               "RC pro, decennial, certification, IRVE if applicable"
             ],
-            [
-              "Managed payment",
-              "Variable",
-              "None",
-              "Framed payment via Stripe, settlement at 96h"
-            ],
-            [
-              "Recourse in case of dispute",
-              "Limited",
-              "None",
-              "Payment held during case review"
-            ],
-            [
-              "NF C 15-100 & Consuel compliance",
-              "Variable",
-              "None",
-              "Enforced"
-            ],
-            [
-              "Project management advisor",
-              "No",
-              "None",
-              "CMOD available as option"
-            ]
+            ["Managed payment", "Variable", "None", "Framed payment via Stripe, settlement at 96h"],
+            ["Recourse in case of dispute", "Limited", "None", "Payment held during case review"],
+            ["NF C 15-100 & Consuel compliance", "Variable", "None", "Enforced"],
+            ["Project management advisor", "No", "None", "CMOD available as option"]
           ]
         },
         "traps": {
@@ -1213,55 +1183,20 @@
         "comparatif": {
           "title": "Comparison: Artisan Compétent vs other platforms vs Direct Google search",
           "lead": "Three ways to find a locksmith in France. Three radically different levels of protection, particularly for night-time call-outs.",
-          "headers": [
-            "Criterion",
-            "Other platforms",
-            "Direct Google",
-            "Artisan Compétent"
-          ],
+          "headers": ["Criterion", "Other platforms", "Direct Google", "Artisan Compétent"],
           "rows": [
-            [
-              "Tradesperson SIRET verification",
-              "Variable",
-              "None",
-              "Systematic before validation"
-            ],
-            [
-              "RC pro insurance verification",
-              "Rare",
-              "None",
-              "Verified before validation, uploaded to dashboard"
-            ],
+            ["Tradesperson SIRET verification", "Variable", "None", "Systematic before validation"],
+            ["RC pro insurance verification", "Rare", "None", "Verified before validation, uploaded to dashboard"],
             [
               "Night-time emergency scam risk",
               "Variable",
               "Very high",
               "Neutralised by prior quote and framed payment"
             ],
-            [
-              "Framed payment",
-              "Variable",
-              "No",
-              "Framed payment via Stripe, settlement at 96h"
-            ],
-            [
-              "Recourse in case of abuse",
-              "Limited",
-              "None",
-              "Payment held during case review"
-            ],
-            [
-              "Prior detailed quote",
-              "Variable",
-              "No",
-              "Required before intervention"
-            ],
-            [
-              "Project management advisor",
-              "No",
-              "No",
-              "CMOD available as an option"
-            ]
+            ["Framed payment", "Variable", "No", "Framed payment via Stripe, settlement at 96h"],
+            ["Recourse in case of abuse", "Limited", "None", "Payment held during case review"],
+            ["Prior detailed quote", "Variable", "No", "Required before intervention"],
+            ["Project management advisor", "No", "No", "CMOD available as an option"]
           ]
         },
         "traps": {
@@ -1432,49 +1367,14 @@
         "comparatif": {
           "title": "Comparison: Artisan Competent vs other platforms vs Google search",
           "lead": "Three ways to find a plumber in France. Three radically different levels of protection.",
-          "headers": [
-            "Criterion",
-            "Other platforms",
-            "Google search",
-            "Artisan Competent"
-          ],
+          "headers": ["Criterion", "Other platforms", "Google search", "Artisan Competent"],
           "rows": [
-            [
-              "Tradesperson SIRET check",
-              "Variable",
-              "None",
-              "Systematic before approval"
-            ],
-            [
-              "Insurance verification",
-              "Rare",
-              "None",
-              "Public liability, decennial, PG, RGE where applicable"
-            ],
-            [
-              "Regulated payment",
-              "Variable",
-              "No",
-              "Framed payment via Stripe, settlement at 96h"
-            ],
-            [
-              "Recourse in case of abuse",
-              "Limited",
-              "None",
-              "Payment held during case review"
-            ],
-            [
-              "Transparent hourly rate",
-              "Variable",
-              "Variable",
-              "Detailed quote required before work begins"
-            ],
-            [
-              "Project manager adviser",
-              "No",
-              "No",
-              "CMOD available on request"
-            ]
+            ["Tradesperson SIRET check", "Variable", "None", "Systematic before approval"],
+            ["Insurance verification", "Rare", "None", "Public liability, decennial, PG, RGE where applicable"],
+            ["Regulated payment", "Variable", "No", "Framed payment via Stripe, settlement at 96h"],
+            ["Recourse in case of abuse", "Limited", "None", "Payment held during case review"],
+            ["Transparent hourly rate", "Variable", "Variable", "Detailed quote required before work begins"],
+            ["Project manager adviser", "No", "No", "CMOD available on request"]
           ]
         },
         "traps": {
@@ -1639,55 +1539,20 @@
         "comparatif": {
           "title": "Comparison: Artisan Compétent vs other platforms vs Direct Google search",
           "lead": "Three ways to find a drain unblocker in France. Three radically different levels of protection.",
-          "headers": [
-            "Criterion",
-            "Other platforms",
-            "Direct Google",
-            "Artisan Compétent"
-          ],
+          "headers": ["Criterion", "Other platforms", "Direct Google", "Artisan Compétent"],
           "rows": [
-            [
-              "Professional SIRET verification",
-              "Variable",
-              "None",
-              "Systematic before validation"
-            ],
+            ["Professional SIRET verification", "Variable", "None", "Systematic before validation"],
             [
               "RC pro insurance & prefectural approval verification",
               "Rare",
               "None",
               "RC pro, emptying approval, equipment proof"
             ],
-            [
-              "Framed payment",
-              "No",
-              "No",
-              "Framed payment via Stripe, settlement at 96h"
-            ],
-            [
-              "Recourse if pipe clogs within 96h",
-              "Limited",
-              "None",
-              "Funds blocked until effective validation"
-            ],
-            [
-              "Recourse in case of abuse",
-              "Limited",
-              "None",
-              "Payment held during case review"
-            ],
-            [
-              "Pricing framed on market reference",
-              "No",
-              "None",
-              "Compagnie des Déboucheurs grid being integrated"
-            ],
-            [
-              "Project management advisor",
-              "No",
-              "No",
-              "CMOD available as an option"
-            ]
+            ["Framed payment", "No", "No", "Framed payment via Stripe, settlement at 96h"],
+            ["Recourse if pipe clogs within 96h", "Limited", "None", "Funds blocked until effective validation"],
+            ["Recourse in case of abuse", "Limited", "None", "Payment held during case review"],
+            ["Pricing framed on market reference", "No", "None", "Compagnie des Déboucheurs grid being integrated"],
+            ["Project management advisor", "No", "No", "CMOD available as an option"]
           ]
         },
         "traps": {
@@ -1872,55 +1737,20 @@
         "comparatif": {
           "title": "Comparison: Artisan Compétent vs other platforms vs Direct Google search",
           "lead": "Three ways to find a heating engineer in France. Three radically different levels of protection, particularly concerning PG and RGE qualifications and the mobilisation of public grants.",
-          "headers": [
-            "Criterion",
-            "Other platforms",
-            "Direct Google",
-            "Artisan Compétent"
-          ],
+          "headers": ["Criterion", "Other platforms", "Direct Google", "Artisan Compétent"],
           "rows": [
-            [
-              "Tradesperson SIRET verification",
-              "Variable",
-              "None",
-              "Systematic before validation"
-            ],
+            ["Tradesperson SIRET verification", "Variable", "None", "Systematic before validation"],
             [
               "Insurance and PG qualification verification",
               "Rare",
               "None",
               "RC pro, decennial, PG, RGE uploaded to dashboard"
             ],
-            [
-              "RGE qualification and public grants",
-              "Variable",
-              "None",
-              "Checked upon registration"
-            ],
-            [
-              "Framed payment",
-              "No",
-              "No",
-              "Framed payment via Stripe, settlement at 96h"
-            ],
-            [
-              "Recourse in case of abuse",
-              "Limited",
-              "None",
-              "Payment held during case review"
-            ],
-            [
-              "Qualigaz certificate at start-up",
-              "Variable",
-              "None",
-              "Checked upon registration"
-            ],
-            [
-              "Project management advisor",
-              "No",
-              "No",
-              "CMOD available as an option"
-            ]
+            ["RGE qualification and public grants", "Variable", "None", "Checked upon registration"],
+            ["Framed payment", "No", "No", "Framed payment via Stripe, settlement at 96h"],
+            ["Recourse in case of abuse", "Limited", "None", "Payment held during case review"],
+            ["Qualigaz certificate at start-up", "Variable", "None", "Checked upon registration"],
+            ["Project management advisor", "No", "No", "CMOD available as an option"]
           ]
         },
         "traps": {
@@ -2105,12 +1935,7 @@
         "comparatif": {
           "title": "Comparison: Artisan Compétent vs other platforms vs Direct Google search",
           "lead": "Synthetic comparison table of the three most used channels to find an HVAC technician. Criteria are based on the real risk points of the trade.",
-          "headers": [
-            "Criterion",
-            "Other platforms",
-            "Direct Google",
-            "Artisan Compétent"
-          ],
+          "headers": ["Criterion", "Other platforms", "Direct Google", "Artisan Compétent"],
           "rows": [
             [
               "Professional SIRET verification",
@@ -2130,30 +1955,10 @@
               "None",
               "RC pro and decennial required and verified"
             ],
-            [
-              "RGE QualiPAC qualification for heat pumps",
-              "Variable",
-              "None",
-              "Verified for grant-eligible projects"
-            ],
-            [
-              "Framed payment",
-              "No",
-              "No",
-              "Framed payment via Stripe, settlement at 96h"
-            ],
-            [
-              "Recourse in case of defect",
-              "Limited",
-              "None",
-              "Payment held during case review"
-            ],
-            [
-              "Project management advisor",
-              "No",
-              "No",
-              "CMOD available as an option"
-            ]
+            ["RGE QualiPAC qualification for heat pumps", "Variable", "None", "Verified for grant-eligible projects"],
+            ["Framed payment", "No", "No", "Framed payment via Stripe, settlement at 96h"],
+            ["Recourse in case of defect", "Limited", "None", "Payment held during case review"],
+            ["Project management advisor", "No", "No", "CMOD available as an option"]
           ]
         },
         "traps": {
@@ -2331,12 +2136,7 @@
         "comparatif": {
           "title": "Comparison: Artisan Compétent vs other platforms vs Direct Google search",
           "lead": "Synthetic comparison table of the three most used channels to find a glazier. Criteria are based on the real risk points of the trade.",
-          "headers": [
-            "Criterion",
-            "Other platforms",
-            "Direct Google",
-            "Artisan Compétent"
-          ],
+          "headers": ["Criterion", "Other platforms", "Direct Google", "Artisan Compétent"],
           "rows": [
             [
               "Professional SIRET verification",
@@ -2356,30 +2156,15 @@
               "None",
               "Verified and uploaded to dashboard"
             ],
-            [
-              "Framed payment",
-              "No",
-              "No",
-              "Framed payment via Stripe, settlement at 96h"
-            ],
+            ["Framed payment", "No", "No", "Framed payment via Stripe, settlement at 96h"],
             [
               "Recourse in case of defect (scratched glass, failing seal)",
               "Limited",
               "None",
               "Payment held during case review"
             ],
-            [
-              "Prior detailed quote required",
-              "No",
-              "Variable",
-              "Supply / installation / urgency breakdown"
-            ],
-            [
-              "Project management advisor",
-              "No",
-              "No",
-              "CMOD available as an option"
-            ]
+            ["Prior detailed quote required", "No", "Variable", "Supply / installation / urgency breakdown"],
+            ["Project management advisor", "No", "No", "CMOD available as an option"]
           ]
         },
         "traps": {
@@ -2548,12 +2333,7 @@
         "comparatif": {
           "title": "Comparison: Artisan Compétent vs other platforms vs Direct Google search",
           "lead": "Synthetic comparison table of the three most used channels to find a pest control specialist. Criteria are based on the real risk points of the trade.",
-          "headers": [
-            "Criterion",
-            "Other platforms",
-            "Direct Google",
-            "Artisan Compétent"
-          ],
+          "headers": ["Criterion", "Other platforms", "Direct Google", "Artisan Compétent"],
           "rows": [
             [
               "Professional SIRET verification",
@@ -2561,42 +2341,12 @@
               "None by default",
               "Systematic before profile validation"
             ],
-            [
-              "Certibiocide certificate checked",
-              "Rare",
-              "None",
-              "Verified and uploaded to dashboard"
-            ],
-            [
-              "Insurance verification (RC pro)",
-              "Rare or declarative",
-              "None",
-              "RC pro required and verified"
-            ],
-            [
-              "Framed payment",
-              "No",
-              "No",
-              "Framed payment via Stripe, settlement at 96h"
-            ],
-            [
-              "Recourse in case of ineffective treatment",
-              "Limited",
-              "None",
-              "Payment held during case review"
-            ],
-            [
-              "Documented follow-up visits",
-              "Variable",
-              "None",
-              "Photos and report on the dashboard"
-            ],
-            [
-              "Project management advisor",
-              "No",
-              "No",
-              "CMOD available as an option"
-            ]
+            ["Certibiocide certificate checked", "Rare", "None", "Verified and uploaded to dashboard"],
+            ["Insurance verification (RC pro)", "Rare or declarative", "None", "RC pro required and verified"],
+            ["Framed payment", "No", "No", "Framed payment via Stripe, settlement at 96h"],
+            ["Recourse in case of ineffective treatment", "Limited", "None", "Payment held during case review"],
+            ["Documented follow-up visits", "Variable", "None", "Photos and report on the dashboard"],
+            ["Project management advisor", "No", "No", "CMOD available as an option"]
           ]
         },
         "traps": {
@@ -3500,10 +3250,7 @@
         "question": "Am I required to accept Klarna?",
         "intro": "No. Instalment payment via Klarna remains entirely optional.",
         "choice": "Each professional is free:",
-        "choiceItems": [
-          "to accept it",
-          "or to refuse it"
-        ],
+        "choiceItems": ["to accept it", "or to refuse it"],
         "benefits": "However, this solution can represent a real commercial advantage. A client who can pay in instalments:",
         "benefitsItems": [
           "hesitates less",
@@ -3518,16 +3265,9 @@
         "introBefore": "Yes. A professional can also ",
         "affiliateLink": "become an Artisan Compétent affiliate",
         "introAfter": " and earn additional income by recommending the platform:",
-        "audienceItems": [
-          "to other professionals",
-          "or directly to clients"
-        ],
+        "audienceItems": ["to other professionals", "or directly to clients"],
         "national": "The advantage of the system is that it operates at the national level:",
-        "nationalItems": [
-          "Metropolitan France",
-          "Corsica",
-          "French Overseas Territories"
-        ],
+        "nationalItems": ["Metropolitan France", "Corsica", "French Overseas Territories"],
         "outro": "Each affiliate can thus contribute to the development of the Artisan Compétent network while generating additional income thanks to the handover certificates signed via their recommendations.",
         "answerLd": "Yes. A professional can also become an Artisan Compétent affiliate and earn additional income by recommending the platform to other professionals or directly to clients. The advantage of the system is that it operates at the national level: Metropolitan France, Corsica, French Overseas Territories. Each affiliate can thus contribute to the development of the Artisan Compétent network while generating additional income thanks to the handover certificates signed via their recommendations."
       }
@@ -3636,6 +3376,60 @@
       "confirmApprove": "Are you sure you want to approve this tradesperson? They will be publicly visible.",
       "pendingValidation": "Pending validation",
       "noPendingProfiles": "No pending profiles",
+      "noResults": "No results",
+      "searchPlaceholder": "Search…",
+      "nav": {
+        "pendingPros": "Pending pros",
+        "pros": "Pros",
+        "individuals": "Individuals",
+        "demands": "Requests",
+        "missions": "Missions"
+      },
+      "pagination": {
+        "previous": "Previous",
+        "next": "Next",
+        "pageOf": "Page {{page}} / {{pageCount}}"
+      },
+      "demands": {
+        "allStatuses": "All statuses",
+        "status": {
+          "AVAILABLE": "Available",
+          "UNAVAILABLE": "Unavailable",
+          "CANCELLED": "Cancelled"
+        },
+        "description": "Description",
+        "participants": "Participants",
+        "client": "Client",
+        "author": "Request author",
+        "recipients": "Recipients",
+        "photos": "Photos",
+        "viewMission": "View mission"
+      },
+      "missions": {
+        "allStatuses": "All statuses",
+        "status": {
+          "IN_PROGRESS": "In progress",
+          "DISPUTED": "Disputed",
+          "STOPPED": "Stopped",
+          "AWAITING_PAYMENT": "Awaiting payment",
+          "COMPLETED": "Completed"
+        },
+        "tabs": {
+          "infos": "Info",
+          "documents": "Documents",
+          "entryState": "Entry state",
+          "followUp": "Follow-up",
+          "completionReports": "Completion reports"
+        },
+        "createdAt": "Created on",
+        "statusBeforeDispute": "Status before dispute",
+        "quoteDocument": "Signed quote",
+        "invoiceDocument": "Invoice",
+        "viewPv": "View signed report",
+        "viewLeveePv": "View signed follow-up report",
+        "viewConflict": "View dispute",
+        "viewMission": "View mission"
+      },
       "registeredOn": "Registered on",
       "personalInfo": "Personal Information",
       "birthDate": "Date of birth",
@@ -3715,6 +3509,31 @@
         "success": "Application rejected: the account has been deleted and the rejection email sent.",
         "mailFailed": "The account has been deleted, but the rejection email could not be sent to {{email}}. Please notify the person manually.",
         "error": "The rejection failed. Please try again."
+      },
+      "conflicts": {
+        "title": "Disputes",
+        "openList": "Open disputes",
+        "noOpenConflicts": "No open disputes",
+        "cmodAssigned": "Mediator assigned",
+        "cmodUnassigned": "No mediator",
+        "missionStatus": "Mission status",
+        "reason": "Report reason",
+        "cmodSection": "Mediator (CMOD)",
+        "currentCmod": "Current mediator",
+        "selfAssign": "Assign myself",
+        "randomAssign": "Randomly assign an eligible mediator",
+        "manualAssign": "Or choose manually",
+        "chooseCmod": "Select a mediator",
+        "resolve": "Close the dispute",
+        "confirmResolve": "Confirm closing this dispute? The mission will return to its previous status.",
+        "selectConflictPrompt": "Select a dispute from the list to review it",
+        "assignSuccess": "Mediator assigned successfully.",
+        "assignError": "Mediator assignment failed. Please try again.",
+        "resolveSuccess": "Dispute closed successfully.",
+        "resolveError": "Closing the dispute failed. Please try again.",
+        "conversation": "Conversation",
+        "viewConversation": "Show conversation",
+        "viewAttachment": "View attachment"
       }
     },
     "errors": {
@@ -3829,7 +3648,7 @@
         "more": "More"
       },
       "since": "Member since",
-      "amod": "AMOD",
+      "cmod": "CMOD",
       "descriptionTitle": "Presentation",
       "servicesTitle": "Services offered",
       "servicesSearch": "Search for a service... (3 characters min.)",
@@ -4269,27 +4088,15 @@
       "title": "Why does Artisan Compétent recommend him?",
       "intro": "Because good SEO cannot be improvised. And above all because construction is a unique field.",
       "notNeeded": "Tradespeople do not need:",
-      "notNeededItems": [
-        "complicated marketing pitches",
-        "nor unrealistic promises"
-      ],
+      "notNeededItems": ["complicated marketing pitches", "nor unrealistic promises"],
       "needed": "They need:",
-      "neededItems": [
-        "visibility",
-        "real calls",
-        "real quote requests",
-        "real clients"
-      ],
+      "neededItems": ["visibility", "real calls", "real quote requests", "real clients"],
       "outro": "Guillaume Azas and Webesty work with a clear, structured and results-driven approach. The goal is simple: helping serious professionals grow their business sustainably."
     },
     "complement": {
       "title": "An ideal complement to Artisan Compétent",
       "intro": "Artisan Compétent oversees your projects. SEO, on the other hand, helps:",
-      "items": [
-        "grow your visibility",
-        "improve your image",
-        "generate more business opportunities"
-      ],
+      "items": ["grow your visibility", "improve your image", "generate more business opportunities"],
       "outro": "The two systems are complementary: more visibility, more trust, more enquiries and more signed quotes."
     },
     "gbp": {

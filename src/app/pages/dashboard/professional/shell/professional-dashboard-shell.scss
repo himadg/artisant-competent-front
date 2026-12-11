@@ -75,7 +75,9 @@
   border: none;
   cursor: pointer;
   color: var(--color);
-  transition: opacity 0.15s, background 0.15s;
+  transition:
+    opacity 0.15s,
+    background 0.15s;
 
   .badge {
     position: absolute;
@@ -266,12 +268,18 @@
 }
 
 @keyframes story-ring-spin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 @keyframes story-ring-spin-photo {
-  from { transform: translateY(-15px) rotate(0deg); }
-  to { transform: translateY(-15px) rotate(360deg); }
+  from {
+    transform: translateY(-15px) rotate(0deg);
+  }
+  to {
+    transform: translateY(-15px) rotate(360deg);
+  }
 }
 
 .pro-story-add-btn {
@@ -346,7 +354,7 @@
   gap: 0.35rem;
 }
 
-.pro-badge-amod {
+.pro-badge-cmod {
   display: inline-flex;
   align-items: center;
   padding: 0.25rem 0.85rem;
@@ -410,7 +418,9 @@
 }
 
 /* ── Bottom nav (mobile) ── */
-.pro-bottom-nav, .more-overlay, .more-menu {
+.pro-bottom-nav,
+.more-overlay,
+.more-menu {
   display: none;
 }
 
@@ -520,7 +530,7 @@
     gap: 0.5rem;
   }
 
-  .pro-badge-amod {
+  .pro-badge-cmod {
     font-size: 0.6rem;
   }
 
@@ -555,8 +565,7 @@
 
   .pro-photo--story-presentation {
     border-color: #2563eb;
-    box-shadow: 0 0 0 3px
-    color-mix(in srgb, #2563eb 25%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, #2563eb 25%, transparent);
   }
 
   // Nom distinct plutôt qu'une redéfinition du même @keyframes dans le @media : évite de dépendre
@@ -634,8 +643,14 @@
   }
 
   @keyframes slideUp {
-    from { opacity: 0; transform: translateY(0.5rem); }
-    to   { opacity: 1; transform: translateY(0); }
+    from {
+      opacity: 0;
+      transform: translateY(0.5rem);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
   /* ── Bottom nav ── */
@@ -670,8 +685,8 @@
     appearance: none;
     -webkit-appearance: none;
     -webkit-tap-highlight-color: transparent; /* Supprime le flash bleu/gris natif */
-    outline: none;                            /* Supprime l'anneau de focus (souvent noir/bleu) */
-    user-select: none;                        /* Empêche de sélectionner le texte du bouton en restant appuyé */
+    outline: none; /* Supprime l'anneau de focus (souvent noir/bleu) */
+    user-select: none; /* Empêche de sélectionner le texte du bouton en restant appuyé */
     -webkit-user-select: none;
 
     svg,
@@ -713,16 +728,23 @@
     }
 
     /* Optionnel : Désactiver explicitement le changement de background au hover/active s'il y en a un hérité */
-    &:active, &:focus, &:hover {
+    &:active,
+    &:focus,
+    &:hover {
       color: var(--primary-beige) !important;
       background-color: var(--primary-water-green) !important;
     }
 
-    &.plus-menu, &.plus-menu:hover, &.plus-menu:focus, &.plus-menu:active {
+    &.plus-menu,
+    &.plus-menu:hover,
+    &.plus-menu:focus,
+    &.plus-menu:active {
       color: var(--primary-water-green) !important;
       background-color: var(--primary-beige) !important;
 
-      & *:hover, & *:focus, & *:active {
+      & *:hover,
+      & *:focus,
+      & *:active {
         color: var(--primary-water-green) !important;
         background-color: var(--primary-beige) !important;
       }

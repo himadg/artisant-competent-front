@@ -1,0 +1,124 @@
+<div class="grid flex-1 grid-cols-1 grid-rows-[1fr] gap-6 min-h-0 md:grid-cols-3">
+    <div class="admin-list-pane flex overflow-hidden flex-col min-h-0 bg-white md:rounded-lg border border-gray-200 shadow-sm md:col-span-1" [class.pane-hidden]="mobileShowDetail()">
+        <div class="p-4 space-y-2 bg-gray-50 border-b border-gray-200 shrink-0">
+            <h2 class="font-semibold text-gray-700">{{ 'dashboard.admin.nav.demands' | transloco }} ({{ total() }})</h2>
+            <input
+                type="text"
+                [ngModel]="search()"
+                (ngModelChange)="onSearchChange($event)"
+                placeholder="{{ 'dashboard.admin.searchPlaceholder' | transloco }}"
+                class="p-2 w-full text-sm rounded-md border border-gray-300"
+            >
+            <select [ngModel]="status()" (ngModelChange)="onStatusChange($event)" class="p-2 w-full text-sm rounded-md border border-gray-300">
+                <option value="">{{ 'dashboard.admin.demands.allStatuses' | transloco }}</option>
+                <option value="AVAILABLE">{{ 'dashboard.admin.demands.status.AVAILABLE' | transloco }}</option>
+                <option value="UNAVAILABLE">{{ 'dashboard.admin.demands.status.UNAVAILABLE' | transloco }}</option>
+                <option value="CANCELLED">{{ 'dashboard.admin.demands.status.CANCELLED' | transloco }}</option>
+            </select>
+        </div>
+        @if (loading()) {
+            <div class="flex justify-center p-8">
+                <span class="w-8 h-8 rounded-full border-b-2 border-gray-900 animate-spin"></span>
+            </div>
+        } @else {
+            <div class="overflow-y-auto flex-1 divide-y divide-gray-100">
+                @for (demand of items(); track demand.id) {
+                    <button
+                        class="p-4 w-full text-left transition-colors hover:bg-gray-50"
+                        [class.bg-blue-50]="selectedId() === demand.id"
+                        (click)="viewDetails(demand.id)"
+                    >
+                        <div class="flex justify-between items-start">
+                            <p class="font-medium text-gray-900 line-clamp-1">{{ demand.description }}</p>
+                            <span class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 whitespace-nowrap">{{ 'dashboard.admin.demands.status.' + demand.status | transloco }}</span>
+                        </div>
+                        <p class="mt-1 text-xs text-gray-400">{{ demand.createdAt | localizedDate:'compact' }}</p>
+                    </button>
+                }
+                @if (items().length === 0) {
+                    <div class="p-8 text-sm text-center text-gray-500">{{ 'dashboard.admin.noResults' | transloco }}</div>
+                }
+            </div>
+        }
+        <admin-list-pagination [page]="page()" [pageSize]="pageSize" [total]="total()" (pageChange)="onPageChange($event)" />
+    </div>
+
+    <div class="admin-detail-pane overflow-y-auto p-2 md:p-6 min-h-0 bg-white md:rounded-lg border border-gray-200 shadow-sm md:col-span-2" [class.pane-visible]="mobileShowDetail()">
+        @if (selectedDetails(); as demand) {
+            <button type="button" class="admin-mobile-back gap-2 items-center p-3 md:p-0 md:mb-4 text-sm text-gray-500 hover:text-gray-700" (click)="closeMobileDetail()">← {{ 'common.back' | transloco }}</button>
+
+            <div class="mb-6">
+                <h2 class="text-xl font-bold text-gray-900">{{ `jobs.list.${demand.trade.name}.shortName` | transloco }}</h2>
+                <p class="text-gray-500">{{ demand.createdAt | localizedDate:'full' }}</p>
+            </div>
+
+            <section class="mb-6">
+                <h3 class="pb-2 mb-3 text-lg font-semibold text-gray-900 border-b">{{ 'dashboard.admin.demands.description' | transloco }}</h3>
+                <p class="p-3 text-gray-900 whitespace-pre-wrap bg-gray-50 rounded-lg">{{ demand.description }}</p>
+            </section>
+
+            <section class="mb-6">
+                <h3 class="pb-2 mb-3 text-lg font-semibold text-gray-900 border-b">{{ 'dashboard.admin.demands.participants' | transloco }}</h3>
+                <dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
+                    @if (demand.individualProfile) {
+                        <div>
+                            <dt class="text-gray-500">{{ 'dashboard.admin.demands.client' | transloco }}</dt>
+                            <dd class="font-medium text-gray-900">{{ demand.individualProfile.user.firstName }} {{ demand.individualProfile.user.lastName }}</dd>
+                        </div>
+                    }
+                    @if (demand.professionalProfile) {
+                        <div>
+                            <dt class="text-gray-500">{{ 'dashboard.admin.demands.author' | transloco }}</dt>
+                            <dd class="font-medium text-gray-900">{{ demand.professionalProfile.companyName }}</dd>
+                        </div>
+                    }
+                </dl>
+                @if (demand.professionals.length) {
+                    <div class="mt-3">
+                        <dt class="mb-1 text-sm text-gray-500">{{ 'dashboard.admin.demands.recipients' | transloco }}</dt>
+                        <dd class="flex flex-wrap gap-2">
+                            @for (pro of demand.professionals; track pro.id) {
+                                <span class="px-2 py-1 text-sm text-blue-700 bg-blue-50 rounded-md">{{ pro.companyName }}</span>
+                            }
+                        </dd>
+                    </div>
+                }
+            </section>
+
+            @if (demand.photoUrls.length) {
+                <section class="mb-6">
+                    <h3 class="pb-2 mb-3 text-lg font-semibold text-gray-900 border-b">{{ 'dashboard.admin.demands.photos' | transloco }}</h3>
+                    <div class="grid grid-cols-3 gap-3 sm:grid-cols-4">
+                        @for (url of demand.photoUrls; track url) {
+                            @if (url) {
+                                <button type="button" class="overflow-hidden h-24 rounded-lg border" (click)="modalDocument.set({url})">
+                                    <img [src]="url" class="object-cover w-full h-full">
+                                </button>
+                            }
+                        }
+                    </div>
+                </section>
+            }
+
+            @if (demand.mission) {
+                <button
+                    type="button"
+                    class="px-4 py-2 mb-2 text-sm font-medium text-white bg-gray-900 rounded-lg transition-colors hover:bg-gray-800"
+                    (click)="goToMission(demand.mission.id)"
+                >
+                    {{ 'dashboard.admin.demands.viewMission' | transloco }} ({{ demand.mission.reference }})
+                </button>
+            }
+        } @else {
+            <div class="flex flex-col justify-center items-center space-y-4 h-full text-gray-400">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-16 h-16 opacity-50">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                </svg>
+                <p>{{ 'dashboard.admin.selectProfilePrompt' | transloco }}</p>
+            </div>
+        }
+    </div>
+</div>
+
+<doc-modal [document]="modalDocument()" (closeModal)="modalDocument.set(null)" />

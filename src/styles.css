@@ -384,3 +384,10 @@ img {
   justify-content: center;
   align-items: center;
 }
+
+/* Coupe les transitions CSS pendant un redimensionnement actif de la fenêtre (ex: panneaux
+   liste/détail de l'admin qui basculent en position fixe au franchissement d'un breakpoint) —
+   sans ça, le changement de layout au franchissement du seuil se jouerait comme une animation. */
+body.resize-no-transition * {
+  transition: none !important;
+}

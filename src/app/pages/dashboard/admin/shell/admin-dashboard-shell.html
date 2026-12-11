@@ -1,0 +1,49 @@
+<div class="flex flex-col md:p-8 h-screen bg-gray-50">
+    <div class="flex flex-col flex-1 mx-auto w-full max-w-6xl min-h-0">
+        <div class="flex justify-between items-center p-4 md:p-0 sm:mb-8 shrink-0">
+            <h1 class="text-3xl font-bold text-gray-900">{{ 'dashboard.admin.title' | transloco }}</h1>
+            <button (click)="authService.logout()" class="text-xs text-gray-500 cursor-pointer hover:text-gray-700">
+                {{ 'auth.logout' | transloco }}
+            </button>
+        </div>
+
+        <div class="admin-tabs-row shrink-0 md:mb-6">
+            <nav class="admin-tabs" #tabsRow (scroll)="onTabsScroll()">
+                <a routerLink="pending-pros" routerLinkActive="gp-tab--active" [routerLinkActiveOptions]="{ exact: false }" class="gp-tab">
+                    {{ 'dashboard.admin.nav.pendingPros' | transloco }}
+                </a>
+                <a routerLink="pros" routerLinkActive="gp-tab--active" [routerLinkActiveOptions]="{ exact: false }" class="gp-tab">
+                    {{ 'dashboard.admin.nav.pros' | transloco }}
+                </a>
+                <a routerLink="individuals" routerLinkActive="gp-tab--active" [routerLinkActiveOptions]="{ exact: false }" class="gp-tab">
+                    {{ 'dashboard.admin.nav.individuals' | transloco }}
+                </a>
+                <a routerLink="demands" routerLinkActive="gp-tab--active" [routerLinkActiveOptions]="{ exact: false }" class="gp-tab">
+                    {{ 'dashboard.admin.nav.demands' | transloco }}
+                </a>
+                <a routerLink="missions" routerLinkActive="gp-tab--active" [routerLinkActiveOptions]="{ exact: false }" class="gp-tab">
+                    {{ 'dashboard.admin.nav.missions' | transloco }}
+                </a>
+                <a routerLink="conflicts" routerLinkActive="gp-tab--active" [routerLinkActiveOptions]="{ exact: false }" class="gp-tab">
+                    {{ 'dashboard.admin.conflicts.title' | transloco }}
+                </a>
+            </nav>
+
+            @if (canScrollTabsLeft()) {
+                <button type="button" class="gp-scroll-btn gp-scroll-btn--left" (click)="scrollTabsBy(-1)" [attr.aria-label]="'dashboard.goodPractices.scrollLeft' | transloco">
+                    <iconify-icon icon="lucide:chevron-left" width="24"></iconify-icon>
+                </button>
+            }
+
+            @if (canScrollTabsRight()) {
+                <button type="button" class="gp-scroll-btn gp-scroll-btn--right" (click)="scrollTabsBy(1)" [attr.aria-label]="'dashboard.goodPractices.scrollRight' | transloco">
+                    <iconify-icon icon="lucide:chevron-right" width="24"></iconify-icon>
+                </button>
+            }
+        </div>
+
+        <div class="overflow-y-auto relative flex-1 min-h-0">
+            <router-outlet></router-outlet>
+        </div>
+    </div>
+</div>

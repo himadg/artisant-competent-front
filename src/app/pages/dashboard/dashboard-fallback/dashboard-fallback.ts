@@ -3,7 +3,7 @@ import { TranslocoModule } from '@jsverse/transloco';
 import { AuthService } from '../../../core/services/auth.service';
 
 /** Affiché tant que le rôle de l'utilisateur n'est pas résolu, ou s'il ne correspond à aucun
- * dashboard connu (ex: rôle DIRECTION, volontairement désactivé pour l'instant). */
+ * dashboard connu. */
 @Component({
   selector: 'dashboard-fallback',
   standalone: true,
