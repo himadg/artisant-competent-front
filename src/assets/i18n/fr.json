@@ -1012,49 +1012,19 @@
         "comparatif": {
           "title": "Comparatif : Artisan Compétent vs autres plateformes vs Google direct",
           "lead": "Trois manières de trouver un électricien en France. Trois niveaux de protection radicalement différents, particulièrement sur la conformité réglementaire.",
-          "headers": [
-            "Critère",
-            "Autres plateformes",
-            "Google direct",
-            "Artisan Compétent"
-          ],
+          "headers": ["Critère", "Autres plateformes", "Google direct", "Artisan Compétent"],
           "rows": [
-            [
-              "Vérification SIRET artisan",
-              "Variable",
-              "Aucune",
-              "Systématique avant validation"
-            ],
+            ["Vérification SIRET artisan", "Variable", "Aucune", "Systématique avant validation"],
             [
               "Vérification assurances et habilitation NF C 18-510",
               "Rare",
               "Aucune",
               "RC pro, décennale, habilitation, IRVE si applicable"
             ],
-            [
-              "Paiement encadré",
-              "Variable",
-              "Aucun",
-              "Paiement encadré Stripe, versement à 96h"
-            ],
-            [
-              "Recours en cas d'abus",
-              "Limité",
-              "Aucun",
-              "Règlement suspendu sur signalement < 96h"
-            ],
-            [
-              "Conformité NF C 15-100 et Consuel",
-              "Variable",
-              "Aucune",
-              "Imposée"
-            ],
-            [
-              "Conseiller maître d'ouvrage",
-              "Non",
-              "Aucun",
-              "CMOD disponible sur option"
-            ]
+            ["Paiement encadré", "Variable", "Aucun", "Paiement encadré Stripe, versement à 96h"],
+            ["Recours en cas d'abus", "Limité", "Aucun", "Règlement suspendu sur signalement < 96h"],
+            ["Conformité NF C 15-100 et Consuel", "Variable", "Aucune", "Imposée"],
+            ["Conseiller maître d'ouvrage", "Non", "Aucun", "CMOD disponible sur option"]
           ]
         },
         "traps": {
@@ -1213,19 +1183,9 @@
         "comparatif": {
           "title": "Comparatif : Artisan Compétent vs autres plateformes vs Google direct",
           "lead": "Trois manières de trouver un serrurier en France. Trois niveaux de protection radicalement différents, particulièrement en sortie nocturne.",
-          "headers": [
-            "Critère",
-            "Autres plateformes",
-            "Google direct",
-            "Artisan Compétent"
-          ],
+          "headers": ["Critère", "Autres plateformes", "Google direct", "Artisan Compétent"],
           "rows": [
-            [
-              "Vérification SIRET artisan",
-              "Variable",
-              "Aucune",
-              "Systématique avant validation"
-            ],
+            ["Vérification SIRET artisan", "Variable", "Aucune", "Systématique avant validation"],
             [
               "Vérification assurance RC pro",
               "Rare",
@@ -1238,30 +1198,10 @@
               "Très élevé",
               "Neutralisé par devis préalable et paiement encadré"
             ],
-            [
-              "Paiement encadré",
-              "Variable",
-              "Non",
-              "Paiement encadré Stripe, versement à 96h"
-            ],
-            [
-              "Recours en cas d’abus",
-              "Limité",
-              "Aucun",
-              "Règlement suspendu sur signalement < 96h"
-            ],
-            [
-              "Devis chiffré préalable",
-              "Variable",
-              "Non",
-              "Imposé avant intervention"
-            ],
-            [
-              "Conseiller maître d’ouvrage",
-              "Non",
-              "Non",
-              "CMOD disponible sur option"
-            ]
+            ["Paiement encadré", "Variable", "Non", "Paiement encadré Stripe, versement à 96h"],
+            ["Recours en cas d’abus", "Limité", "Aucun", "Règlement suspendu sur signalement < 96h"],
+            ["Devis chiffré préalable", "Variable", "Non", "Imposé avant intervention"],
+            ["Conseiller maître d’ouvrage", "Non", "Non", "CMOD disponible sur option"]
           ]
         },
         "traps": {
@@ -1432,49 +1372,14 @@
         "comparatif": {
           "title": "Comparatif : Artisan Compétent vs autres plateformes vs Google direct",
           "lead": "Trois manières de trouver un plombier en France. Trois niveaux de protection radicalement différents.",
-          "headers": [
-            "Critère",
-            "Autres plateformes",
-            "Google direct",
-            "Artisan Compétent"
-          ],
+          "headers": ["Critère", "Autres plateformes", "Google direct", "Artisan Compétent"],
           "rows": [
-            [
-              "Vérification SIRET artisan",
-              "Variable",
-              "Aucune",
-              "Systématique avant validation"
-            ],
-            [
-              "Vérification assurances",
-              "Rare",
-              "Aucune",
-              "RC pro, décennale, PG, RGE si applicable"
-            ],
-            [
-              "Paiement encadré",
-              "Variable",
-              "Non",
-              "Paiement encadré Stripe, versement à 96h"
-            ],
-            [
-              "Recours en cas d’abus",
-              "Limité",
-              "Aucun",
-              "Règlement suspendu sur signalement < 96h"
-            ],
-            [
-              "Tarif horaire transparent",
-              "Variable",
-              "Variable",
-              "Devis détaillé imposé avant intervention"
-            ],
-            [
-              "Conseiller maître d’ouvrage",
-              "Non",
-              "Non",
-              "CMOD disponible sur option"
-            ]
+            ["Vérification SIRET artisan", "Variable", "Aucune", "Systématique avant validation"],
+            ["Vérification assurances", "Rare", "Aucune", "RC pro, décennale, PG, RGE si applicable"],
+            ["Paiement encadré", "Variable", "Non", "Paiement encadré Stripe, versement à 96h"],
+            ["Recours en cas d’abus", "Limité", "Aucun", "Règlement suspendu sur signalement < 96h"],
+            ["Tarif horaire transparent", "Variable", "Variable", "Devis détaillé imposé avant intervention"],
+            ["Conseiller maître d’ouvrage", "Non", "Non", "CMOD disponible sur option"]
           ]
         },
         "traps": {
@@ -1639,55 +1544,30 @@
         "comparatif": {
           "title": "Comparatif : Artisan Compétent vs autres plateformes vs Google direct",
           "lead": "Trois manières de trouver un déboucheur en France. Trois niveaux de protection radicalement différents.",
-          "headers": [
-            "Critère",
-            "Autres plateformes",
-            "Google direct",
-            "Artisan Compétent"
-          ],
+          "headers": ["Critère", "Autres plateformes", "Google direct", "Artisan Compétent"],
           "rows": [
-            [
-              "Vérification SIRET artisan",
-              "Variable",
-              "Aucune",
-              "Systématique avant validation"
-            ],
+            ["Vérification SIRET artisan", "Variable", "Aucune", "Systématique avant validation"],
             [
               "Vérification assurance RC pro et agrément préfectoral",
               "Rare",
               "Aucune",
               "RC pro, agrément vidange, justificatif matériel"
             ],
-            [
-              "Paiement encadré",
-              "Non",
-              "Non",
-              "Paiement encadré Stripe, versement à 96h"
-            ],
+            ["Paiement encadré", "Non", "Non", "Paiement encadré Stripe, versement à 96h"],
             [
               "Recours en cas de canalisation reboucher sous 96h",
               "Limité",
               "Aucun",
               "Règlement suspendu jusqu’à validation effective"
             ],
-            [
-              "Recours en cas d’abus",
-              "Limité",
-              "Aucun",
-              "Règlement suspendu sur signalement < 96h"
-            ],
+            ["Recours en cas d’abus", "Limité", "Aucun", "Règlement suspendu sur signalement < 96h"],
             [
               "Tarification cadrée sur référence du marché",
               "Non",
               "Aucune",
               "Grille Compagnie des Déboucheurs en cours d’intégration"
             ],
-            [
-              "Conseiller maître d’ouvrage",
-              "Non",
-              "Non",
-              "CMOD disponible sur option"
-            ]
+            ["Conseiller maître d’ouvrage", "Non", "Non", "CMOD disponible sur option"]
           ]
         },
         "traps": {
@@ -1872,55 +1752,20 @@
         "comparatif": {
           "title": "Comparatif : Artisan Compétent vs autres plateformes vs Google direct",
           "lead": "Trois manières de trouver un chauffagiste en France. Trois niveaux de protection radicalement différents, particulièrement sur les qualifications PG, RGE et la mobilisation des aides publiques.",
-          "headers": [
-            "Critère",
-            "Autres plateformes",
-            "Google direct",
-            "Artisan Compétent"
-          ],
+          "headers": ["Critère", "Autres plateformes", "Google direct", "Artisan Compétent"],
           "rows": [
-            [
-              "Vérification SIRET artisan",
-              "Variable",
-              "Aucune",
-              "Systématique avant validation"
-            ],
+            ["Vérification SIRET artisan", "Variable", "Aucune", "Systématique avant validation"],
             [
               "Vérification assurances et qualification PG",
               "Rare",
               "Aucune",
               "RC pro, décennale, PG, RGE déposés au tableau de bord"
             ],
-            [
-              "Qualification RGE et aides publiques",
-              "Variable",
-              "Aucune",
-              "Contrôlée à l’inscription"
-            ],
-            [
-              "Paiement encadré",
-              "Non",
-              "Non",
-              "Paiement encadré Stripe, versement à 96h"
-            ],
-            [
-              "Recours en cas d’abus",
-              "Limité",
-              "Aucun",
-              "Règlement suspendu sur signalement < 96h"
-            ],
-            [
-              "Attestation Qualigaz à la mise en service",
-              "Variable",
-              "Aucune",
-              "Controlée à l’inscription"
-            ],
-            [
-              "Conseiller maître d’ouvrage",
-              "Non",
-              "Non",
-              "CMOD disponible sur option"
-            ]
+            ["Qualification RGE et aides publiques", "Variable", "Aucune", "Contrôlée à l’inscription"],
+            ["Paiement encadré", "Non", "Non", "Paiement encadré Stripe, versement à 96h"],
+            ["Recours en cas d’abus", "Limité", "Aucun", "Règlement suspendu sur signalement < 96h"],
+            ["Attestation Qualigaz à la mise en service", "Variable", "Aucune", "Controlée à l’inscription"],
+            ["Conseiller maître d’ouvrage", "Non", "Non", "CMOD disponible sur option"]
           ]
         },
         "traps": {
@@ -2105,12 +1950,7 @@
         "comparatif": {
           "title": "Comparatif : Artisan Compétent vs autres plateformes vs Google direct",
           "lead": "Tableau comparatif synthétique des trois canaux les plus utilisés pour trouver un technicien climatisation. Les critères sont calés sur les points de risque réels du métier.",
-          "headers": [
-            "Critère",
-            "Autres plateformes",
-            "Google direct",
-            "Artisan Compétent"
-          ],
+          "headers": ["Critère", "Autres plateformes", "Google direct", "Artisan Compétent"],
           "rows": [
             [
               "Vérification SIRET de l’artisan",
@@ -2136,24 +1976,9 @@
               "Aucune",
               "Vérifiée pour les chantiers éligibles aux aides"
             ],
-            [
-              "Paiement encadré",
-              "Non",
-              "Non",
-              "Paiement encadré Stripe, versement à 96h"
-            ],
-            [
-              "Recours en cas de malfaçon",
-              "Limité",
-              "Aucun",
-              "Règlement suspendu si signalement < 96h"
-            ],
-            [
-              "Conseiller maître d’ouvrage",
-              "Non",
-              "Non",
-              "CMOD disponible sur option"
-            ]
+            ["Paiement encadré", "Non", "Non", "Paiement encadré Stripe, versement à 96h"],
+            ["Recours en cas de malfaçon", "Limité", "Aucun", "Règlement suspendu si signalement < 96h"],
+            ["Conseiller maître d’ouvrage", "Non", "Non", "CMOD disponible sur option"]
           ]
         },
         "traps": {
@@ -2331,12 +2156,7 @@
         "comparatif": {
           "title": "Artisan Compétent vs autres plateformes vs Google direct",
           "lead": "Tableau comparatif synthétique des trois canaux les plus utilisés pour trouver un vitrier. Les critères sont calés sur les points de risque réels du métier.",
-          "headers": [
-            "Critère",
-            "Autres plateformes",
-            "Google direct",
-            "Artisan Compétent"
-          ],
+          "headers": ["Critère", "Autres plateformes", "Google direct", "Artisan Compétent"],
           "rows": [
             [
               "Vérification SIRET de l’artisan",
@@ -2356,12 +2176,7 @@
               "Aucune",
               "Vérifiées et déposées au tableau de bord"
             ],
-            [
-              "Paiement encadré",
-              "Non",
-              "Non",
-              "Paiement encadré Stripe, versement à 96h"
-            ],
+            ["Paiement encadré", "Non", "Non", "Paiement encadré Stripe, versement à 96h"],
             [
               "Recours en cas de malfaçon (vitrage rayé, joint défaillant)",
               "Limité",
@@ -2374,12 +2189,7 @@
               "Variable",
               "Décomposition fourniture / pose / urgence"
             ],
-            [
-              "Conseiller maître d’ouvrage",
-              "Non",
-              "Non",
-              "CMOD disponible sur option"
-            ]
+            ["Conseiller maître d’ouvrage", "Non", "Non", "CMOD disponible sur option"]
           ]
         },
         "traps": {
@@ -2548,12 +2358,7 @@
         "comparatif": {
           "title": "Artisan Compétent vs autres plateformes vs Google direct",
           "lead": "Tableau comparatif synthétique des trois canaux les plus utilisés pour trouver un spécialiste anti-nuisibles. Les critères sont calés sur les points de risque réels du métier.",
-          "headers": [
-            "Critère",
-            "Autres plateformes",
-            "Google direct",
-            "Artisan Compétent"
-          ],
+          "headers": ["Critère", "Autres plateformes", "Google direct", "Artisan Compétent"],
           "rows": [
             [
               "Vérification SIRET de l’artisan",
@@ -2561,42 +2366,17 @@
               "Aucune par défaut",
               "Systématique avant validation du profil"
             ],
-            [
-              "Certificat Certibiocide contrôlé",
-              "Rare",
-              "Aucune",
-              "Vérifié et déposé au tableau de bord"
-            ],
-            [
-              "Vérification assurances (RC pro)",
-              "Rare ou déclarative",
-              "Aucune",
-              "RC pro exigée et vérifiée"
-            ],
-            [
-              "Paiement encadré",
-              "Non",
-              "Non",
-              "Paiement encadré Stripe, versement à 96h"
-            ],
+            ["Certificat Certibiocide contrôlé", "Rare", "Aucune", "Vérifié et déposé au tableau de bord"],
+            ["Vérification assurances (RC pro)", "Rare ou déclarative", "Aucune", "RC pro exigée et vérifiée"],
+            ["Paiement encadré", "Non", "Non", "Paiement encadré Stripe, versement à 96h"],
             [
               "Recours en cas d’inefficacité de traitement",
               "Limité",
               "Aucun",
               "Règlement suspendu si signalement < 96h"
             ],
-            [
-              "Visites de contrôle documentées",
-              "Variable",
-              "Aucune",
-              "Photos et compte-rendu au tableau de bord"
-            ],
-            [
-              "Conseiller maître d’ouvrage",
-              "Non",
-              "Non",
-              "CMOD disponible sur option"
-            ]
+            ["Visites de contrôle documentées", "Variable", "Aucune", "Photos et compte-rendu au tableau de bord"],
+            ["Conseiller maître d’ouvrage", "Non", "Non", "CMOD disponible sur option"]
           ]
         },
         "traps": {
@@ -3500,10 +3280,7 @@
         "question": "Suis-je obligé d'accepter Klarna ?",
         "intro": "Non. Le paiement en plusieurs fois via Klarna reste entièrement facultatif.",
         "choice": "Chaque artisan est libre :",
-        "choiceItems": [
-          "de l'accepter",
-          "ou de le refuser"
-        ],
+        "choiceItems": ["de l'accepter", "ou de le refuser"],
         "benefits": "Cependant, cette solution peut représenter un véritable avantage commercial. Un client qui peut payer en plusieurs fois :",
         "benefitsItems": [
           "hésite moins",
@@ -3518,16 +3295,9 @@
         "introBefore": "Oui. Un artisan peut également ",
         "affiliateLink": "devenir affilié Artisan Compétent",
         "introAfter": " et percevoir des revenus complémentaires en recommandant la plateforme :",
-        "audienceItems": [
-          "à d'autres artisans",
-          "ou directement à des clients"
-        ],
+        "audienceItems": ["à d'autres artisans", "ou directement à des clients"],
         "national": "L'avantage du système est qu'il fonctionne au niveau national :",
-        "nationalItems": [
-          "France métropolitaine",
-          "Corse",
-          "DOM-TOM"
-        ],
+        "nationalItems": ["France métropolitaine", "Corse", "DOM-TOM"],
         "outro": "Chaque affilié peut ainsi participer au développement du réseau Artisan Compétent tout en générant des revenus complémentaires grâce aux procès-verbaux signés via ses recommandations.",
         "answerLd": "Oui. Un artisan peut également devenir affilié Artisan Compétent et percevoir des revenus complémentaires en recommandant la plateforme à d'autres artisans ou directement à des clients. L'avantage du système est qu'il fonctionne au niveau national : France métropolitaine, Corse, DOM-TOM. Chaque affilié peut ainsi participer au développement du réseau Artisan Compétent tout en générant des revenus complémentaires grâce aux procès-verbaux signés via ses recommandations."
       }
@@ -3636,6 +3406,61 @@
       "confirmApprove": "Êtes-vous sûr de vouloir valider cet artisan ? Il sera visible publiquement.",
       "pendingValidation": "En attente de validation",
       "noPendingProfiles": "Aucun profil en attente",
+      "noResults": "Aucun résultat",
+      "searchPlaceholder": "Rechercher…",
+      "nav": {
+        "pendingPros": "Pros en attente",
+        "pros": "Pros",
+        "individuals": "Particuliers",
+        "demands": "Demandes",
+        "missions": "Missions"
+      },
+      "pagination": {
+        "previous": "Précédent",
+        "next": "Suivant",
+        "pageOf": "Page {{page}} / {{pageCount}}"
+      },
+      "demands": {
+        "allStatuses": "Tous les statuts",
+        "status": {
+          "AVAILABLE": "Disponible",
+          "UNAVAILABLE": "Indisponible",
+          "CANCELLED": "Annulée"
+        },
+        "description": "Description",
+        "participants": "Participants",
+        "client": "Client",
+        "author": "Auteur de la demande",
+        "recipients": "Destinataires",
+        "photos": "Photos",
+        "viewMission": "Voir la mission"
+      },
+      "missions": {
+        "allStatuses": "Tous les statuts",
+        "status": {
+          "IN_PROGRESS": "En cours",
+          "DISPUTED": "En conflit",
+          "STOPPED": "Stoppée",
+          "AWAITING_PAYMENT": "En attente de paiement",
+          "COMPLETED": "Terminée"
+        },
+        "tabs": {
+          "infos": "Infos",
+          "documents": "Documents",
+          "entryState": "État des lieux",
+          "followUp": "Suivi",
+          "completionReports": "Procès-verbaux"
+        },
+        "createdAt": "Créée le",
+        "pro": "Professionnel",
+        "statusBeforeDispute": "Statut avant le litige",
+        "quoteDocument": "Devis signé",
+        "invoiceDocument": "Facture",
+        "viewPv": "Voir le PV signé",
+        "viewLeveePv": "Voir le PV de levée signé",
+        "viewConflict": "Voir le litige",
+        "viewMission": "Voir la mission"
+      },
       "registeredOn": "Inscrit le",
       "personalInfo": "Informations Personnelles",
       "birthDate": "Date de naissance",
@@ -3715,6 +3540,32 @@
         "success": "Dossier refusé : le compte a été supprimé et l'email de refus envoyé.",
         "mailFailed": "Le compte a été supprimé, mais l'email de refus n'a pas pu être envoyé à {{email}}. Prévenez la personne manuellement.",
         "error": "Le refus a échoué. Veuillez réessayer."
+      },
+      "conflicts": {
+        "title": "Litiges",
+        "openList": "Litiges ouverts",
+        "noOpenConflicts": "Aucun litige ouvert",
+        "cmodAssigned": "CMOD assigné",
+        "cmodUnassigned": "Sans CMOD",
+        "missionStatus": "Statut de la mission",
+        "reason": "Motif du signalement",
+        "cmodSection": "Médiateur (CMOD)",
+        "currentCmod": "CMOD actuel",
+        "selfAssign": "Se désigner soi-même",
+        "randomAssign": "Assigner aléatoirement un CMOD éligible",
+        "manualAssign": "Ou choisir manuellement",
+        "chooseCmod": "Sélectionner un CMOD",
+        "resolve": "Clôturer le litige",
+        "confirmResolve": "Confirmer la clôture de ce litige ? La mission reprendra son statut précédent.",
+        "selectConflictPrompt": "Sélectionnez un litige dans la liste pour l'examiner",
+        "assignSuccess": "CMOD assigné avec succès.",
+        "assignError": "L'assignation du CMOD a échoué. Veuillez réessayer.",
+        "resolveSuccess": "Litige clôturé avec succès.",
+        "resolveError": "La clôture du litige a échoué. Veuillez réessayer.",
+        "conversation": "Conversation",
+        "viewConversation": "Afficher la conversation",
+        "hideConversation": "Masquer la conversation",
+        "viewAttachment": "Voir la pièce jointe"
       }
     },
     "errors": {
@@ -3829,7 +3680,7 @@
         "more": "Plus"
       },
       "since": "Inscrit(e) depuis",
-      "amod": "AMOD",
+      "cmod": "CMOD",
       "descriptionTitle": "Présentation",
       "servicesTitle": "Services proposés",
       "servicesSearch": "Rechercher un service... (3 caractères min.)",
@@ -4269,17 +4120,9 @@
       "title": "Pourquoi Artisan Compétent le recommande ?",
       "intro": "Parce qu'un bon référencement ne s'improvise pas. Et surtout parce que le bâtiment est un domaine particulier.",
       "notNeeded": "Les artisans n'ont pas besoin :",
-      "notNeededItems": [
-        "d'un discours marketing compliqué",
-        "ni de promesses irréalistes"
-      ],
+      "notNeededItems": ["d'un discours marketing compliqué", "ni de promesses irréalistes"],
       "needed": "Ils ont besoin :",
-      "neededItems": [
-        "de visibilité",
-        "de vrais appels",
-        "de vrais devis",
-        "de vrais clients"
-      ],
+      "neededItems": ["de visibilité", "de vrais appels", "de vrais devis", "de vrais clients"],
       "outro": "Guillaume Azas et Webesty travaillent avec une approche claire, structurée et orientée résultats. L'objectif est simple : aider les professionnels sérieux à développer leur activité durablement."
     },
     "complement": {

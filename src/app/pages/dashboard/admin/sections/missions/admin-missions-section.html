@@ -1,0 +1,233 @@
+<div class="grid flex-1 grid-cols-1 grid-rows-[1fr] gap-6 min-h-0 md:grid-cols-3">
+    <div class="admin-list-pane flex overflow-hidden flex-col min-h-0 bg-white md:rounded-lg border border-gray-200 shadow-sm md:col-span-1" [class.pane-hidden]="mobileShowDetail()">
+        <div class="flex flex-col gap-2 p-4 bg-gray-50 border-b border-gray-200 shrink-0">
+            <h2 class="font-semibold text-gray-700">{{ 'dashboard.admin.nav.missions' | transloco }} ({{ total() }})</h2>
+            <input
+                type="text"
+                [ngModel]="search()"
+                (ngModelChange)="onSearchChange($event)"
+                placeholder="{{ 'dashboard.admin.searchPlaceholder' | transloco }}"
+                class="p-2 w-full text-sm rounded-md border border-gray-300"
+            >
+            <select [ngModel]="status()" (ngModelChange)="onStatusChange($event)" class="p-2 w-full text-sm rounded-md border border-gray-300">
+                <option value="">{{ 'dashboard.admin.missions.allStatuses' | transloco }}</option>
+                <option value="IN_PROGRESS">{{ 'dashboard.admin.missions.status.IN_PROGRESS' | transloco }}</option>
+                <option value="DISPUTED">{{ 'dashboard.admin.missions.status.DISPUTED' | transloco }}</option>
+                <option value="STOPPED">{{ 'dashboard.admin.missions.status.STOPPED' | transloco }}</option>
+                <option value="AWAITING_PAYMENT">{{ 'dashboard.admin.missions.status.AWAITING_PAYMENT' | transloco }}</option>
+                <option value="COMPLETED">{{ 'dashboard.admin.missions.status.COMPLETED' | transloco }}</option>
+            </select>
+        </div>
+        @if (loading()) {
+            <div class="flex justify-center p-8">
+                <span class="w-8 h-8 rounded-full border-b-2 border-gray-900 animate-spin"></span>
+            </div>
+        } @else {
+            <div class="overflow-y-auto flex-1 divide-y divide-gray-100">
+                @for (mission of items(); track mission.id) {
+                    <button
+                        type="button"
+                        class="flex flex-wrap gap-2 justify-between items-center p-4 w-full text-left transition-colors hover:bg-gray-50"
+                        [class.bg-blue-50]="selectedId() === mission.id"
+                        (click)="selectMission(mission.id)"
+                    >
+                        <p class="font-medium text-gray-900">{{ mission.reference }}</p>
+                        <span class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-700">{{ 'dashboard.admin.missions.status.' + mission.status | transloco }}</span>
+                    </button>
+                }
+                @if (items().length === 0) {
+                    <div class="p-8 text-sm text-center text-gray-500">{{ 'dashboard.admin.noResults' | transloco }}</div>
+                }
+            </div>
+        }
+        <admin-list-pagination [page]="page()" [pageSize]="pageSize" [total]="total()" (pageChange)="onPageChange($event)" />
+    </div>
+
+    <div class="admin-detail-pane flex overflow-hidden flex-col min-h-0 md:col-span-2" [class.pane-visible]="mobileShowDetail()">
+        <div class="flex overflow-hidden flex-col flex-1 min-h-0 bg-white md:rounded-lg border border-gray-200 shadow-sm">
+            @if (loadingDetail()) {
+                <div class="flex justify-center items-center h-full">
+                    <span class="w-8 h-8 rounded-full border-b-2 border-gray-900 animate-spin"></span>
+                </div>
+            } @else if (mission(); as mission) {
+                <button type="button" class="admin-mobile-back gap-2 items-center p-3 md:p-0 md:mb-4 text-sm text-gray-500 hover:text-gray-700" (click)="closeMobileDetail()">← {{ 'common.back' | transloco }}</button>
+
+                <div class="flex flex-wrap gap-3 justify-between items-start p-2 md:p-4 border-b border-gray-200 shrink-0">
+                    <div class="w-full">
+                        <h2 class="text-xl font-bold text-gray-900">{{ mission.reference }}</h2>
+                        <p class="text-gray-500">{{ clientName(mission.demand) }} — {{ mission.quote.professionalProfile.companyName }}</p>
+                    </div>
+                    <span class="text-xs px-3 py-1 rounded-full bg-gray-100 text-gray-700">{{ 'dashboard.admin.missions.status.' + mission.status | transloco }}</span>
+                </div>
+
+                @if (mission.conflictReports.length) {
+                    <div class="p-3 md:mx-4 mt-4 bg-yellow-50 md:rounded-lg border-y md:border border-[var(--border-color)] shrink-0">
+                        @for (report of mission.conflictReports; track report.id) {
+                            <button type="button" class="block text-sm text-yellow-800 underline" (click)="goToLitige(report.id)">
+                                {{ 'dashboard.admin.missions.viewConflict' | transloco }} ({{ report.createdAt | localizedDate:'compact' }}, {{ report.status }})
+                            </button>
+                        }
+                    </div>
+                }
+
+                <div class="flex overflow-x-auto overflow-y-hidden gap-2 md:px-4 pt-4 border-b border-gray-200 shrink-0">
+                    <button type="button" class="px-3 py-2 text-sm font-medium whitespace-nowrap border-b-2 -mb-px" [class.border-gray-900]="activeTab() === 'infos'" [class.text-gray-900]="activeTab() === 'infos'" [class.border-transparent]="activeTab() !== 'infos'" [class.text-gray-500]="activeTab() !== 'infos'" (click)="selectTab('infos')">{{ 'dashboard.admin.missions.tabs.infos' | transloco }}</button>
+                    <button type="button" class="px-3 py-2 text-sm font-medium whitespace-nowrap border-b-2 -mb-px" [class.border-gray-900]="activeTab() === 'documents'" [class.text-gray-900]="activeTab() === 'documents'" [class.border-transparent]="activeTab() !== 'documents'" [class.text-gray-500]="activeTab() !== 'documents'" (click)="selectTab('documents')">{{ 'dashboard.admin.missions.tabs.documents' | transloco }}</button>
+                    <button type="button" class="px-3 py-2 text-sm font-medium whitespace-nowrap border-b-2 -mb-px" [class.border-gray-900]="activeTab() === 'entryState'" [class.text-gray-900]="activeTab() === 'entryState'" [class.border-transparent]="activeTab() !== 'entryState'" [class.text-gray-500]="activeTab() !== 'entryState'" (click)="selectTab('entryState')">{{ 'dashboard.admin.missions.tabs.entryState' | transloco }}</button>
+                    <button type="button" class="px-3 py-2 text-sm font-medium whitespace-nowrap border-b-2 -mb-px" [class.border-gray-900]="activeTab() === 'followUp'" [class.text-gray-900]="activeTab() === 'followUp'" [class.border-transparent]="activeTab() !== 'followUp'" [class.text-gray-500]="activeTab() !== 'followUp'" (click)="selectTab('followUp')">{{ 'dashboard.admin.missions.tabs.followUp' | transloco }}</button>
+                    <button type="button" class="px-3 py-2 text-sm font-medium whitespace-nowrap border-b-2 -mb-px" [class.border-gray-900]="activeTab() === 'completionReports'" [class.text-gray-900]="activeTab() === 'completionReports'" [class.border-transparent]="activeTab() !== 'completionReports'" [class.text-gray-500]="activeTab() !== 'completionReports'" (click)="selectTab('completionReports')">{{ 'dashboard.admin.missions.tabs.completionReports' | transloco }}</button>
+                </div>
+
+                <div class="overflow-y-auto flex-1 p-2 md:p-6 min-h-0">
+                    @if (activeTab() === 'infos') {
+                    <dl class="grid grid-cols-1 md:grid-cols-2 gap-x-4 gap-y-3 text-sm">
+                        <div>
+                            <dt class="text-gray-500">{{ 'dashboard.admin.demands.description' | transloco }}</dt>
+                            <dd class="font-medium text-gray-900">{{ mission.demand.description }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-gray-500">{{ 'dashboard.admin.missions.createdAt' | transloco }}</dt>
+                            <dd class="font-medium text-gray-900">{{ mission.createdAt | localizedDate:'full' }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-gray-500">{{ 'dashboard.admin.demands.client' | transloco }}</dt>
+                            <dd class="font-medium text-gray-900">{{ clientName(mission.demand) }}</dd>
+                        </div>
+                        <div>
+                            <dt class="text-gray-500">{{ 'dashboard.admin.missions.pro' | transloco }}</dt>
+                            <dd class="font-medium text-gray-900">{{ mission.quote.professionalProfile.companyName }}</dd>
+                        </div>
+                        @if (mission.cmodProfile || mission.cmodUser) {
+                            <div>
+                                <dt class="text-gray-500">{{ 'dashboard.admin.conflicts.currentCmod' | transloco }}</dt>
+                                <dd class="font-medium text-gray-900">{{ mission.cmodProfile?.companyName || (mission.cmodUser?.firstName + ' ' + mission.cmodUser?.lastName) }}</dd>
+                            </div>
+                        }
+                        @if (mission.statusBeforeDispute) {
+                            <div>
+                                <dt class="text-gray-500">{{ 'dashboard.admin.missions.statusBeforeDispute' | transloco }}</dt>
+                                <dd class="font-medium text-gray-900">{{ 'dashboard.admin.missions.status.' + mission.statusBeforeDispute | transloco }}</dd>
+                            </div>
+                        }
+                    </dl>
+                }
+
+                @if (activeTab() === 'documents') {
+                    <div class="space-y-3">
+                        @if (mission.quoteSignedPdfUrl) {
+                            <button type="button" class="block text-sm text-blue-600 underline" (click)="modalDocument.set({url: mission.quoteSignedPdfUrl!})">
+                                {{ 'dashboard.admin.missions.quoteDocument' | transloco }} ({{ mission.quote.quoteNumber }})
+                            </button>
+                        }
+                        @if (mission.invoiceUrl) {
+                            <button type="button" class="block text-sm text-blue-600 underline" (click)="modalDocument.set({url: mission.invoiceUrl!})">
+                                {{ 'dashboard.admin.missions.invoiceDocument' | transloco }}
+                            </button>
+                        }
+                        @if (!mission.quoteSignedPdfUrl && !mission.invoiceUrl) {
+                            <p class="text-sm text-gray-500">{{ 'dashboard.admin.noResults' | transloco }}</p>
+                        }
+                    </div>
+                }
+
+                @if (activeTab() === 'entryState') {
+                    @if (mission.entryState; as entryState) {
+                        <div class="space-y-4">
+                            @for (item of entryState.items; track item.id) {
+                                <div class="p-3 bg-gray-50 rounded-lg">
+                                    <p class="text-sm text-gray-900">{{ item.text }}</p>
+                                    @if (item.photoUrls.length) {
+                                        <div class="flex flex-wrap gap-2 mt-2">
+                                            @for (url of item.photoUrls; track url) {
+                                                @if (url) {
+                                                    <button type="button" class="overflow-hidden w-16 h-16 rounded-md border" (click)="modalDocument.set({url})">
+                                                        <img [src]="url" class="object-cover w-full h-full">
+                                                    </button>
+                                                }
+                                            }
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            @if (!entryState.items.length) {
+                                <p class="text-sm text-gray-500">{{ 'dashboard.admin.noResults' | transloco }}</p>
+                            }
+                        </div>
+                    } @else {
+                        <p class="text-sm text-gray-500">{{ 'dashboard.admin.noResults' | transloco }}</p>
+                    }
+                }
+
+                @if (activeTab() === 'followUp') {
+                    <div class="space-y-4">
+                        @for (entry of mission.followUpEntries; track entry.id) {
+                            <div class="p-3 bg-gray-50 rounded-lg">
+                                <p class="text-xs text-gray-400">{{ entry.date | localizedDate:'compact' }}</p>
+                                <p class="text-sm text-gray-900">{{ entry.note }}</p>
+                                @if (entry.photoUrls.length) {
+                                    <div class="flex flex-wrap gap-2 mt-2">
+                                        @for (url of entry.photoUrls; track url) {
+                                            @if (url) {
+                                                <button type="button" class="overflow-hidden w-16 h-16 rounded-md border" (click)="modalDocument.set({url})">
+                                                    <img [src]="url" class="object-cover w-full h-full">
+                                                </button>
+                                            }
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                        @if (!mission.followUpEntries.length) {
+                            <p class="text-sm text-gray-500">{{ 'dashboard.admin.noResults' | transloco }}</p>
+                        }
+                    </div>
+                }
+
+                @if (activeTab() === 'completionReports') {
+                    <div class="space-y-6">
+                        @for (report of mission.completionReports; track report.id) {
+                            <div class="p-4 bg-gray-50 rounded-lg">
+                                <div class="flex justify-between items-center mb-2">
+                                    <p class="font-medium text-gray-900">{{ report.number }}</p>
+                                    <span class="text-xs px-2 py-0.5 rounded-full bg-gray-200 text-gray-700">{{ report.status }} — {{ report.decision }}</span>
+                                </div>
+                                @if (report.signedPdfUrl) {
+                                    <button type="button" class="block text-sm text-blue-600 underline" (click)="modalDocument.set({url: report.signedPdfUrl!})">{{ 'dashboard.admin.missions.viewPv' | transloco }}</button>
+                                }
+                                @if (report.leveeSignedPdfUrl) {
+                                    <button type="button" class="block text-sm text-blue-600 underline" (click)="modalDocument.set({url: report.leveeSignedPdfUrl!})">{{ 'dashboard.admin.missions.viewLeveePv' | transloco }}</button>
+                                }
+                                @if (report.reservations.length) {
+                                    <div class="mt-3 space-y-2">
+                                        @for (reservation of report.reservations; track reservation.id) {
+                                            <div class="p-2 bg-white rounded-md border">
+                                                <p class="text-sm text-gray-900">{{ reservation.location }} — {{ reservation.severity }}</p>
+                                                <p class="text-xs text-gray-500">{{ reservation.description }}</p>
+                                                <span class="text-xs text-gray-400">{{ reservation.leveeStatus }}</span>
+                                            </div>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+                        @if (!mission.completionReports.length) {
+                            <p class="text-sm text-gray-500">{{ 'dashboard.admin.noResults' | transloco }}</p>
+                        }
+                    </div>
+                }
+            </div>
+            } @else {
+                <div class="flex flex-col justify-center items-center space-y-4 h-full text-gray-400">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-16 h-16 opacity-50">
+                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                    <circle cx="9" cy="7" r="4" />
+                    <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                    <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+                <p>{{ 'dashboard.admin.selectProfilePrompt' | transloco }}</p>
+            </div>
+        }
+    </div>
+</div>
+
+<doc-modal [document]="modalDocument()" (closeModal)="modalDocument.set(null)" />

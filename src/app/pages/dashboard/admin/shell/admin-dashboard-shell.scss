@@ -1,0 +1,94 @@
+// Même pattern que good-practices-tabs.scss : flèches ‹ › de secours (barre de scroll native peu
+// fiable comme indice visuel selon OS/navigateur).
+.admin-tabs-row {
+  position: relative;
+}
+
+.admin-tabs {
+  display: flex;
+  overflow-x: auto;
+  gap: 0.5rem;
+  padding-bottom: 0.25rem;
+  scroll-behavior: smooth;
+  scrollbar-color: var(--border-color) transparent;
+
+  &::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--border-color);
+    border-radius: 9999px;
+  }
+
+  &::-webkit-scrollbar-thumb:hover {
+    background: var(--tertiary-brown);
+  }
+}
+
+.gp-scroll-btn {
+  position: absolute;
+  height: 94%;
+  top: 0;
+  bottom: 0.5rem;
+  display: flex;
+  align-items: center;
+  z-index: 2;
+  padding: 0 0.4rem;
+  border: none;
+  background: none;
+  color: var(--color);
+  cursor: pointer;
+  transition: opacity 0.15s;
+
+  &:hover {
+    opacity: 0.7;
+  }
+
+  &--left {
+    left: 0;
+    background: linear-gradient(90deg, white 40%, transparent);
+  }
+
+  &--right {
+    right: 0;
+    background: linear-gradient(270deg, white 40%, transparent);
+  }
+}
+
+.gp-tab {
+  padding: 0.45rem 1rem;
+  border-radius: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s, color 0.15s;
+  color: var(--color);
+  border: none;
+  text-wrap: nowrap;
+  flex-shrink: 0;
+
+  &:hover {
+    background: var(--border-color);
+  }
+
+  &--active {
+    color: var(--primary-beige);
+    background: var(--v-grad-water-green);
+
+    &:hover {
+      background: var(--v-grad-water-green);
+    }
+  }
+}
+
+@media (max-width: 640px) {
+  .gp-tab {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.8125rem;
+  }
+}

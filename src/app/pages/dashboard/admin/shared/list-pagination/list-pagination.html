@@ -1,0 +1,23 @@
+@if (total() > 0) {
+    <div class="flex gap-3 justify-between items-center p-3 border-t border-gray-100">
+        <button
+            type="button"
+            class="px-3 py-1 text-sm text-gray-700 bg-gray-100 rounded-md disabled:opacity-50"
+            [disabled]="page() <= 1"
+            (click)="pageChange.emit(page() - 1)"
+        >
+            {{ 'dashboard.admin.pagination.previous' | transloco }}
+        </button>
+        <span class="text-xs text-gray-500">
+            {{ 'dashboard.admin.pagination.pageOf' | transloco: { page: page(), pageCount: pageCount() } }}
+        </span>
+        <button
+            type="button"
+            class="px-3 py-1 text-sm text-gray-700 bg-gray-100 rounded-md disabled:opacity-50"
+            [disabled]="page() >= pageCount()"
+            (click)="pageChange.emit(page() + 1)"
+        >
+            {{ 'dashboard.admin.pagination.next' | transloco }}
+        </button>
+    </div>
+}

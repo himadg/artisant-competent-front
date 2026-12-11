@@ -1,0 +1,139 @@
+@if (loadingConflicts()) {
+    <div class="flex justify-center p-12">
+        <span class="w-12 h-12 rounded-full border-b-2 border-gray-900 animate-spin"></span>
+    </div>
+} @else {
+    <div class="grid flex-1 grid-cols-1 grid-rows-[1fr] gap-6 min-h-0 md:grid-cols-3">
+        <div class="admin-list-pane flex overflow-hidden flex-col min-h-0 bg-white md:rounded-lg border border-gray-200 shadow-sm md:col-span-1" [class.pane-hidden]="!!selectedConflict()">
+            <div class="p-4 bg-gray-50 border-b border-gray-200 shrink-0">
+                <h2 class="font-semibold text-gray-700">{{ 'dashboard.admin.conflicts.openList' | transloco }} ({{ conflicts().length }})</h2>
+            </div>
+            <div class="overflow-y-auto flex-1 divide-y divide-gray-100">
+                @for (conflict of conflicts(); track conflict.id) {
+                    <button
+                        class="p-4 w-full text-left transition-colors hover:bg-gray-50"
+                        [class.bg-blue-50]="selectedConflict()?.id === conflict.id"
+                        (click)="selectConflict(conflict)"
+                    >
+                        <div class="flex justify-between items-start">
+                            <p class="font-medium text-gray-900">{{ conflict.mission.reference }}</p>
+                            @if (conflict.mission.cmodProfile || conflict.mission.cmodUser) {
+                                <span class="text-xs px-2 py-0.5 rounded-full bg-green-100 text-green-800">{{ 'dashboard.admin.conflicts.cmodAssigned' | transloco }}</span>
+                            } @else {
+                                <span class="text-xs px-2 py-0.5 rounded-full bg-yellow-100 text-yellow-800">{{ 'dashboard.admin.conflicts.cmodUnassigned' | transloco }}</span>
+                            }
+                        </div>
+                        <p class="mt-1 text-xs text-gray-500 line-clamp-2">{{ conflict.reason }}</p>
+                        <p class="mt-1 text-xs text-gray-400">{{ conflict.createdAt | localizedDate:'compact' }}</p>
+                    </button>
+                }
+                @if (conflicts().length === 0) {
+                    <div class="p-8 text-sm text-center text-gray-500">{{ 'dashboard.admin.conflicts.noOpenConflicts' | transloco }}</div>
+                }
+            </div>
+        </div>
+
+        <div class="admin-detail-pane overflow-y-auto p-2 md:p-6 min-h-0 bg-white md:rounded-lg border border-gray-200 shadow-sm md:col-span-2" [class.pane-visible]="!!selectedConflict()">
+            @if (selectedConflict(); as conflict) {
+                <button type="button" class="admin-mobile-back gap-2 items-center p-3 md:p-0 md:mb-4 text-sm text-gray-500 hover:text-gray-700" (click)="closeConflictDetails()">← {{ 'common.back' | transloco }}</button>
+
+                <div class="flex flex-wrap gap-3 justify-between items-start mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-900">{{ conflict.mission.reference }}</h2>
+                        <p class="text-gray-500">{{ 'dashboard.admin.conflicts.missionStatus' | transloco }} : {{ conflict.mission.status }}</p>
+                    </div>
+                    <button type="button" class="text-sm text-blue-600 underline" (click)="goToMission(conflict.mission.id)">{{ 'dashboard.admin.missions.viewMission' | transloco }}</button>
+                </div>
+
+                <section class="mb-6">
+                    <h3 class="pb-2 mb-3 text-lg font-semibold text-gray-900 border-b">{{ 'dashboard.admin.conflicts.reason' | transloco }}</h3>
+                    <p class="p-3 text-gray-900 whitespace-pre-wrap bg-gray-50 rounded-lg">{{ conflict.reason }}</p>
+                </section>
+
+                <section class="mb-6">
+                    <h3 class="pb-2 mb-3 text-lg font-semibold text-gray-900 border-b">{{ 'dashboard.admin.conflicts.cmodSection' | transloco }}</h3>
+                    @if (conflict.mission.cmodProfile || conflict.mission.cmodUser) {
+                        <p class="mb-3 text-sm text-gray-700">
+                            {{ 'dashboard.admin.conflicts.currentCmod' | transloco }} :
+                            <span class="font-medium">
+                                {{ conflict.mission.cmodProfile?.companyName || (conflict.mission.cmodUser?.firstName + ' ' + conflict.mission.cmodUser?.lastName) }}
+                            </span>
+                        </p>
+                    }
+                    <div class="flex flex-wrap gap-3 mb-4">
+                        <button
+                            type="button"
+                            class="px-4 py-2 text-sm font-medium text-white bg-gray-900 rounded-lg transition-colors hover:bg-gray-800 disabled:opacity-50"
+                            [disabled]="cmodAssigning()"
+                            (click)="selfAssignCmod()"
+                        >
+                            {{ 'dashboard.admin.conflicts.selfAssign' | transloco }}
+                        </button>
+                        <button
+                            type="button"
+                            class="px-4 py-2 text-sm font-medium text-gray-900 bg-gray-100 rounded-lg transition-colors hover:bg-gray-200 disabled:opacity-50"
+                            [disabled]="cmodAssigning() || eligibleCmods().length === 0"
+                            (click)="assignRandomEligibleCmod()"
+                        >
+                            {{ 'dashboard.admin.conflicts.randomAssign' | transloco }}
+                        </button>
+                    </div>
+                    <label for="manual-cmod-select" class="block mb-1 text-sm text-gray-500">{{ 'dashboard.admin.conflicts.manualAssign' | transloco }}</label>
+                    <select
+                        id="manual-cmod-select"
+                        class="w-full max-w-sm p-2 text-sm border border-gray-300 rounded-lg"
+                        [disabled]="cmodAssigning()"
+                        (change)="assignCmod(conflict.id, $any($event.target).value)"
+                    >
+                        <option value="" disabled selected>{{ 'dashboard.admin.conflicts.chooseCmod' | transloco }}</option>
+                        @for (cmod of allCmods(); track cmod.id) {
+                            <option [value]="cmod.id">{{ cmod.user.firstName }} {{ cmod.user.lastName }} ({{ cmod.companyName }})</option>
+                        }
+                    </select>
+                </section>
+
+                <section class="mb-6">
+                    <h3 class="flex gap-3 justify-between items-center pb-2 mb-3 text-lg font-semibold text-gray-900 border-b">
+                        {{ 'dashboard.admin.conflicts.conversation' | transloco }}
+                        @if (!conversationMessages()) {
+                            <button type="button" class="text-sm font-normal text-blue-600 underline" [disabled]="loadingConversation()" (click)="loadConversation()">
+                                {{ 'dashboard.admin.conflicts.viewConversation' | transloco }}
+                            </button>
+                        } @else {
+                            <button type="button" class="text-sm font-normal text-blue-600 underline" (click)="hideConversation()">
+                                {{ 'dashboard.admin.conflicts.hideConversation' | transloco }}
+                            </button>
+                        }
+                    </h3>
+                    @if (loadingConversation()) {
+                        <div class="flex justify-center p-4">
+                            <span class="w-6 h-6 rounded-full border-b-2 border-gray-900 animate-spin"></span>
+                        </div>
+                    } @else if (conversationMessages(); as messages) {
+                        <admin-conflict-conversation-view [messages]="messages" (openDocument)="modalDocument.set($event)" />
+                    }
+                </section>
+
+                <div class="flex gap-4 pt-6 mt-6 border-t">
+                    <button
+                        class="flex-1 px-6 py-2 mb-2 md:mb-0 font-medium text-white bg-green-600 rounded-lg transition-colors hover:bg-green-700 disabled:opacity-50"
+                        [disabled]="resolvingConflict()"
+                        (click)="resolveConflict(conflict)"
+                    >
+                        {{ 'dashboard.admin.conflicts.resolve' | transloco }}
+                    </button>
+                </div>
+            } @else {
+                <div class="flex flex-col justify-center items-center space-y-4 h-full text-gray-400 mb-2 md:mb-0">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-16 h-16 opacity-50">
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 8v4M12 16h.01" />
+                    </svg>
+                    <p>{{ 'dashboard.admin.conflicts.selectConflictPrompt' | transloco }}</p>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+<doc-modal [document]="modalDocument()" (closeModal)="modalDocument.set(null)" />

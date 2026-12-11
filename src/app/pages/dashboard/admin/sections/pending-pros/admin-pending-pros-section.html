@@ -1,0 +1,78 @@
+@if (loading()) {
+    <div class="flex justify-center p-12">
+        <span class="w-12 h-12 rounded-full border-b-2 border-gray-900 animate-spin"></span>
+    </div>
+} @else {
+    <div class="grid flex-1 grid-cols-1 grid-rows-[1fr] gap-6 min-h-0 md:grid-cols-3">
+        <div class="admin-list-pane flex overflow-hidden flex-col min-h-0 bg-white md:rounded-lg border border-gray-200 shadow-sm md:col-span-1" [class.pane-hidden]="mobileShowDetail()">
+            <div class="p-4 bg-gray-50 border-b border-gray-200 shrink-0">
+                <h2 class="font-semibold text-gray-700">
+                    {{ 'dashboard.admin.pendingValidation' | transloco }} ({{ pendingUsers().length }})
+                </h2>
+            </div>
+            <div class="overflow-y-auto flex-1 divide-y divide-gray-100">
+                @for (user of pendingUsers(); track user.id) {
+                    <button
+                        class="p-4 w-full text-left transition-colors hover:bg-gray-50"
+                        [class.bg-blue-50]="selectedUser()?.id === user.id"
+                        (click)="viewDetails(user.id)"
+                    >
+                        <div class="flex gap-3 items-center">
+                            <div class="flex justify-center items-center w-10 h-10 bg-gray-200 rounded-full shrink-0">
+                                <span class="text-sm font-medium text-gray-600">{{ user.firstName[0] }} {{ user.lastName[0] }}</span>
+                            </div>
+                            <div>
+                                <p class="font-medium text-gray-900">{{ user.firstName }} {{ user.lastName }}</p>
+                                <p class="text-xs text-gray-500">{{ user.role.code }}</p>
+                                @if (user.professionalProfile) {
+                                    <p class="mt-1 text-xs text-gray-400">{{ user.professionalProfile.companyName }}</p>
+                                }
+                            </div>
+                        </div>
+                    </button>
+                }
+                @if (pendingUsers().length === 0) {
+                    <div class="p-8 text-sm text-center text-gray-500">{{ 'dashboard.admin.noPendingProfiles' | transloco }}</div>
+                }
+            </div>
+        </div>
+
+        <div class="admin-detail-pane overflow-y-auto p-2 md:p-6 min-h-0 bg-white md:rounded-lg border border-gray-200 shadow-sm md:col-span-2" [class.pane-visible]="mobileShowDetail()">
+            @if (selectedUser(); as user) {
+                <button type="button" class="admin-mobile-back gap-2 items-center mb-4 text-sm text-gray-500 hover:text-gray-700" (click)="closeMobileDetail()">← {{ 'common.back' | transloco }}</button>
+
+                <admin-pro-detail-view [user]="user" (openDocument)="modalDocument.set($event)" />
+
+                <div class="flex gap-4 pt-6 mt-10 border-t">
+                    <button class="flex-1 px-6 py-2 font-medium text-white bg-green-600 rounded-lg transition-colors hover:bg-green-700" (click)="approveUser(user.id)">
+                        {{ 'dashboard.admin.approveProfile' | transloco }}
+                    </button>
+                    <button class="flex-1 px-6 py-2 font-medium text-red-700 bg-red-100 rounded-lg transition-colors hover:bg-red-200" (click)="rejectUser(user)">
+                        {{ 'dashboard.admin.rejectProfile' | transloco }}
+                    </button>
+                </div>
+            } @else {
+                <div class="flex flex-col justify-center items-center space-y-4 h-full text-gray-400">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-16 h-16 opacity-50">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                    </svg>
+                    <p>{{ 'dashboard.admin.selectProfilePrompt' | transloco }}</p>
+                </div>
+            }
+        </div>
+    </div>
+}
+
+@if (rejectTarget(); as target) {
+    <reject-pro-modal
+        [displayName]="target.displayName"
+        [submitting]="rejecting()"
+        (cancelled)="cancelReject()"
+        (confirmed)="confirmReject($event)"
+    />
+}
+
+<doc-modal [document]="modalDocument()" (closeModal)="modalDocument.set(null)" />
