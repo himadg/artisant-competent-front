@@ -47,7 +47,7 @@
         <div class="h-dvh pro-layout">
             <div
                 class="mobile-notification-bell"
-                [style.top.rem]="(stripeSetupNeeded() || stripeActionNeeded()) ? '12' : '1'"
+                [style.top.rem]="stripeSetupNeeded() || stripeActionNeeded() ? '12' : '1'"
             >
                 <notification-bell></notification-bell>
             </div>
@@ -230,7 +230,12 @@
                                                 [title]="'dashboard.pro.storyAddTipsHint' | transloco"
                                                 (click)="onAddStoryClick($event, 'TIPS')"
                                             >
-                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                                                <svg
+                                                    viewBox="0 0 24 24"
+                                                    fill="none"
+                                                    stroke="currentColor"
+                                                    stroke-width="2.5"
+                                                >
                                                     <line x1="12" y1="5" x2="12" y2="19" />
                                                     <line x1="5" y1="12" x2="19" y2="12" />
                                                 </svg>
@@ -252,7 +257,7 @@
                                         {{ 'dashboard.pro.since' | transloco }} {{ inscriptionDate() }}
                                     </span>
                                     @if (pro.professionalProfile.isCmod) {
-                                        <span class="pro-badge-amod">{{ 'dashboard.pro.amod' | transloco }}</span>
+                                        <span class="pro-badge-cmod">{{ 'dashboard.pro.cmod' | transloco }}</span>
                                     }
                                 </div>
                             </div>

@@ -1,0 +1,22 @@
+<div class="overflow-y-auto space-y-3 max-h-[400px]">
+    @for (message of messages(); track message.id) {
+        <div class="p-3 bg-gray-50 rounded-lg">
+            <div class="flex justify-between items-center mb-1">
+                <span class="text-sm font-medium text-gray-900">{{ message.author.firstName }} {{ message.author.lastName }}</span>
+                <span class="text-xs text-gray-400">{{ message.createdAt | localizedDate:'compact' }}</span>
+            </div>
+            @if (message.type === 'IMAGE' && message.fileUrl) {
+                <button type="button" class="overflow-hidden w-24 h-24 rounded-md border" (click)="openDocument.emit({url: message.fileUrl})">
+                    <img [src]="message.fileUrl" class="object-cover w-full h-full">
+                </button>
+            } @else if (message.fileUrl) {
+                <button type="button" class="text-sm text-blue-600 underline" (click)="openDocument.emit({url: message.fileUrl})">{{ 'dashboard.admin.conflicts.viewAttachment' | transloco }}</button>
+            } @else {
+                <p class="text-sm text-gray-700 whitespace-pre-wrap">{{ message.content }}</p>
+            }
+        </div>
+    }
+    @if (messages().length === 0) {
+        <p class="text-sm text-gray-500">{{ 'dashboard.admin.noResults' | transloco }}</p>
+    }
+</div>
