@@ -22,7 +22,10 @@
                         [class.bg-blue-50]="selectedId() === user.id"
                         (click)="viewDetails(user.id)"
                     >
-                        <p class="font-medium text-gray-900">{{ user.firstName }} {{ user.lastName }}</p>
+                        <div class="flex justify-between items-start">
+                            <p class="font-medium text-gray-900">{{ user.firstName }} {{ user.lastName }}</p>
+                            <span class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 whitespace-nowrap">{{ 'dashboard.admin.userStatus.' + user.status | transloco }}</span>
+                        </div>
                         <p class="mt-1 text-xs text-gray-400">{{ user.email }}</p>
                     </button>
                 }
@@ -66,6 +69,26 @@
                     </dd>
                 </div>
             </dl>
+
+            <section class="pt-6 mt-6 border-t">
+                @if (user.status === 'BANNED') {
+                    <div class="p-4 bg-red-50 rounded-lg border border-red-200">
+                        <p class="text-sm font-medium text-red-800">{{ 'dashboard.admin.banModal.bannedNotice' | transloco }}</p>
+                        <p class="mt-1 text-sm text-red-700">{{ user.banReason }}</p>
+                        <p class="mt-1 text-xs text-red-600">
+                            {{ (user.bannedUntil ? 'dashboard.admin.banModal.bannedUntil' : 'dashboard.admin.banModal.bannedPermanent') | transloco }}
+                            @if (user.bannedUntil) { {{ user.bannedUntil | localizedDate:'full' }} }
+                        </p>
+                        <button type="button" class="px-4 py-2 mt-3 text-sm font-medium text-white bg-gray-900 rounded-lg transition-colors hover:bg-gray-800" (click)="unbanUser(user.id)">
+                            {{ 'dashboard.admin.banModal.unban' | transloco }}
+                        </button>
+                    </div>
+                } @else if (user.status === 'ACTIVE') {
+                    <button type="button" class="px-4 py-2 text-sm font-medium text-red-700 bg-red-100 rounded-lg transition-colors hover:bg-red-200" (click)="openBanModal(user)">
+                        {{ 'dashboard.admin.banModal.ban' | transloco }}
+                    </button>
+                }
+            </section>
         } @else {
             <div class="flex flex-col justify-center items-center space-y-4 h-full text-gray-400">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-16 h-16 opacity-50">
@@ -77,3 +100,7 @@
         }
     </div>
 </div>
+
+@if (banTarget(); as target) {
+    <ban-modal [displayName]="target.displayName" [submitting]="banning()" (cancelled)="cancelBan()" (confirmed)="confirmBan($event)" />
+}

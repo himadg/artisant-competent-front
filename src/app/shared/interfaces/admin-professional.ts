@@ -4,6 +4,7 @@ export interface AdminProfessionalListItem {
   lastName: string;
   email: string;
   createdAt: string;
+  status: string;
   role: { code: string };
   professionalProfile: { companyName: string; isCmod: boolean } | null;
 }

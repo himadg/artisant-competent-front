@@ -4,6 +4,7 @@ export interface AdminIndividualListItem {
   lastName: string;
   email: string;
   createdAt: string;
+  status: string;
   role: { code: string };
   individualProfile: { phone: string } | null;
 }
