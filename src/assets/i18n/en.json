@@ -3821,9 +3821,7 @@
       "banner": {
         "title": "Your profile is not visible to customers yet. Still to do:",
         "profile": "Complete your profile",
-        "missing": "missing:",
-        "validation": "Account validation by our team (once the profile is complete)",
-        "stripe": "Activate your payments (Stripe) in the “Payments” section"
+        "missing": "missing:"
       },
       "company": {
         "empty": "You don't have a company profile yet.",
