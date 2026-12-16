@@ -2496,6 +2496,26 @@
     "lang": "Basculer la langue"
   },
   "register": {
+    "proShort": {
+      "title": "Créer mon compte professionnel",
+      "subtitle": "Quelques informations suffisent. Vous complétez votre profil ensuite pour être visible.",
+      "companyName": "Nom de l'entreprise",
+      "trade": "Métier",
+      "chars": "caractères",
+      "submit": "Créer mon compte",
+      "submitting": "Création du compte…",
+      "privacy": "Données utilisées pour créer et gérer votre compte.",
+      "completeToBeVisible": "Complétez votre profil pour être visible",
+      "errors": {
+        "email": "Un compte existe déjà avec cet email.",
+        "phone": "Ce numéro de téléphone est déjà utilisé.",
+        "phoneFormat": "Numéro de téléphone invalide (ex : 06 12 34 56 78).",
+        "referral": "Le code de parrainage n'est pas valide.",
+        "rateLimited": "Trop de tentatives depuis cette connexion. Réessayez dans quelques minutes.",
+        "captcha": "La vérification anti-robot a échoué. Veuillez réessayer.",
+        "generic": "Une erreur est survenue. Veuillez réessayer dans un instant."
+      }
+    },
     "chooseType": "Quel type de compte souhaitez-vous créer ?",
     "title": "Inscription du particulier",
     "workingAddressHelpAlt": "Mode d'emploi adresse de géolocalisation",
@@ -3365,6 +3385,63 @@
     }
   },
   "dashboard": {
+    "profileHome": {
+      "saved": "Modifications enregistrées",
+      "save": "Enregistrer",
+      "noPhoto": "Aucune photo",
+      "addPhoto": "Ajouter une photo",
+      "changePhoto": "Changer la photo",
+      "personalAddress": "Adresse personnelle",
+      "tabs": {
+        "personal": "Données personnelles",
+        "company": "Profil entreprise"
+      },
+      "banner": {
+        "title": "Votre profil n'est pas encore visible des clients. Il reste à faire :",
+        "profile": "Compléter votre profil",
+        "missing": "manque :",
+        "validation": "Validation de votre compte par notre équipe (une fois le profil complet)",
+        "stripe": "Activer vos paiements (Stripe), possible une fois votre compte validé"
+      },
+      "company": {
+        "empty": "Vous n'avez pas encore de profil entreprise.",
+        "add": "Ajouter un profil",
+        "status": "Statut",
+        "statusCompany": "Société",
+        "statusIndividual": "Entreprise individuelle",
+        "description": "Présentation de votre activité",
+        "workAddress": "Adresse de travail",
+        "hours": "Horaires d'ouverture",
+        "document": "Document (RC Pro ou diplôme)",
+        "documentHint": "Un seul document suffit : assurance RC Pro ou diplôme.",
+        "documentName": "Nom du document",
+        "sendDocument": "Envoyer le document"
+      },
+      "errors": {
+        "generic": "Enregistrement impossible, veuillez réessayer.",
+        "address": "Adresse incomplète (numéro, rue, code postal à 5 chiffres, ville).",
+        "siret": "Le SIRET doit contenir 14 chiffres.",
+        "siretUnavailable": "La vérification du SIRET est momentanément indisponible, réessayez dans quelques minutes.",
+        "siretUsed": "Ce SIRET est déjà utilisé par un autre compte.",
+        "hours": "L'heure de fin doit être après l'heure de début.",
+        "company": "Enregistrement impossible : vérifiez le SIRET et l'adresse.",
+        "document": "Ajoutez le fichier, son nom et sa date d'expiration."
+      },
+      "missing": {
+        "photo": "photo",
+        "birthDate": "date de naissance",
+        "gender": "genre",
+        "personalAddress": "adresse personnelle",
+        "companyName": "nom d'entreprise",
+        "siret": "SIRET",
+        "companyStatus": "statut",
+        "workAddress": "adresse de travail",
+        "description": "description",
+        "trade": "métier",
+        "openingHours": "horaires",
+        "document": "document RC Pro / diplôme"
+      }
+    },
     "title": "Mon compte",
     "currentRole": "Rôle actuel : {{ role }}",
     "requests": {

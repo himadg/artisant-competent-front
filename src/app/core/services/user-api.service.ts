@@ -66,6 +66,21 @@ export class UserApiService {
     return this.http.patch<void>(`/professionals/${userId}`, data);
   }
 
+  /** Ce qui manque pour que le profil soit complet, et ce qui bloque la visibilité (profil / validation / Stripe). */
+  getProfessionalStatus(userId: string): Observable<ProfessionalStatus> {
+    return this.http.get<ProfessionalStatus>(`/professionals/${userId}/status`);
+  }
+
+  /** Sauvegarde partielle du profil entreprise : seuls les champs envoyés sont modifiés. */
+  patchProfessional(userId: string, data: Record<string, unknown>): Observable<void> {
+    return this.http.patch<void>(`/professionals/${userId}`, data);
+  }
+
+  /** Photo, logo et documents (RC Pro / diplôme), à tout moment. */
+  saveProfessionalFiles(userId: string, formData: FormData): Observable<unknown> {
+    return this.http.patch(`/professionals/${userId}/files`, formData);
+  }
+
   registerProfessional(
     payload: Record<string, unknown>,
     captchaToken: string,
@@ -83,4 +98,15 @@ export class UserApiService {
     return this.http.get<{ id: string; name: string }[]>('/trades');
   }
 
+}
+
+export type MissingProfileField =
+  | 'photo' | 'birthDate' | 'gender' | 'personalAddress' | 'companyName' | 'siret'
+  | 'companyStatus' | 'workAddress' | 'description' | 'trade' | 'openingHours' | 'document';
+
+export interface ProfessionalStatus {
+  profileComplete: boolean;
+  missingFields: MissingProfileField[];
+  blockers: ('PROFILE_INCOMPLETE' | 'NOT_VALIDATED' | 'STRIPE_NOT_READY')[];
+  visible: boolean;
 }

@@ -2466,6 +2466,26 @@
     "lang": "Toggle language"
   },
   "register": {
+    "proShort": {
+      "title": "Create my professional account",
+      "subtitle": "A few details are enough. You complete your profile afterwards to become visible.",
+      "companyName": "Company name",
+      "trade": "Trade",
+      "chars": "characters",
+      "submit": "Create my account",
+      "submitting": "Creating your account…",
+      "privacy": "Data used to create and manage your account.",
+      "completeToBeVisible": "Complete your profile to be visible",
+      "errors": {
+        "email": "An account already exists with this email.",
+        "phone": "This phone number is already in use.",
+        "phoneFormat": "Invalid phone number (e.g. 06 12 34 56 78).",
+        "referral": "The referral code is not valid.",
+        "rateLimited": "Too many attempts from this connection. Please try again in a few minutes.",
+        "captcha": "The anti-robot check failed. Please try again.",
+        "generic": "Something went wrong. Please try again in a moment."
+      }
+    },
     "chooseType": "What type of account would you like to create?",
     "title": "Sign up as an individual",
     "workingAddressHelpAlt": "Geolocation address instructions",
@@ -3335,6 +3355,63 @@
     }
   },
   "dashboard": {
+    "profileHome": {
+      "saved": "Changes saved",
+      "save": "Save",
+      "noPhoto": "No photo",
+      "addPhoto": "Add a photo",
+      "changePhoto": "Change photo",
+      "personalAddress": "Personal address",
+      "tabs": {
+        "personal": "Personal data",
+        "company": "Company profile"
+      },
+      "banner": {
+        "title": "Your profile is not visible to customers yet. Still to do:",
+        "profile": "Complete your profile",
+        "missing": "missing:",
+        "validation": "Account validation by our team (once the profile is complete)",
+        "stripe": "Activate your payments (Stripe), available once your account is validated"
+      },
+      "company": {
+        "empty": "You don't have a company profile yet.",
+        "add": "Add a profile",
+        "status": "Status",
+        "statusCompany": "Company",
+        "statusIndividual": "Sole proprietorship",
+        "description": "Describe your activity",
+        "workAddress": "Work address",
+        "hours": "Opening hours",
+        "document": "Document (liability insurance or diploma)",
+        "documentHint": "One document is enough: liability insurance or diploma.",
+        "documentName": "Document name",
+        "sendDocument": "Upload document"
+      },
+      "errors": {
+        "generic": "Could not save, please try again.",
+        "address": "Incomplete address (number, street, 5-digit postal code, city).",
+        "siret": "SIRET must have 14 digits.",
+        "siretUnavailable": "SIRET verification is temporarily unavailable, please try again in a few minutes.",
+        "siretUsed": "This SIRET is already used by another account.",
+        "hours": "End time must be after start time.",
+        "company": "Could not save: check the SIRET and the address.",
+        "document": "Add the file, its name and its expiry date."
+      },
+      "missing": {
+        "photo": "photo",
+        "birthDate": "date of birth",
+        "gender": "gender",
+        "personalAddress": "personal address",
+        "companyName": "company name",
+        "siret": "SIRET",
+        "companyStatus": "status",
+        "workAddress": "work address",
+        "description": "description",
+        "trade": "trade",
+        "openingHours": "opening hours",
+        "document": "insurance / diploma document"
+      }
+    },
     "title": "Dashboard",
     "currentRole": "Current role: {{ role }}",
     "requests": {
