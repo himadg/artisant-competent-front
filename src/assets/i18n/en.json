@@ -3364,14 +3364,14 @@
       "personalAddress": "Personal address",
       "tabs": {
         "personal": "Personal data",
-        "company": "Company profile"
+        "company": "Company"
       },
       "banner": {
         "title": "Your profile is not visible to customers yet. Still to do:",
         "profile": "Complete your profile",
         "missing": "missing:",
         "validation": "Account validation by our team (once the profile is complete)",
-        "stripe": "Activate your payments (Stripe), available once your account is validated"
+        "stripe": "Activate your payments (Stripe) in the “Payments” section"
       },
       "company": {
         "empty": "You don't have a company profile yet.",
@@ -3385,7 +3385,9 @@
         "document": "Document (liability insurance or diploma)",
         "documentHint": "One document is enough: liability insurance or diploma.",
         "documentName": "Document name",
-        "sendDocument": "Upload document"
+        "sendDocument": "Upload document",
+        "years": "Years of experience",
+        "onCall": "On call (emergency repairs)"
       },
       "errors": {
         "generic": "Could not save, please try again.",
@@ -3395,7 +3397,9 @@
         "siretUsed": "This SIRET is already used by another account.",
         "hours": "End time must be after start time.",
         "company": "Could not save: check the SIRET and the address.",
-        "document": "Add the file, its name and its expiry date."
+        "document": "Add the file and its expiry date (and a name for other documents).",
+        "identity": "First name, last name, email and phone are required.",
+        "rcProExpired": "This liability certificate has expired."
       },
       "missing": {
         "photo": "photo",
@@ -3409,7 +3413,19 @@
         "description": "description",
         "trade": "trade",
         "openingHours": "opening hours",
-        "document": "insurance / diploma document"
+        "document": "liability certificate"
+      },
+      "locked": "This section will be available once your account is validated.",
+      "professionalEmail": "Professional email",
+      "documents": {
+        "rcPro": "Professional liability certificate",
+        "rcProHint": "Required. Enter its expiry date.",
+        "expiry": "Expiry date",
+        "other": "Other documents (ten-year insurance, diplomas) — optional",
+        "view": "View",
+        "delete": "Delete",
+        "confirmDelete": "Delete this document?",
+        "logo": "Add or change the logo (optional)"
       }
     },
     "title": "Dashboard",

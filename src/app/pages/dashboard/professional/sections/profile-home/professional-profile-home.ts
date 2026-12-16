@@ -1,20 +1,20 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { DatePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
-import { TranslocoModule } from '@jsverse/transloco';
+import { ActivatedRoute } from '@angular/router';
+import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { FlashMessageService } from '../../../../../core/services/flash-message.service';
 import { MissingProfileField, ProfessionalStatus, UserApiService } from '../../../../../core/services/user-api.service';
 import { SIRET_REGEXP } from '../../../../../core/utils/regexp';
-import { ProfessionalDashboardStateService } from '../../professional-dashboard-state.service';
+import { ProfessionalDashboardStateService, ProTab } from '../../professional-dashboard-state.service';
 import { ProfessionalProfileSection } from '../profile/professional-profile-section';
-
-export type ProfileHomeTab = 'personal' | 'company';
 
 const WEEK_DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const;
 
-interface HoursRow { day: string; open: boolean; start: string; end: string }
+interface HoursRow { day: string; open: boolean; start: string; end: string; changed?: boolean }
+interface SavedDay { day: string; closed: boolean; onCall: boolean; intervals: { start: string; end: string }[] }
 interface AddressForm { streetNumber: string; streetName: string; additionalInfo: string; postalCode: string; city: string }
 
 const emptyAddress = (): AddressForm => ({ streetNumber: '', streetName: '', additionalInfo: '', postalCode: '', city: '' });
@@ -31,27 +31,26 @@ const toAddressForm = (a: Partial<Record<keyof AddressForm, unknown>> | null | u
 const addressComplete = (a: AddressForm) => !!(a.streetNumber.trim() && a.streetName.trim() && /^\d{5}$/.test(a.postalCode.trim()) && a.city.trim());
 
 /**
- * Page « Profil » du prestataire : deux onglets indépendants — Données personnelles et Profil
- * entreprise — dont chaque section se sauvegarde seule, à tout moment. Un profil déjà complet (comptes
- * existants) retrouve en plus la vue détaillée historique dans l'onglet Profil entreprise.
+ * Contenu de « Infos personnelles » : les onglets Données personnelles, Entreprise, Documents et Avis
+ * (affichés par le shell) ; chacun se sauvegarde seul, à tout moment.
  */
 @Component({
   selector: 'professional-profile-home',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, TranslocoModule, ProfessionalProfileSection],
+  imports: [DatePipe, FormsModule, TranslocoModule, ProfessionalProfileSection],
   templateUrl: './professional-profile-home.html',
 })
 export class ProfessionalProfileHome implements OnInit {
   private readonly state = inject(ProfessionalDashboardStateService);
+  private readonly transloco = inject(TranslocoService);
   private readonly userApi = inject(UserApiService);
   private readonly flash = inject(FlashMessageService);
   private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly data = this.state.data;
-  readonly tab = signal<ProfileHomeTab>('personal');
+  readonly tab = this.state.activeTab;
   readonly status = signal<ProfessionalStatus | null>(null);
   readonly weekDays = WEEK_DAYS;
 
@@ -61,6 +60,11 @@ export class ProfessionalProfileHome implements OnInit {
   readonly companyStarted = signal(false);
 
   // ── Données personnelles ───────────────────────────────────────────────
+  firstName = '';
+  lastName = '';
+  email = '';
+  managerPhone = '';
+  professionalEmail = '';
   gender = '';
   birthDate = '';
   address: AddressForm = emptyAddress();
@@ -75,13 +79,17 @@ export class ProfessionalProfileHome implements OnInit {
   description = '';
   tradeIds = signal<string[]>([]);
   workAddress: AddressForm = emptyAddress();
+  yearsExperience: number | null = null;
+  onCall = false;
+  private savedDays: SavedDay[] = [];
+  private hoursDirty = false;
   hours = signal<HoursRow[]>(WEEK_DAYS.map((day) => ({ day, open: false, start: '08:00', end: '18:00' })));
   readonly allTrades = signal<{ id: string; name: string }[]>([]);
   readonly savingCompany = signal(false);
   readonly companyError = signal<string | null>(null);
-  docName = '';
-  docExpiry = '';
-  docFile: File | null = null;
+  /** Deux envois distincts : l'attestation RC Pro (obligatoire) et les documents facultatifs. */
+  readonly rcPro = { name: '', expiry: '', file: null as File | null };
+  readonly other = { name: '', expiry: '', file: null as File | null };
   readonly savingDoc = signal(false);
 
   private hydrated = false;
@@ -100,14 +108,11 @@ export class ProfessionalProfileHome implements OnInit {
 
   ngOnInit(): void {
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      this.tab.set(params.get('tab') === 'company' ? 'company' : 'personal');
+      const tab = params.get('tab') as ProTab | null;
+      if (tab && ['personal', 'company', 'documents', 'reviews'].includes(tab)) this.tab.set(tab);
     });
     this.userApi.getAllTrades().subscribe((t) => this.allTrades.set(t));
     this.refreshStatus();
-  }
-
-  selectTab(tab: ProfileHomeTab): void {
-    void this.router.navigate([], { queryParams: { tab }, queryParamsHandling: 'merge', replaceUrl: true });
   }
 
   refreshStatus(): void {
@@ -125,6 +130,13 @@ export class ProfessionalProfileHome implements OnInit {
   private hydrate(): void {
     const d = this.data() as any;
     const p = d?.professionalProfile ?? {};
+    this.firstName = d?.firstName ?? '';
+    this.lastName = d?.lastName ?? '';
+    this.email = d?.email ?? '';
+    this.managerPhone = p.managerPhone ?? '';
+    this.professionalEmail = p.professionalEmail ?? '';
+    this.yearsExperience = p.yearsExperience ?? null;
+    this.onCall = !!p.onCall;
     this.gender = d?.gender ?? '';
     this.birthDate = d?.birthDate ? String(d.birthDate).slice(0, 10) : '';
     this.address = toAddressForm(d?.address);
@@ -135,7 +147,8 @@ export class ProfessionalProfileHome implements OnInit {
     this.description = p.description ?? '';
     this.tradeIds.set((p.trades ?? []).map((t: { id: string }) => t.id));
     this.workAddress = toAddressForm(p.workAddress);
-    const days: { day: string; closed: boolean; intervals: { start: string; end: string }[] }[] = p.openingHours?.days ?? [];
+    const days: SavedDay[] = p.openingHours?.days ?? [];
+    this.savedDays = days;
     if (days.length) {
       this.hours.set(
         WEEK_DAYS.map((day) => {
@@ -152,7 +165,11 @@ export class ProfessionalProfileHome implements OnInit {
     return (this.data() as any)?.professionalProfile?.photoUrl ?? null;
   }
 
-  diplomas(): { id: string; documentName: string; expiryDate: string; url: string | null }[] {
+  logoUrl(): string | null {
+    return (this.data() as any)?.professionalProfile?.logoUrl ?? null;
+  }
+
+  diplomas(): { id: string; documentName: string; expiryDate: string; url: string | null; isRcPro?: boolean }[] {
     return (this.data() as any)?.professionalProfile?.diplomas ?? [];
   }
 
@@ -167,16 +184,28 @@ export class ProfessionalProfileHome implements OnInit {
         return;
       }
     }
-    const payload: Record<string, unknown> = {};
+    if (!this.firstName.trim() || !this.lastName.trim() || !this.email.trim() || !this.managerPhone.trim()) {
+      this.personalError.set('dashboard.profileHome.errors.identity');
+      return;
+    }
+    const payload: Record<string, unknown> = {
+      firstName: this.firstName.trim(),
+      lastName: this.lastName.trim(),
+      email: this.email.trim(),
+    };
+    const profilePayload = {
+      managerPhone: this.managerPhone.replaceAll(/[\s.\-()]/g, ''),
+      professionalEmail: this.professionalEmail.trim() || null,
+    };
     if (this.gender) payload['gender'] = this.gender;
     if (this.birthDate) payload['birthDate'] = this.birthDate;
     if (addressComplete(this.address)) {
       payload['address'] = { ...this.address, additionalInfo: this.address.additionalInfo.trim() || null };
     }
-    if (!Object.keys(payload).length) return;
     this.savingPersonal.set(true);
     try {
       await firstValueFrom(this.userApi.updateUser(d.id, payload as never));
+      await firstValueFrom(this.userApi.patchProfessional(d.id, profilePayload));
       this.flash.set({ type: 'success', key: 'dashboard.profileHome.saved' });
       this.state.reload();
       this.refreshStatus();
@@ -187,7 +216,7 @@ export class ProfessionalProfileHome implements OnInit {
     }
   }
 
-  async onPhotoSelected(event: Event): Promise<void> {
+  async onPhotoSelected(event: Event, field: 'photo' | 'logo' = 'photo'): Promise<void> {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     const d = this.data();
@@ -198,7 +227,7 @@ export class ProfessionalProfileHome implements OnInit {
       return;
     }
     const form = new FormData();
-    form.append('photo', file);
+    form.append(field, file);
     this.uploadingPhoto.set(true);
     try {
       await firstValueFrom(this.userApi.saveProfessionalFiles(d.id, form));
@@ -217,7 +246,8 @@ export class ProfessionalProfileHome implements OnInit {
   }
 
   setHour(index: number, patch: Partial<HoursRow>): void {
-    this.hours.update((rows) => rows.map((r, i) => (i === index ? { ...r, ...patch } : r)));
+    this.hoursDirty = true;
+    this.hours.update((rows) => rows.map((r, i) => (i === index ? { ...r, ...patch, changed: true } : r)));
   }
 
   async saveCompany(): Promise<void> {
@@ -246,19 +276,26 @@ export class ProfessionalProfileHome implements OnInit {
       }
       payload['workAddress'] = { ...w, additionalInfo: w.additionalInfo.trim() || null };
     }
+    if (this.yearsExperience !== null && this.yearsExperience >= 0) payload['yearsExperience'] = this.yearsExperience;
+    payload['onCall'] = this.onCall;
     const rows = this.hours();
-    if (rows.some((r) => r.open)) {
+    // Envoyés seulement s'ils ont été modifiés : l'astreinte et les créneaux multiples existants sont préservés.
+    if (this.hoursDirty && rows.some((r) => r.open)) {
       if (rows.some((r) => r.open && r.start >= r.end)) {
         this.companyError.set('dashboard.profileHome.errors.hours');
         return;
       }
       payload['openingHours'] = {
-        days: rows.map((r) => ({
-          day: r.day,
-          closed: !r.open,
-          onCall: false,
-          intervals: r.open ? [{ start: r.start, end: r.end }] : [],
-        })),
+        days: rows.map((r) => {
+          const saved = this.savedDays.find((x) => x.day === r.day);
+          if (saved && !r.changed) return saved;
+          return {
+            day: r.day,
+            closed: !r.open,
+            onCall: saved?.onCall ?? false,
+            intervals: r.open ? [{ start: r.start, end: r.end }] : [],
+          };
+        }),
       };
     }
     if (!Object.keys(payload).length) return;
@@ -266,6 +303,7 @@ export class ProfessionalProfileHome implements OnInit {
     try {
       await firstValueFrom(this.userApi.patchProfessional(d.id, payload));
       this.savedSiret = this.siret.replaceAll(/\s/g, '') || this.savedSiret;
+      this.hoursDirty = false;
       this.flash.set({ type: 'success', key: 'dashboard.profileHome.saved' });
       this.state.reload();
       this.refreshStatus();
@@ -281,35 +319,49 @@ export class ProfessionalProfileHome implements OnInit {
     }
   }
 
-  onDocSelected(event: Event): void {
-    this.docFile = (event.target as HTMLInputElement).files?.[0] ?? null;
+  onDocSelected(event: Event, target: { file: File | null }): void {
+    target.file = (event.target as HTMLInputElement).files?.[0] ?? null;
   }
 
-  async saveDocument(): Promise<void> {
+  async saveDocument(kind: 'rcPro' | 'other', input: HTMLInputElement): Promise<void> {
     const d = this.data();
-    if (!d || !this.docFile || !this.docName.trim() || !this.docExpiry) {
+    const doc = kind === 'rcPro' ? this.rcPro : this.other;
+    const name = kind === 'rcPro' ? 'Attestation RC Pro' : doc.name.trim();
+    if (!d || !doc.file || !name || !doc.expiry) {
       this.companyError.set('dashboard.profileHome.errors.document');
       return;
     }
     this.companyError.set(null);
     const form = new FormData();
-    form.append('diplomas', this.docFile);
-    form.append('diplomasMeta', JSON.stringify([{ documentName: this.docName.trim(), expiryDate: this.docExpiry }]));
+    form.append('diplomas', doc.file);
+    form.append('diplomasMeta', JSON.stringify([{ documentName: name, expiryDate: doc.expiry, isRcPro: kind === 'rcPro' }]));
     this.savingDoc.set(true);
     try {
       await firstValueFrom(this.userApi.saveProfessionalFiles(d.id, form));
-      this.docFile = null;
-      const input = document.getElementById('doc-input') as HTMLInputElement | null;
-      if (input) input.value = '';
-      this.docName = '';
-      this.docExpiry = '';
+      doc.file = null;
+      doc.name = '';
+      doc.expiry = '';
+      input.value = '';
       this.flash.set({ type: 'success', key: 'dashboard.profileHome.saved' });
       this.state.reload();
       this.refreshStatus();
-    } catch {
-      this.companyError.set('dashboard.profileHome.errors.document');
+    } catch (err) {
+      const expired = (err as { error?: { code?: string } })?.error?.code === 'RC_PRO_EXPIRED';
+      this.companyError.set(expired ? 'dashboard.profileHome.errors.rcProExpired' : 'dashboard.profileHome.errors.document');
     } finally {
       this.savingDoc.set(false);
+    }
+  }
+
+  async deleteDocument(id: string): Promise<void> {
+    const d = this.data();
+    if (!d || !confirm(this.transloco.translate('dashboard.profileHome.documents.confirmDelete'))) return;
+    try {
+      await firstValueFrom(this.userApi.deleteProfessionalDocument(d.id, id));
+      this.state.reload();
+      this.refreshStatus();
+    } catch {
+      this.flash.set({ type: 'error', key: 'dashboard.profileHome.errors.generic' });
     }
   }
 }

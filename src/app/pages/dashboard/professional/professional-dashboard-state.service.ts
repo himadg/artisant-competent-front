@@ -23,7 +23,7 @@ import { PreviewDocument } from '../../../shared/interfaces/preview-document';
 import { StripeConnectStatus } from '../../../shared/interfaces/stripe-connect';
 
 export type ProSection = 'profile' | 'requests' | 'messages' | 'payments' | 'practices' | 'legal' | 'affiliation';
-export type ProTab = 'presentation' | 'reviews' | 'documents';
+export type ProTab = 'personal' | 'company' | 'reviews' | 'documents';
 export type RequestsTab = 'mine' | 'received';
 export type StoryTriggerType = 'PRESENTATION' | 'TIPS';
 
@@ -84,7 +84,7 @@ export class ProfessionalDashboardStateService {
   }
 
   /** Piloté par le shell (barre d'onglets dans l'en-tête), lu par la section profil. */
-  readonly activeTab = signal<ProTab>('presentation');
+  readonly activeTab = signal<ProTab>('personal');
 
   readonly requestsTab = signal<RequestsTab>('mine');
   readonly myDemands = signal<DemandSummary[] | null>(null);
@@ -228,7 +228,8 @@ export class ProfessionalDashboardStateService {
 
   readonly workCity = computed(() => {
     const professional = this.data()?.professionalProfile;
-    if (!professional) return '';
+    // Un pré-inscrit n'a pas encore d'adresse de travail.
+    if (!professional?.workAddress) return '';
     return `${professional.workAddress.additionalInfo ?? ''} ${professional.workAddress.streetNumber}
       ${professional.workAddress.streetName}, ${professional.workAddress.postalCode} ${professional.workAddress.city}`;
   });
