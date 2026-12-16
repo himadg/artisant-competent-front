@@ -129,7 +129,7 @@
                             @for (t of allTrades(); track t.id) {
                                 <label class="cursor-pointer rounded-full border px-3 py-1 text-sm" [class.bg-grad-water-green]="tradeIds().includes(t.id)" [class.text-[var(--primary-beige)]]="tradeIds().includes(t.id)">
                                     <input type="checkbox" class="sr-only" [checked]="tradeIds().includes(t.id)" (change)="toggleTrade(t.id)" />
-                                    {{ t.name }}
+                                    {{ 'jobs.list.' + t.name + '.name' | transloco }}
                                 </label>
                             }
                         </div>

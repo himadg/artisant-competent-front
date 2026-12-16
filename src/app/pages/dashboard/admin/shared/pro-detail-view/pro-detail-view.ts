@@ -14,6 +14,9 @@ import { PreviewDocument } from '../../../../../shared/interfaces/preview-docume
   templateUrl: './pro-detail-view.html',
 })
 export class ProDetailView {
+  /** La pièce d'identité n'est plus demandée aux prestataires : on ne l'affiche plus. */
+  readonly showIdentityDocuments: boolean = false;
+
   user = input.required<any>();
   openDocument = output<PreviewDocument>();
 }

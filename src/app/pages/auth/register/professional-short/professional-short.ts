@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, OnDestroy, ViewChild, computed, inject, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectionStrategy, Component, OnDestroy, ViewChild, computed, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
@@ -43,6 +43,7 @@ export function toPreRegistrationError(err: { status?: number; error?: { code?: 
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, TranslocoModule, TurnstileComponent, LegalModal, RouterLink],
   templateUrl: './professional-short.html',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class RegisterProfessionalShort implements OnDestroy {
   private readonly fb = inject(FormBuilder);
