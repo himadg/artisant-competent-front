@@ -142,7 +142,7 @@
                         <legend class="mb-1 text-sm font-medium">{{ 'dashboard.profileHome.company.hours' | transloco }} *</legend>
                         @for (row of hours(); track row.day; let i = $index) {
                             <div class="flex flex-wrap items-center gap-2 text-sm">
-                                <label class="flex w-32 items-center gap-2">
+                                <label class="flex w-full items-center gap-2 sm:w-32">
                                     <input type="checkbox" [checked]="row.open" (change)="setHour(i, { open: $any($event.target).checked })" />
                                     {{ 'supplier.days.' + row.day | transloco }}
                                 </label>

@@ -2919,6 +2919,7 @@
   },
   "register": {
     "proShort": {
+      "phone": "Phone",
       "title": "Create my professional account",
       "subtitle": "A few details are enough. You complete your profile afterwards to become visible.",
       "companyName": "Company name",
@@ -2929,6 +2930,7 @@
       "privacy": "Data used to create and manage your account.",
       "completeToBeVisible": "Complete your profile to be visible",
       "errors": {
+        "form": "Check the fields outlined in red and accept the terms.",
         "email": "An account already exists with this email.",
         "phone": "This phone number is already in use.",
         "phoneFormat": "Invalid phone number (e.g. 06 12 34 56 78).",
@@ -3840,6 +3842,8 @@
         "onCall": "On call (emergency repairs)"
       },
       "errors": {
+        "emailUsed": "This email is already used by another account.",
+        "phoneUsed": "This number is already used by another account.",
         "generic": "Could not save, please try again.",
         "address": "Incomplete address (number, street, 5-digit postal code, city).",
         "siret": "SIRET must have 14 digits.",
