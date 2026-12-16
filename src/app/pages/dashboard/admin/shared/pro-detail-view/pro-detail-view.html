@@ -251,6 +251,8 @@
                     </div>
                 </div>
 
+                <!-- Pièce d'identité : masquée (plus demandée), code conservé derrière ce drapeau. -->
+                @if (showIdentityDocuments) {
                 <!-- ID Recto -->
                 <div class="flex overflow-hidden flex-col rounded-lg border">
                     <div class="flex justify-center items-center h-32 bg-gray-100 border-b">
@@ -296,6 +298,7 @@
                         }
                     </div>
                 </div>
+                }
 
                 <!-- Logo entreprise -->
                 <div class="flex overflow-hidden flex-col rounded-lg border">
