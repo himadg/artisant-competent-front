@@ -64,7 +64,7 @@
             }
         </div>
 
-        <div class="grid grid-cols-2 gap-2">
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <div>
                 <label class="sr-only" for="pre-phone">{{ 'register.fields.phone' | transloco }}</label>
                 <input
@@ -75,7 +75,7 @@
                     autocomplete="tel"
                     class="px-3 py-2 w-full rounded border"
                     [class.border-red-500]="showError('phone') || error() === 'phone'"
-                    placeholder="{{ 'register.fields.phone' | transloco }} *"
+                    placeholder="{{ 'register.proShort.phone' | transloco }} *"
                 />
             </div>
             <div>

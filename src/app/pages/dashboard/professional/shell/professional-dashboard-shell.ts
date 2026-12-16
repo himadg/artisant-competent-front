@@ -29,6 +29,8 @@ import { DemandDetailsModal } from '../../../../shared/components/demand-details
 import { StoryViewer } from '../../../../shared/components/story-viewer/story-viewer';
 import { StoryRecorder } from '../../../../shared/components/story-recorder/story-recorder';
 
+/** Rubriques à contenu long : sur mobile, c’est la page entière qui défile. */
+const isLongPageUrl = (url: string) => /^\/dashboard\/(profile|payments|practices|legal)/.test(url);
 const isLockedUrl = (url: string) => /^\/dashboard\/(requests|missions|messages)/.test(url);
 
 @Component({
@@ -109,6 +111,14 @@ export class ProfessionalDashboardShell implements OnInit {
       map(() => isLockedUrl(this.router.url)),
     ),
     { initialValue: isLockedUrl(this.router.url) },
+  );
+
+  readonly isLongPage = toSignal(
+    this.router.events.pipe(
+      filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+      map(() => isLongPageUrl(this.router.url)),
+    ),
+    { initialValue: isLongPageUrl(this.router.url) },
   );
 
   readonly isPaymentsSection = toSignal(
