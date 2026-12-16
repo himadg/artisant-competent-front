@@ -8,26 +8,19 @@
         }
 
         @if (status(); as s) {
-            @if (!s.visible) {
+            <!-- La validation et les paiements sont déjà signalés en haut de page : on ne liste ici que le profil. -->
+            @if (!s.profileComplete) {
                 <section class="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm" data-test="visibility-banner">
                     <p class="font-semibold">{{ 'dashboard.profileHome.banner.title' | transloco }}</p>
                     <ul class="mt-2 list-disc space-y-1 pl-5">
-                        @if (!s.profileComplete) {
-                            <li>
-                                {{ 'dashboard.profileHome.banner.profile' | transloco }}
-                                <span class="opacity-70">
-                                    ({{ 'dashboard.profileHome.banner.missing' | transloco }}
-                                    @for (f of s.missingFields; track f; let last = $last) { {{ 'dashboard.profileHome.missing.' + f | transloco }}{{ last ? '' : ', ' }} }
-                                    )
-                                </span>
-                            </li>
-                        }
-                        @if (s.blockers.includes('NOT_VALIDATED')) {
-                            <li>{{ 'dashboard.profileHome.banner.validation' | transloco }}</li>
-                        }
-                        @if (s.blockers.includes('STRIPE_NOT_READY')) {
-                            <li>{{ 'dashboard.profileHome.banner.stripe' | transloco }}</li>
-                        }
+                        <li>
+                            {{ 'dashboard.profileHome.banner.profile' | transloco }}
+                            <span class="opacity-70">
+                                ({{ 'dashboard.profileHome.banner.missing' | transloco }}
+                                @for (f of s.missingFields; track f; let last = $last) { {{ 'dashboard.profileHome.missing.' + f | transloco }}{{ last ? '' : ', ' }} }
+                                )
+                            </span>
+                        </li>
                     </ul>
                 </section>
             }

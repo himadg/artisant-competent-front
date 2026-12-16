@@ -3399,9 +3399,7 @@
       "banner": {
         "title": "Votre profil n'est pas encore visible des clients. Il reste à faire :",
         "profile": "Compléter votre profil",
-        "missing": "manque :",
-        "validation": "Validation de votre compte par notre équipe (une fois le profil complet)",
-        "stripe": "Activer vos paiements (Stripe) dans la rubrique « Paiements »"
+        "missing": "manque :"
       },
       "company": {
         "empty": "Vous n'avez pas encore de profil entreprise.",
