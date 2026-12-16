@@ -122,7 +122,7 @@ export class RegisterProfessionalShort implements OnDestroy {
           // Connecté directement : la session est ouverte et on emmène le pro compléter son profil.
           this.authService.setSession(accessToken, user);
           this.flashMessage.set({ type: 'success', key: 'register.proShort.completeToBeVisible' });
-          void this.router.navigate(['/dashboard/profile'], { queryParams: { tab: 'company' } });
+          void this.router.navigate(['/dashboard/profile'], { queryParams: { tab: 'personal' } });
         },
         error: (err) => {
           this.submitting.set(false);

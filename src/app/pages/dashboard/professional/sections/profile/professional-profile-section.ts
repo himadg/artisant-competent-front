@@ -33,6 +33,9 @@ export class ProfessionalProfileSection {
   private readonly destroyRef = inject(DestroyRef);
   private readonly flashMessage = inject(FlashMessageService);
 
+  /** Infos personnelles, entreprise, métiers et horaires sont désormais saisis dans les onglets du profil. */
+  readonly showFormDuplicates: boolean = false;
+
   readonly data = this.state.data;
   readonly activeTab = this.state.activeTab;
 

@@ -3846,14 +3846,14 @@
       "personalAddress": "Adresse personnelle",
       "tabs": {
         "personal": "Données personnelles",
-        "company": "Profil entreprise"
+        "company": "Entreprise"
       },
       "banner": {
         "title": "Votre profil n'est pas encore visible des clients. Il reste à faire :",
         "profile": "Compléter votre profil",
         "missing": "manque :",
         "validation": "Validation de votre compte par notre équipe (une fois le profil complet)",
-        "stripe": "Activer vos paiements (Stripe), possible une fois votre compte validé"
+        "stripe": "Activer vos paiements (Stripe) dans la rubrique « Paiements »"
       },
       "company": {
         "empty": "Vous n'avez pas encore de profil entreprise.",
@@ -3867,7 +3867,9 @@
         "document": "Document (RC Pro ou diplôme)",
         "documentHint": "Un seul document suffit : assurance RC Pro ou diplôme.",
         "documentName": "Nom du document",
-        "sendDocument": "Envoyer le document"
+        "sendDocument": "Envoyer le document",
+        "years": "Années d'expérience",
+        "onCall": "Astreinte (dépannage d'urgence)"
       },
       "errors": {
         "generic": "Enregistrement impossible, veuillez réessayer.",
@@ -3877,7 +3879,9 @@
         "siretUsed": "Ce SIRET est déjà utilisé par un autre compte.",
         "hours": "L'heure de fin doit être après l'heure de début.",
         "company": "Enregistrement impossible : vérifiez le SIRET et l'adresse.",
-        "document": "Ajoutez le fichier, son nom et sa date d'expiration."
+        "document": "Ajoutez le fichier et sa date de fin de validité (et un nom pour les autres documents).",
+        "identity": "Prénom, nom, email et téléphone sont obligatoires.",
+        "rcProExpired": "Cette attestation RC Pro est expirée."
       },
       "missing": {
         "photo": "photo",
@@ -3891,7 +3895,19 @@
         "description": "description",
         "trade": "métier",
         "openingHours": "horaires",
-        "document": "document RC Pro / diplôme"
+        "document": "attestation RC Pro"
+      },
+      "locked": "Cette rubrique sera disponible une fois votre compte validé.",
+      "professionalEmail": "Email professionnel",
+      "documents": {
+        "rcPro": "Attestation RC Pro",
+        "rcProHint": "Obligatoire. Indiquez sa date de fin de validité.",
+        "expiry": "Date de fin de validité",
+        "other": "Autres documents (décennale, diplômes) — facultatif",
+        "view": "Voir",
+        "delete": "Supprimer",
+        "confirmDelete": "Supprimer ce document ?",
+        "logo": "Ajouter ou changer le logo (facultatif)"
       }
     },
     "title": "Mon compte",

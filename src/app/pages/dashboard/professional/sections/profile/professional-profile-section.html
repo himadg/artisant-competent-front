@@ -1,7 +1,8 @@
 @if (data(); as pro) {
     @switch (activeTab()) {
-        @case ('presentation') {
-            <!-- ── Infos personnelles ── -->
+        @case ('company') {
+            @if (showFormDuplicates) {
+<!-- ── Infos personnelles ── -->
             <div class="pro-block">
                 <div class="pro-group-header">
                     <h3>{{ 'dashboard.pro.personalInfo' | transloco }}</h3>
@@ -172,6 +173,7 @@
                     </div>
                 </dl>
             </div>
+            }
 
             <!-- ── Médiateur de la consommation ── -->
             <div class="pro-block">
@@ -277,7 +279,8 @@
                 }
             </div>
 
-            <!-- ── Infos entreprise ── -->
+            @if (showFormDuplicates) {
+<!-- ── Infos entreprise ── -->
             <div class="pro-block">
                 <div class="pro-group-header">
                     <h3>{{ 'dashboard.pro.companyInfo' | transloco }}</h3>
@@ -524,6 +527,7 @@
                     <p class="pro-empty">{{ 'dashboard.pro.noHours' | transloco }}</p>
                 }
             </div>
+            }
 
             <!-- ── Contact de confiance ── -->
             <div class="pro-block">

@@ -29,7 +29,7 @@ import { DemandDetailsModal } from '../../../../shared/components/demand-details
 import { StoryViewer } from '../../../../shared/components/story-viewer/story-viewer';
 import { StoryRecorder } from '../../../../shared/components/story-recorder/story-recorder';
 
-import { ProfessionalProfileHome } from '../sections/profile-home/professional-profile-home';
+const isLockedUrl = (url: string) => /^\/dashboard\/(requests|missions|messages)/.test(url);
 
 @Component({
   selector: 'dashboard-professional-shell',
@@ -37,7 +37,6 @@ import { ProfessionalProfileHome } from '../sections/profile-home/professional-p
   changeDetection: ChangeDetectionStrategy.OnPush,
   providers: [ProfessionalDashboardStateService],
   imports: [
-    ProfessionalProfileHome,
     CommonModule,
     TranslocoModule,
     RouterLink,
@@ -103,13 +102,13 @@ export class ProfessionalDashboardShell implements OnInit {
     { initialValue: this.router.url.startsWith('/dashboard/profile') },
   );
 
-  /** Les sous-onglets historiques (présentation / documents / avis) vivent dans l'onglet « Profil entreprise ». */
-  readonly isCompanyTab = toSignal(
+  /** Rubriques qui n'ont rien à montrer tant que le compte n'est pas validé. */
+  readonly isLockedSection = toSignal(
     this.router.events.pipe(
       filter((e): e is NavigationEnd => e instanceof NavigationEnd),
-      map(() => this.router.url.includes('tab=company')),
+      map(() => isLockedUrl(this.router.url)),
     ),
-    { initialValue: this.router.url.includes('tab=company') },
+    { initialValue: isLockedUrl(this.router.url) },
   );
 
   readonly isPaymentsSection = toSignal(
