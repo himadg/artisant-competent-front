@@ -76,6 +76,10 @@ export class UserApiService {
     return this.http.patch<void>(`/professionals/${userId}`, data);
   }
 
+  deleteProfessionalDocument(userId: string, documentId: string): Observable<unknown> {
+    return this.http.delete(`/professionals/${userId}/diplomas/${documentId}`);
+  }
+
   /** Photo, logo et documents (RC Pro / diplôme), à tout moment. */
   saveProfessionalFiles(userId: string, formData: FormData): Observable<unknown> {
     return this.http.patch(`/professionals/${userId}/files`, formData);

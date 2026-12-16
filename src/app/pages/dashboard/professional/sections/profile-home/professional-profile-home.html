@@ -1,5 +1,12 @@
 @if (data(); as d) {
     <div class="mx-auto w-full max-w-3xl space-y-4 px-2 pb-10">
+        @if (d.status === 'PENDING_VALIDATION' && profileComplete()) {
+            <section class="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+                <p class="font-semibold">{{ 'dashboard.pro.status.pendingTitle' | transloco }}</p>
+                <p>{{ 'dashboard.pro.status.pendingBody' | transloco }}</p>
+            </section>
+        }
+
         @if (status(); as s) {
             @if (!s.visible) {
                 <section class="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm" data-test="visibility-banner">
@@ -26,23 +33,6 @@
             }
         }
 
-        <div class="flex gap-2 border-b" role="tablist">
-            <button
-                type="button" role="tab" id="tab-personal" [attr.aria-selected]="tab() === 'personal'"
-                class="px-4 py-2 -mb-px border-b-2 font-medium"
-                [class.border-[var(--primary-water-green)]]="tab() === 'personal'"
-                [class.border-transparent]="tab() !== 'personal'"
-                (click)="selectTab('personal')"
-            >{{ 'dashboard.profileHome.tabs.personal' | transloco }}</button>
-            <button
-                type="button" role="tab" id="tab-company" [attr.aria-selected]="tab() === 'company'"
-                class="px-4 py-2 -mb-px border-b-2 font-medium"
-                [class.border-[var(--primary-water-green)]]="tab() === 'company'"
-                [class.border-transparent]="tab() !== 'company'"
-                (click)="selectTab('company')"
-            >{{ 'dashboard.profileHome.tabs.company' | transloco }}</button>
-        </div>
-
         @if (tab() === 'personal') {
             <section class="space-y-4" aria-labelledby="tab-personal">
                 <div class="flex items-center gap-4">
@@ -59,12 +49,23 @@
                     </label>
                 </div>
 
-                <dl class="grid gap-2 text-sm sm:grid-cols-2">
-                    <div><dt class="opacity-60">{{ 'register.fields.firstName' | transloco }}</dt><dd>{{ d.firstName }}</dd></div>
-                    <div><dt class="opacity-60">{{ 'register.fields.lastName' | transloco }}</dt><dd>{{ d.lastName }}</dd></div>
-                    <div><dt class="opacity-60">{{ 'register.fields.email' | transloco }}</dt><dd>{{ d.email }}</dd></div>
-                    <div><dt class="opacity-60">{{ 'register.fields.phone' | transloco }}</dt><dd>{{ d.professionalProfile.managerPhone }}</dd></div>
-                </dl>
+                <div class="grid gap-3 sm:grid-cols-2">
+                    <label class="flex flex-col gap-1 text-sm">{{ 'register.fields.firstName' | transloco }} *
+                        <input type="text" name="firstName" [(ngModel)]="firstName" class="w-full min-w-0 rounded border px-3 py-2" />
+                    </label>
+                    <label class="flex flex-col gap-1 text-sm">{{ 'register.fields.lastName' | transloco }} *
+                        <input type="text" name="lastName" [(ngModel)]="lastName" class="w-full min-w-0 rounded border px-3 py-2" />
+                    </label>
+                    <label class="flex flex-col gap-1 text-sm">{{ 'register.fields.email' | transloco }} *
+                        <input type="email" name="email" [(ngModel)]="email" class="w-full min-w-0 rounded border px-3 py-2" />
+                    </label>
+                    <label class="flex flex-col gap-1 text-sm">{{ 'register.fields.phone' | transloco }} *
+                        <input type="tel" name="managerPhone" [(ngModel)]="managerPhone" class="w-full min-w-0 rounded border px-3 py-2" />
+                    </label>
+                    <label class="flex flex-col gap-1 text-sm">{{ 'dashboard.profileHome.professionalEmail' | transloco }}
+                        <input type="email" name="professionalEmail" [(ngModel)]="professionalEmail" class="w-full min-w-0 rounded border px-3 py-2" />
+                    </label>
+                </div>
 
                 <div class="grid gap-3 sm:grid-cols-2">
                     <label class="flex flex-col gap-1 text-sm">{{ 'register.gender.select' | transloco }} *
@@ -93,7 +94,7 @@
                     {{ 'dashboard.profileHome.save' | transloco }}
                 </button>
             </section>
-        } @else {
+        } @else if (tab() === 'company') {
             <section class="space-y-4" aria-labelledby="tab-company">
                 @if (!companyStarted() && !profileComplete()) {
                     <div class="rounded-lg border border-dashed p-6 text-center space-y-3" data-test="company-empty">
@@ -161,32 +162,78 @@
                         }
                     </fieldset>
 
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <label class="flex flex-col gap-1 text-sm">{{ 'dashboard.profileHome.company.years' | transloco }}
+                            <input type="number" min="0" max="100" name="yearsExperience" [(ngModel)]="yearsExperience" class="w-full min-w-0 rounded border px-3 py-2" />
+                        </label>
+                        <label class="flex items-center gap-2 text-sm">
+                            <input type="checkbox" name="onCall" [(ngModel)]="onCall" />
+                            {{ 'dashboard.profileHome.company.onCall' | transloco }}
+                        </label>
+                    </div>
+
                     @if (companyError(); as e) { <p class="text-sm text-red-600" role="alert">{{ e | transloco }}</p> }
                     <button type="button" id="save-company" class="rounded-lg bg-grad-water-green px-4 py-2 text-[var(--primary-beige)] disabled:opacity-60" [disabled]="savingCompany()" (click)="saveCompany()">
                         {{ 'dashboard.profileHome.save' | transloco }}
                     </button>
 
-                    <fieldset class="space-y-2 rounded-lg border p-3">
-                        <legend class="px-1 text-sm font-medium">{{ 'dashboard.profileHome.company.document' | transloco }} *</legend>
-                        <p class="text-xs opacity-70">{{ 'dashboard.profileHome.company.documentHint' | transloco }}</p>
-                        @for (doc of diplomas(); track doc.id) {
-                            <p class="text-sm">✓ {{ doc.documentName }}</p>
-                        }
-                        <div class="grid gap-2 sm:grid-cols-2">
-                            <input name="docName" [(ngModel)]="docName" class="w-full min-w-0 rounded border px-3 py-2" placeholder="{{ 'dashboard.profileHome.company.documentName' | transloco }}" />
-                            <input name="docExpiry" type="date" [(ngModel)]="docExpiry" class="w-full min-w-0 rounded border px-3 py-2" />
-                        </div>
-                        <input type="file" id="doc-input" accept="application/pdf,image/jpeg,image/png,image/webp" (change)="onDocSelected($event)" class="text-sm" />
-                        <button type="button" id="save-document" class="rounded-lg border px-3 py-2 text-sm disabled:opacity-60" [disabled]="savingDoc()" (click)="saveDocument()">
-                            {{ 'dashboard.profileHome.company.sendDocument' | transloco }}
-                        </button>
-                    </fieldset>
-
-                    @if (profileComplete()) {
-                        <professional-profile-section />
-                    }
+                    <professional-profile-section />
                 }
             </section>
+        } @else if (tab() === 'documents') {
+            <section class="space-y-4" aria-labelledby="tab-documents">
+                @if (diplomas().length) {
+                    <ul class="space-y-2">
+                        @for (doc of diplomas(); track doc.id) {
+                            <li class="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm">
+                                <span>
+                                    <strong>{{ doc.documentName }}</strong>
+                                    · {{ 'dashboard.pro.expiresOn' | transloco }} {{ doc.expiryDate | date: 'dd/MM/yyyy' }}
+                                </span>
+                                <span class="flex gap-3">
+                                    @if (doc.url) { <a [href]="doc.url" target="_blank" rel="noopener" class="underline">{{ 'dashboard.profileHome.documents.view' | transloco }}</a> }
+                                    <button type="button" class="underline text-red-600" (click)="deleteDocument(doc.id)">{{ 'dashboard.profileHome.documents.delete' | transloco }}</button>
+                                </span>
+                            </li>
+                        }
+                    </ul>
+                }
+
+                <fieldset class="space-y-2 rounded-lg border p-3">
+                    <legend class="px-1 text-sm font-medium">{{ 'dashboard.profileHome.documents.rcPro' | transloco }} *</legend>
+                    <p class="text-xs opacity-70">{{ 'dashboard.profileHome.documents.rcProHint' | transloco }}</p>
+                    <label class="flex flex-col gap-1 text-sm">{{ 'dashboard.profileHome.documents.expiry' | transloco }}
+                        <input type="date" name="rcExpiry" [(ngModel)]="rcPro.expiry" class="w-full min-w-0 rounded border px-3 py-2" />
+                    </label>
+                    <input #rcInput type="file" id="rcpro-input" accept="application/pdf,image/jpeg,image/png,image/webp" (change)="onDocSelected($event, rcPro)" class="text-sm" />
+                    <button type="button" id="save-rcpro" class="rounded-lg border px-3 py-2 text-sm disabled:opacity-60" [disabled]="savingDoc()" (click)="saveDocument('rcPro', rcInput)">
+                        {{ 'dashboard.profileHome.company.sendDocument' | transloco }}
+                    </button>
+                </fieldset>
+
+                <fieldset class="space-y-2 rounded-lg border p-3">
+                    <legend class="px-1 text-sm font-medium">{{ 'dashboard.profileHome.documents.other' | transloco }}</legend>
+                    <div class="grid gap-2 sm:grid-cols-2">
+                        <input name="otherName" [(ngModel)]="other.name" class="w-full min-w-0 rounded border px-3 py-2" placeholder="{{ 'dashboard.profileHome.company.documentName' | transloco }}" />
+                        <input type="date" name="otherExpiry" [(ngModel)]="other.expiry" class="w-full min-w-0 rounded border px-3 py-2" />
+                    </div>
+                    <input #otherInput type="file" id="other-input" accept="application/pdf,image/jpeg,image/png,image/webp" (change)="onDocSelected($event, other)" class="text-sm" />
+                    <button type="button" id="save-other" class="rounded-lg border px-3 py-2 text-sm disabled:opacity-60" [disabled]="savingDoc()" (click)="saveDocument('other', otherInput)">
+                        {{ 'dashboard.profileHome.company.sendDocument' | transloco }}
+                    </button>
+                </fieldset>
+                @if (companyError(); as e) { <p class="text-sm text-red-600" role="alert">{{ e | transloco }}</p> }
+
+                <div class="flex items-center gap-4">
+                    @if (logoUrl(); as url) { <img [src]="url" alt="" class="h-16 w-16 rounded border object-cover" /> }
+                    <label class="cursor-pointer rounded-lg border px-3 py-2 text-sm">
+                        {{ 'dashboard.profileHome.documents.logo' | transloco }}
+                        <input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" (change)="onPhotoSelected($event, 'logo')" />
+                    </label>
+                </div>
+            </section>
+        } @else {
+            <professional-profile-section />
         }
     </div>
 }
