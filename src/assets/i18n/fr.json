@@ -2497,6 +2497,7 @@
   },
   "register": {
     "proShort": {
+      "phone": "Téléphone",
       "title": "Créer mon compte professionnel",
       "subtitle": "Quelques informations suffisent. Vous complétez votre profil ensuite pour être visible.",
       "companyName": "Nom de l'entreprise",
@@ -2507,6 +2508,7 @@
       "privacy": "Données utilisées pour créer et gérer votre compte.",
       "completeToBeVisible": "Complétez votre profil pour être visible",
       "errors": {
+        "form": "Vérifiez les champs encadrés en rouge et acceptez les CGU.",
         "email": "Un compte existe déjà avec cet email.",
         "phone": "Ce numéro de téléphone est déjà utilisé.",
         "phoneFormat": "Numéro de téléphone invalide (ex : 06 12 34 56 78).",
@@ -3418,6 +3420,8 @@
         "onCall": "Astreinte (dépannage d'urgence)"
       },
       "errors": {
+        "emailUsed": "Cet email est déjà utilisé par un autre compte.",
+        "phoneUsed": "Ce numéro est déjà utilisé par un autre compte.",
         "generic": "Enregistrement impossible, veuillez réessayer.",
         "address": "Adresse incomplète (numéro, rue, code postal à 5 chiffres, ville).",
         "siret": "Le SIRET doit contenir 14 chiffres.",

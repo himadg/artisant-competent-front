@@ -94,6 +94,8 @@ export class ProfessionalProfileHome implements OnInit {
 
   private hydrated = false;
   private savedSiret = '';
+  /** Valeurs chargées : adresse, expérience et astreinte ne sont envoyées que si elles ont changé. */
+  private saved = { address: '', workAddress: '', yearsExperience: null as number | null, onCall: false };
 
   constructor() {
     // Le formulaire est rempli une seule fois, quand les données arrivent : une frappe en cours n'est jamais écrasée.
@@ -147,6 +149,12 @@ export class ProfessionalProfileHome implements OnInit {
     this.description = p.description ?? '';
     this.tradeIds.set((p.trades ?? []).map((t: { id: string }) => t.id));
     this.workAddress = toAddressForm(p.workAddress);
+    this.saved = {
+      address: JSON.stringify(this.address),
+      workAddress: JSON.stringify(this.workAddress),
+      yearsExperience: this.yearsExperience,
+      onCall: this.onCall,
+    };
     const days: SavedDay[] = p.openingHours?.days ?? [];
     this.savedDays = days;
     if (days.length) {
@@ -199,18 +207,25 @@ export class ProfessionalProfileHome implements OnInit {
     };
     if (this.gender) payload['gender'] = this.gender;
     if (this.birthDate) payload['birthDate'] = this.birthDate;
-    if (addressComplete(this.address)) {
+    if (addressComplete(this.address) && JSON.stringify(this.address) !== this.saved.address) {
       payload['address'] = { ...this.address, additionalInfo: this.address.additionalInfo.trim() || null };
     }
     this.savingPersonal.set(true);
     try {
       await firstValueFrom(this.userApi.updateUser(d.id, payload as never));
       await firstValueFrom(this.userApi.patchProfessional(d.id, profilePayload));
+      this.saved.address = JSON.stringify(this.address);
       this.flash.set({ type: 'success', key: 'dashboard.profileHome.saved' });
       this.state.reload();
       this.refreshStatus();
-    } catch {
-      this.flash.set({ type: 'error', key: 'dashboard.profileHome.errors.generic' });
+    } catch (err) {
+      const code = (err as { error?: { code?: string } })?.error?.code;
+      const keys: Record<string, string> = {
+        EMAIL_ALREADY_USED: 'dashboard.profileHome.errors.emailUsed',
+        PHONE_ALREADY_USED: 'dashboard.profileHome.errors.phoneUsed',
+      };
+      if (keys[code ?? '']) this.personalError.set(keys[code!]);
+      else this.flash.set({ type: 'error', key: 'dashboard.profileHome.errors.generic' });
     } finally {
       this.savingPersonal.set(false);
     }
@@ -274,13 +289,20 @@ export class ProfessionalProfileHome implements OnInit {
         this.companyError.set('dashboard.profileHome.errors.address');
         return;
       }
-      payload['workAddress'] = { ...w, additionalInfo: w.additionalInfo.trim() || null };
+      if (JSON.stringify(w) !== this.saved.workAddress) {
+        payload['workAddress'] = { ...w, additionalInfo: w.additionalInfo.trim() || null };
+      }
     }
-    if (this.yearsExperience !== null && this.yearsExperience >= 0) payload['yearsExperience'] = this.yearsExperience;
-    payload['onCall'] = this.onCall;
+    const years = this.yearsExperience;
+    if (years !== null && years >= 0 && years !== this.saved.yearsExperience) payload['yearsExperience'] = years;
+    if (this.onCall !== this.saved.onCall) payload['onCall'] = this.onCall;
     const rows = this.hours();
     // Envoyés seulement s'ils ont été modifiés : l'astreinte et les créneaux multiples existants sont préservés.
-    if (this.hoursDirty && rows.some((r) => r.open)) {
+    if (this.hoursDirty) {
+      if (!rows.some((r) => r.open)) {
+        this.companyError.set('dashboard.profileHome.errors.hours');
+        return;
+      }
       if (rows.some((r) => r.open && r.start >= r.end)) {
         this.companyError.set('dashboard.profileHome.errors.hours');
         return;
@@ -304,6 +326,9 @@ export class ProfessionalProfileHome implements OnInit {
       await firstValueFrom(this.userApi.patchProfessional(d.id, payload));
       this.savedSiret = this.siret.replaceAll(/\s/g, '') || this.savedSiret;
       this.hoursDirty = false;
+      this.saved.workAddress = JSON.stringify(this.workAddress);
+      this.saved.yearsExperience = this.yearsExperience;
+      this.saved.onCall = this.onCall;
       this.flash.set({ type: 'success', key: 'dashboard.profileHome.saved' });
       this.state.reload();
       this.refreshStatus();

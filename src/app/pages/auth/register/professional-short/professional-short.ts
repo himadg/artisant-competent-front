@@ -16,7 +16,7 @@ import { TurnstileComponent } from '../../../../shared/components/turnstile/turn
 import { Trade } from '../../../../shared/interfaces/trade';
 
 /** Ce que l'API peut répondre à une pré-inscription refusée, ramené à un message affichable. */
-export type PreRegistrationError = 'email' | 'phone' | 'referral' | 'rateLimited' | 'captcha' | 'generic';
+export type PreRegistrationError = 'form' | 'email' | 'phone' | 'referral' | 'rateLimited' | 'captcha' | 'generic';
 
 /** Retire espaces, points et tirets d'un numéro saisi à la main ("06 12 34 56 78" → "0612345678"). */
 export function normalizePhone(value: string): string {
@@ -96,6 +96,8 @@ export class RegisterProfessionalShort implements OnDestroy {
     this.error.set(null);
     if (this.form.invalid || !this.captchaToken() || this.submitting()) {
       this.form.markAllAsTouched();
+      // Sans message, un champ refusé (chiffre dans le nom…) ne se voit qu'à sa bordure, hors écran sur mobile.
+      if (this.form.invalid) this.error.set('form');
       return;
     }
 
