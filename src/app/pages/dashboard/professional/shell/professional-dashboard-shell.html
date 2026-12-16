@@ -6,23 +6,28 @@
     <p class="pro-error">{{ error()! | transloco }}</p>
 } @else if (data(); as pro) {
     @if (pro.status === 'PENDING_VALIDATION') {
-        <div class="flex justify-center m-16 w-auto">
+        <!-- En attente : le prestataire garde accès à son profil (pré-inscrit : il doit le compléter). -->
+        <div class="flex flex-col items-center m-4 md:m-16 w-auto gap-4">
             <button
                 (click)="authService.logout()"
-                class="absolute top-4 right-4 px-4 py-2 rounded-lg text-[var(--primary-beige)] bg-grad-water-green"
+                class="self-end px-4 py-2 rounded-lg text-[var(--primary-beige)] bg-grad-water-green"
             >
                 {{ 'auth.logout' | transloco }}
             </button>
 
-            <div class="w-[500px100lvw] p-4 text-yellow-800 bg-yellow-50 rounded-lg border border-yellow-200">
-                <h4 class="flex gap-2 items-center font-bold">
-                    <iconify-icon icon="lucide:alert-circle" class="w-5 h-5"></iconify-icon>
-                    {{ 'dashboard.pro.status.pendingTitle' | transloco }}
-                </h4>
-                <p class="mt-1 text-sm">
-                    {{ 'dashboard.pro.status.pendingBody' | transloco }}
-                </p>
-            </div>
+            @if (pro.professionalProfile.profileCompletedAt) {
+                <div class="w-full max-w-3xl p-4 text-yellow-800 bg-yellow-50 rounded-lg border border-yellow-200">
+                    <h4 class="flex gap-2 items-center font-bold">
+                        <iconify-icon icon="lucide:alert-circle" class="w-5 h-5"></iconify-icon>
+                        {{ 'dashboard.pro.status.pendingTitle' | transloco }}
+                    </h4>
+                    <p class="mt-1 text-sm">
+                        {{ 'dashboard.pro.status.pendingBody' | transloco }}
+                    </p>
+                </div>
+            }
+
+            <professional-profile-home class="w-full" />
         </div>
     } @else if (pro.status === 'REJECTED') {
         <button
@@ -264,7 +269,7 @@
                         </div>
 
                         <!-- Onglets -->
-                        @if (isProfileSection() && !moreMenuContentDisplayed()) {
+                        @if (isProfileSection() && isCompanyTab() && !moreMenuContentDisplayed()) {
                             <div class="pro-tabs mx-0 justify-start lg:px-4">
                                 <button
                                     class="pro-tab"
