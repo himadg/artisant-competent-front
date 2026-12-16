@@ -247,6 +247,12 @@ export class ProfessionalDashboardStateService {
       });
   }
 
+  /** Relit les données après une écriture : sans invalider le cache, on resservirait l'ancienne version. */
+  reload(): void {
+    this.dashboardData.invalidate();
+    this.load();
+  }
+
   loadDemands(): void {
     this.demandsLoading.set(true);
     Promise.all([this.demandService.getMine(), this.demandService.getReceived()])

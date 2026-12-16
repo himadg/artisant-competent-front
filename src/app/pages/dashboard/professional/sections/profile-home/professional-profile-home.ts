@@ -178,7 +178,7 @@ export class ProfessionalProfileHome implements OnInit {
     try {
       await firstValueFrom(this.userApi.updateUser(d.id, payload as never));
       this.flash.set({ type: 'success', key: 'dashboard.profileHome.saved' });
-      this.state.load();
+      this.state.reload();
       this.refreshStatus();
     } catch {
       this.flash.set({ type: 'error', key: 'dashboard.profileHome.errors.generic' });
@@ -203,7 +203,7 @@ export class ProfessionalProfileHome implements OnInit {
     try {
       await firstValueFrom(this.userApi.saveProfessionalFiles(d.id, form));
       this.flash.set({ type: 'success', key: 'dashboard.profileHome.saved' });
-      this.state.load();
+      this.state.reload();
       this.refreshStatus();
     } catch {
       this.flash.set({ type: 'error', key: 'dashboard.profileHome.errors.generic' });
@@ -267,7 +267,7 @@ export class ProfessionalProfileHome implements OnInit {
       await firstValueFrom(this.userApi.patchProfessional(d.id, payload));
       this.savedSiret = this.siret.replaceAll(/\s/g, '') || this.savedSiret;
       this.flash.set({ type: 'success', key: 'dashboard.profileHome.saved' });
-      this.state.load();
+      this.state.reload();
       this.refreshStatus();
     } catch (err) {
       const code = (err as { error?: { code?: string } })?.error?.code;
@@ -299,10 +299,12 @@ export class ProfessionalProfileHome implements OnInit {
     try {
       await firstValueFrom(this.userApi.saveProfessionalFiles(d.id, form));
       this.docFile = null;
+      const input = document.getElementById('doc-input') as HTMLInputElement | null;
+      if (input) input.value = '';
       this.docName = '';
       this.docExpiry = '';
       this.flash.set({ type: 'success', key: 'dashboard.profileHome.saved' });
-      this.state.load();
+      this.state.reload();
       this.refreshStatus();
     } catch {
       this.companyError.set('dashboard.profileHome.errors.document');
