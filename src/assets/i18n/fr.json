@@ -3665,6 +3665,39 @@
         "mailFailed": "Le compte a été supprimé, mais l'email de refus n'a pas pu être envoyé à {{email}}. Prévenez la personne manuellement.",
         "error": "Le refus a échoué. Veuillez réessayer."
       },
+      "userStatus": {
+        "INCOMPLETE": "Incomplet",
+        "PENDING_VALIDATION": "En attente",
+        "ACTIVE": "Actif",
+        "REJECTED": "Refusé",
+        "BANNED": "Banni"
+      },
+      "banModal": {
+        "title": "Bannir {{name}}",
+        "warning": "Le compte sera immédiatement déconnecté et ne pourra plus se reconnecter tant qu'il est banni. La personne recevra un email avec le motif.",
+        "durationLabel": "Durée",
+        "durationPlaceholder": "Sélectionnez une durée",
+        "duration": {
+          "ONE_WEEK": "1 semaine",
+          "ONE_MONTH": "1 mois",
+          "PERMANENT": "Permanent"
+        },
+        "reasonLabel": "Motif",
+        "reasonPlaceholder": "Expliquez la raison du bannissement. Ce texte sera inclus dans l'email envoyé.",
+        "cancel": "Annuler",
+        "submit": "Bannir",
+        "submitting": "Bannissement en cours…",
+        "success": "Compte banni, email envoyé.",
+        "mailFailed": "Le compte a été banni, mais l'email n'a pas pu être envoyé à {{email}}. Prévenez la personne manuellement.",
+        "error": "Le bannissement a échoué. Veuillez réessayer.",
+        "ban": "Bannir",
+        "unban": "Lever le ban",
+        "unbanSuccess": "Ban levé.",
+        "unbanError": "La levée du ban a échoué. Veuillez réessayer.",
+        "bannedNotice": "Ce compte est banni",
+        "bannedUntil": "Jusqu'au",
+        "bannedPermanent": "Permanent"
+      },
       "conflicts": {
         "title": "Litiges",
         "openList": "Litiges ouverts",

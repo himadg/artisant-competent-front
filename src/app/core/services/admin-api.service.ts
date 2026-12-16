@@ -10,6 +10,7 @@ import { AdminDemandDetails, AdminDemandListItem, AdminDemandStatus } from '../.
 import { AdminMissionDetails, AdminMissionListItem } from '../../shared/interfaces/admin-mission';
 import { MissionStatus } from '../../shared/interfaces/mission';
 import { ConflictConversationMessage } from '../../shared/interfaces/admin-conflict-conversation';
+import { BanUserPayload, BanUserResult } from '../../shared/interfaces/ban';
 
 function toHttpParams(params: object): HttpParams {
   let httpParams = new HttpParams();
@@ -67,7 +68,7 @@ export class AdminApiService {
     return this.http.get<{ messages: ConflictConversationMessage[] }>(`/admin/mission-conflicts/${reportId}/conversation`);
   }
 
-  listActiveProfessionals(params: ListQueryParams): Observable<PaginatedResult<AdminProfessionalListItem>> {
+  listProfessionals(params: ListQueryParams): Observable<PaginatedResult<AdminProfessionalListItem>> {
     return this.http.get<PaginatedResult<AdminProfessionalListItem>>('/admin/professionals', { params: toHttpParams(params) });
   }
 
@@ -89,5 +90,13 @@ export class AdminApiService {
 
   getMissionDetails(id: string): Observable<AdminMissionDetails> {
     return this.http.get<AdminMissionDetails>(`/admin/missions/${id}`);
+  }
+
+  banUser(id: string, payload: BanUserPayload): Observable<BanUserResult> {
+    return this.http.post<BanUserResult>(`/admin/users/${id}/ban`, payload);
+  }
+
+  unbanUser(id: string): Observable<void> {
+    return this.http.post<void>(`/admin/users/${id}/unban`, {});
   }
 }

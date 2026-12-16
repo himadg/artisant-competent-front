@@ -4,8 +4,11 @@ import { FormsModule } from '@angular/forms';
 import { TranslocoModule } from '@jsverse/transloco';
 import { AdminApiService } from '../../../../../core/services/admin-api.service';
 import { AdminIndividualListItem } from '../../../../../shared/interfaces/admin-individual';
+import { BanUserPayload } from '../../../../../shared/interfaces/ban';
+import { FlashMessageService } from '../../../../../core/services/flash-message.service';
 import { LocalizedDatePipe } from '../../../../../shared/pipes/localized-date.pipe';
 import { ListPagination } from '../../shared/list-pagination/list-pagination';
+import { BanModal } from '../../shared/ban-modal/ban-modal';
 import { FILL_HEIGHT_HOST_STYLE } from '../../shared/fill-height.style';
 import { LIST_DETAIL_PANES_STYLE } from '../../shared/list-detail-panes.style';
 
@@ -15,12 +18,13 @@ const PAGE_SIZE = 20;
   selector: 'admin-individuals-section',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, TranslocoModule, LocalizedDatePipe, ListPagination],
+  imports: [CommonModule, FormsModule, TranslocoModule, LocalizedDatePipe, ListPagination, BanModal],
   templateUrl: './admin-individuals-section.html',
   styles: [FILL_HEIGHT_HOST_STYLE, LIST_DETAIL_PANES_STYLE],
 })
 export class AdminIndividualsSection implements OnInit {
   private readonly adminApi = inject(AdminApiService);
+  private readonly flashMessage = inject(FlashMessageService);
 
   readonly items = signal<AdminIndividualListItem[]>([]);
   readonly total = signal(0);
@@ -31,6 +35,9 @@ export class AdminIndividualsSection implements OnInit {
   readonly selectedDetails = signal<any>(null);
   readonly mobileShowDetail = signal(false);
   readonly pageSize = PAGE_SIZE;
+
+  readonly banTarget = signal<{ id: string; displayName: string } | null>(null);
+  readonly banning = signal(false);
 
   ngOnInit() {
     this.load();
@@ -67,5 +74,47 @@ export class AdminIndividualsSection implements OnInit {
 
   closeMobileDetail() {
     this.mobileShowDetail.set(false);
+  }
+
+  openBanModal(user: any) {
+    this.banTarget.set({ id: user.id, displayName: `${user.firstName} ${user.lastName}` });
+  }
+
+  cancelBan() {
+    this.banTarget.set(null);
+  }
+
+  confirmBan(payload: BanUserPayload) {
+    const target = this.banTarget();
+    if (!target) return;
+    this.banning.set(true);
+    this.adminApi.banUser(target.id, payload).subscribe({
+      next: ({ mailSent, email }) => {
+        this.banning.set(false);
+        this.banTarget.set(null);
+        this.viewDetails(target.id);
+        this.load();
+        this.flashMessage.set(
+          mailSent
+            ? { type: 'success', key: 'dashboard.admin.banModal.success' }
+            : { type: 'warning', key: 'dashboard.admin.banModal.mailFailed', params: { email } },
+        );
+      },
+      error: () => {
+        this.banning.set(false);
+        this.flashMessage.set({ type: 'error', key: 'dashboard.admin.banModal.error' });
+      },
+    });
+  }
+
+  unbanUser(id: string) {
+    this.adminApi.unbanUser(id).subscribe({
+      next: () => {
+        this.viewDetails(id);
+        this.load();
+        this.flashMessage.set({ type: 'success', key: 'dashboard.admin.banModal.unbanSuccess' });
+      },
+      error: () => this.flashMessage.set({ type: 'error', key: 'dashboard.admin.banModal.unbanError' }),
+    });
   }
 }

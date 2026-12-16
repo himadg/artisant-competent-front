@@ -3635,6 +3635,39 @@
         "mailFailed": "The account has been deleted, but the rejection email could not be sent to {{email}}. Please notify the person manually.",
         "error": "The rejection failed. Please try again."
       },
+      "userStatus": {
+        "INCOMPLETE": "Incomplete",
+        "PENDING_VALIDATION": "Pending",
+        "ACTIVE": "Active",
+        "REJECTED": "Rejected",
+        "BANNED": "Banned"
+      },
+      "banModal": {
+        "title": "Ban {{name}}",
+        "warning": "The account will be logged out immediately and won't be able to sign back in while banned. The person will receive an email with the reason.",
+        "durationLabel": "Duration",
+        "durationPlaceholder": "Select a duration",
+        "duration": {
+          "ONE_WEEK": "1 week",
+          "ONE_MONTH": "1 month",
+          "PERMANENT": "Permanent"
+        },
+        "reasonLabel": "Reason",
+        "reasonPlaceholder": "Explain the reason for the ban. This text will be included in the email sent.",
+        "cancel": "Cancel",
+        "submit": "Ban",
+        "submitting": "Banning…",
+        "success": "Account banned, email sent.",
+        "mailFailed": "The account has been banned, but the email could not be sent to {{email}}. Please notify the person manually.",
+        "error": "Banning failed. Please try again.",
+        "ban": "Ban",
+        "unban": "Lift ban",
+        "unbanSuccess": "Ban lifted.",
+        "unbanError": "Lifting the ban failed. Please try again.",
+        "bannedNotice": "This account is banned",
+        "bannedUntil": "Until",
+        "bannedPermanent": "Permanent"
+      },
       "conflicts": {
         "title": "Disputes",
         "openList": "Open disputes",

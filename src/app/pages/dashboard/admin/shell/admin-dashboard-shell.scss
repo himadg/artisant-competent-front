@@ -73,16 +73,13 @@
   flex-shrink: 0;
 
   &:hover {
-    background: var(--border-color);
+    color: var(--primary-beige);
+    background: rgb(17 24 39 / var(--tw-bg-opacity, 1));
   }
 
   &--active {
     color: var(--primary-beige);
-    background: var(--v-grad-water-green);
-
-    &:hover {
-      background: var(--v-grad-water-green);
-    }
+    background: rgb(17 24 39 / var(--tw-bg-opacity, 1));
   }
 }
 
