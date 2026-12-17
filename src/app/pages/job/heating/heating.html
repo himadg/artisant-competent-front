@@ -190,14 +190,13 @@
                 @if (tradeContent.faq.lead) {
                     <p>{{ tradeContent.faq.lead }}</p>
                 }
-                <dl class="space-y-4">
+                <div class="space-y-4">
                     @for (item of tradeContent.faq.items; track $index) {
-                        <div class="space-y-1">
-                            <dt class="font-semibold">{{ item.q }}</dt>
-                            <dd class="text-[var(--text-secondary)]">{{ item.a }}</dd>
-                        </div>
+                        <accordion variant="faq" [title]="item.q">
+                            <p>{{ item.a }}</p>
+                        </accordion>
                     }
-                </dl>
+                </div>
             </section>
         }
 

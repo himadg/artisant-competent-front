@@ -230,7 +230,9 @@
         "drainUnblocker": "Drain Unblocker & Chemical Treatment (24/7)",
         "hvac": "HVAC Technician & Refrigeration Engineer",
         "glazier": "Glazing & Mirror Work",
-        "pestControl": "Pest Control (rodents, bedbugs, etc.)"
+        "pestControl": "Pest Control (rodents, bedbugs, etc.)",
+        "painterPlasterer": "Painter & Drywall Installer",
+        "tilerFlooring": "Tiler & Floor Covering"
       }
     },
     "emergency": {
@@ -281,8 +283,8 @@
     },
     "cities": {
       "h2": "Our service cities",
-      "intro": "Artisan Compétent operates in the main cities of France and, month after month, expands to smaller towns as local tradespeople join the platform. Here are the cities covered today.",
-      "outro": "Your city isn't on the list? The platform expands every month. Tell your local tradespeople about it: the more of them join Artisan Compétent, the faster your area will be covered.",
+      "intro": "Artisan Compétent currently operates in Paris, Lyon and Marseille, within a 50 km radius. Here are the cities covered.",
+      "outro": "Tell your local tradespeople about it: the more of them join Artisan Compétent, the faster your area will be covered.",
       "affiliateTeaserBefore": "A good tradesperson has no reason to refuse such a well-overseen system. Feel free to ",
       "affiliateTeaserLink": "invite tradespeople to sign up",
       "affiliateTeaserAfter": " on Artisan Compétent and get rewarded for it.",
@@ -537,12 +539,12 @@
           "name": "Air conditioning & refrigeration technician"
         },
         {
-          "slug": "glazier",
-          "name": "Glazier & mirror specialist"
+          "slug": "painter-plasterer",
+          "name": "Painter & drywall installer"
         },
         {
-          "slug": "pest-control",
-          "name": "Pest control treatment (rodents, bedbugs...)"
+          "slug": "tiler-flooring",
+          "name": "Tiler & floor covering"
         }
       ],
       "ctaJobs": "See all our trades",
@@ -941,17 +943,27 @@
     "description": "Explore the trades and skills available on the platform.",
     "nearbyCities": "in cities near {{ city }}",
     "nameAtCity": "{{ name }} in {{ city }}",
+    "atCity": " in {{ city }}",
+    "jsonLd": {
+      "home": "Home",
+      "jobs": "Our trades",
+      "howToStepNames": [
+        "Describe the need",
+        "Approve the quote with framed payment",
+        "Intervention and settlement"
+      ]
+    },
     "list": {
       "electrician": {
         "pageTitle": "Electricity & Connected Devices | Artisan Compétent",
         "title": "Verified electrician, from quote to supervised live work (24/7)",
         "name": "Electricity & Connected Devices (24/7)",
         "shortName": "Electricity & Connected Devices",
-        "metaTitle": "Verified electrician in {{ city }} : SIRET, NF C 18-510, framed payment via Stripe | Artisan Compétent",
-        "metaDescription": "Verified electrician in {{ city }}: checked SIRET, up-to-date RC pro and decennial insurance, NF C 18-510 certification, IRVE qualification for charging stations. Payment processed via Stripe: the professional is paid 96h after the job.",
-        "metaKeywords": "verified electrician {{ city }}, NF C 18-510 certification {{ city }}, IRVE charging station {{ city }}, home automation {{ city }}, NF C 15-100 compliance {{ city }}",
+        "metaTitle": "Verified electrician{{ atCity }} : SIRET, NF C 18-510, framed payment via Stripe | Artisan Compétent",
+        "metaDescription": "Verified electrician{{ atCity }}: checked SIRET, up-to-date RC pro and decennial insurance, NF C 18-510 certification, IRVE qualification for charging stations. Payment processed via Stripe: the professional is paid 96h after the job.",
+        "metaKeywords": "verified electrician{{ atCity }}, NF C 18-510 certification{{ atCity }}, IRVE charging station{{ atCity }}, home automation{{ atCity }}, NF C 15-100 compliance{{ atCity }}",
         "tagline": "This page lists the interventions handled by verified electricians on Artisan Compétent, including home automation, EV charging stations and NF C 15-100 compliance upgrades, as well as the framed payment mechanism that governs your payment from quote signing to settlement 96h after completion.",
-        "verifiedBadge": "In brief, a verified electrician on Artisan Compétent has their SIRET checked, RC pro and decennial insurance up to date, NF C 18-510 electrical certification for live work, IRVE qualification for EV charging stations, and Qualifelec certification displayed when held. Framed payment via Stripe: 96h after job completion to report an issue. Coverage across metropolitan France, overseas territories and Corsica across 38 zones, 50 km radius per city.",
+        "verifiedBadge": "In brief, a verified electrician on Artisan Compétent has their SIRET checked, RC pro and decennial insurance up to date, NF C 18-510 electrical certification for live work, IRVE qualification for EV charging stations, and Qualifelec certification displayed when held. Framed payment via Stripe: 96h after job completion to report an issue. Current coverage: Paris, Lyon and Marseille, within a 50 km radius of each city.",
         "description": {
           "p1": "With Artisan-Compétent, finding a skilled electrician has never been simpler. In a few seconds, you describe your problem via audio, video or photo, and our solution connects you directly with qualified electricians near you — whether for a standard installation or smart home devices and home automation.",
           "p2": "No more complex forms or waiting for callbacks: you compare the proposals received, choose the professional you trust and benefit from fast and secure intervention.",
@@ -1106,7 +1118,7 @@
             },
             {
               "q": "Which cities are covered by Artisan Compétent for electricity?",
-              "a": "Artisan Compétent aims to cover metropolitan France, the overseas territories and Corsica, meaning 38 zones, with a 50 km intervention radius around each listed city. Major cities (Paris, Marseille, Lyon, Toulouse, Nice, Nantes, Montpellier, Strasbourg, Bordeaux, Lille) are covered as well as many mid-sized cities."
+              "a": "Artisan Compétent currently covers Paris, Lyon and Marseille, with a 50 km intervention radius around each city."
             },
             {
               "q": "Is Qualifelec certification required for a simple electrical repair?",
@@ -1120,11 +1132,11 @@
         "title": "Verified locksmith, without suffering the night quote (24/7)",
         "name": "Locksmith (24/7)",
         "shortName": "Locksmith",
-        "metaTitle": "Locksmith in {{ city }} — 24/7 emergency | Artisan Compétent",
-        "metaDescription": "Locksmith available 24/7 in {{ city }}. Slammed door, forced lock, lock replacement: fast intervention at a fair price. Secure payment on Artisan Compétent.",
-        "metaKeywords": "locksmith {{ city }}, emergency locksmith {{ city }}, slammed door {{ city }}, lock replacement {{ city }}",
+        "metaTitle": "Locksmith{{ atCity }} — 24/7 emergency | Artisan Compétent",
+        "metaDescription": "Locksmith available 24/7{{ atCity }}. Slammed door, forced lock, lock replacement: fast intervention at a fair price. Secure payment on Artisan Compétent.",
+        "metaKeywords": "locksmith{{ atCity }}, emergency locksmith{{ atCity }}, slammed door{{ atCity }}, lock replacement{{ atCity }}",
         "tagline": "This page lists the interventions handled by verified locksmiths and metalworkers on Artisan Compétent and the anti-scam mechanism that governs your payment, from the signed quote to settlement 96h after the intervention.",
-        "verifiedBadge": "In short, a verified locksmith on Artisan Compétent has their SIRET checked, their RC pro insurance up to date, and provides a prior itemized quote as required by the Consumer Code for any intervention over €150. Payment processed via Stripe, the payment provider, 96h to report an abuse. Coverage across metropolitan France, overseas territories and Corsica across 38 zones, 50 km radius per city.",
+        "verifiedBadge": "In short, a verified locksmith on Artisan Compétent has their SIRET checked, their RC pro insurance up to date, and provides a prior itemized quote as required by the Consumer Code for any intervention over €150. Payment processed via Stripe, the payment provider, 96h to report an abuse. Current coverage: Paris, Lyon and Marseille, within a 50 km radius of each city.",
         "description": {
           "p1": "In one sentence, on Artisan Compétent, a verified locksmith provides a written itemized quote before intervention (mandatory above €150 at a home address), and the entire job is governed by a Stripe framed payment that holds the payment for up to 96h after completion. This is the operational response to the primary source of fraud in the building trades: nighttime call-outs with a verbal quote and cash payment on the spot.",
           "p2": "Emergency locksmithing is the sector most exposed to abusive practices. A verified locksmith on Artisan Compétent has their SIRET checked, their RC pro insurance up to date, and agrees to the prior itemized quote required under Article L. 111-1 of the French Consumer Code for any home visit above €150. The entire process is governed by a Stripe framed payment: funds remain blocked for up to 96h after the intervention, a window during which you can report a quote that was not respected."
@@ -1290,7 +1302,7 @@
             },
             {
               "q": "Which cities does Artisan Competent cover for locksmith services?",
-              "a": "Artisan Competent aims to cover mainland France, overseas territories, and Corsica -- 38 zones in total -- with a 50 km radius around each listed city. All major metropolitan areas are covered (Paris, Marseille, Lyon, Toulouse, Nice, Nantes, Montpellier, Strasbourg, Bordeaux, Lille) with 24/7 night availability in dense urban zones."
+              "a": "Artisan Compétent currently covers Paris, Lyon and Marseille, with a 50 km intervention radius around each city, and 24/7 night availability."
             }
           ]
         },
@@ -1305,11 +1317,11 @@
         "title": "Verified Sanitary Plumber, from quote to overseen settlement (24/7)",
         "name": "Plumber Sanitary (24/7)",
         "shortName": "Plumber Sanitary",
-        "metaTitle": "Plumber in {{ city }} — Emergency repair | Artisan Compétent",
-        "metaDescription": "Find a qualified plumber in {{ city }} for a leak, a sanitary installation or an emergency repair. Free quote, secure payment, available 24/7.",
-        "metaKeywords": "plumber {{ city }}, plumbing repair {{ city }}, water leak {{ city }}, emergency plumber {{ city }}",
+        "metaTitle": "Plumber{{ atCity }} — Emergency repair | Artisan Compétent",
+        "metaDescription": "Find a qualified plumber{{ atCity }} for a leak, a sanitary installation or an emergency repair. Free quote, secure payment, available 24/7.",
+        "metaKeywords": "plumber{{ atCity }}, plumbing repair{{ atCity }}, water leak{{ atCity }}, emergency plumber{{ atCity }}",
         "tagline": "This page lists the interventions handled by verified plumbers on Artisan Compétent and the mechanism that oversees your payment from start to finish, from the detailed quote to settlement 96h after job completion.",
-        "verifiedBadge": "In short, a verified plumber on Artisan Compétent has their SIRET checked, RC pro and decennial insurance up to date, PG qualification for gas interventions, and, if applicable, RGE qualification for heat pumps and air conditioning eligible for public grants. The entire process is overseen by a framed payment via Stripe: quote, intervention, settlement 96h after the job is completed. Coverage across metropolitan France, overseas territories and Corsica across 38 zones, 50 km radius per city.",
+        "verifiedBadge": "In short, a verified plumber on Artisan Compétent has their SIRET checked, RC pro and decennial insurance up to date, PG qualification for gas interventions, and, if applicable, RGE qualification for heat pumps and air conditioning eligible for public grants. The entire process is overseen by a framed payment via Stripe: quote, intervention, settlement 96h after the job is completed. Current coverage: Paris, Lyon and Marseille, within a 50 km radius of each city.",
         "description": {
           "p1": "A verified plumber on Artisan Compétent has their SIRET checked, their RC pro and decennial insurances up to date, and the PG qualification if their work involves gas. The Stripe framed payment oversees the entire process: the payment leaves your account when the quote is validated, remains held during the intervention, and for an additional 96h after the end of the work. This 96-hour period gives you time to report a defect, an abuse, or non-compliance with the quote before the professional is paid, the settlement going to the plumber."
         },
@@ -1464,7 +1476,7 @@
             },
             {
               "q": "Which cities does Artisan Competent cover for plumbing?",
-              "a": "Artisan Competent aims to cover mainland France, overseas territories, and Corsica -- 38 zones in total -- with a 50 km radius around each listed city. All major metropolitan areas are covered (Paris, Marseille, Lyon, Toulouse, Nice, Nantes, Montpellier, Strasbourg, Bordeaux, Lille) as well as an extensive regional network."
+              "a": "Artisan Compétent currently covers Paris, Lyon and Marseille, with a 50 km intervention radius around each city."
             },
             {
               "q": "Is a special qualification required for a plumber working on gas?",
@@ -1478,11 +1490,11 @@
         "title": "Find a verified drain unblocker: unblocking, hydro-jetting and pipe relining without heavy works (24/7)",
         "name": "Drain unblocker & pipe relining (24/7)",
         "shortName": "Drain unblocker & pipe relining",
-        "metaTitle": "Drain unblocking & pipe relining in {{ city }} — Urgent | Artisan Compétent",
-        "metaDescription": "Blocked or pipe relining in {{ city }}? Urgent intervention from a qualified drain specialist. Sink, toilet, clogged pipes: resolved quickly with secure payment. Verified drain unblocker: unblocking, hydro-jetting, camera inspection and trenchless pipe relining. SIRET and insurance checked, framed payment via Stripe.",
-        "metaKeywords": "drain unblocking & pipe relining {{ city }}, drain plumber {{ city }}, blocked drain {{ city }}, blocked toilet {{ city }}, pipe relining {{ city }}, drain lining {{ city }}, trenchless pipe repair {{ city }}, no-dig pipe rehabilitation {{ city }}, pipe relining cost {{ city }}",
+        "metaTitle": "Drain unblocking & pipe relining{{ atCity }} — Urgent | Artisan Compétent",
+        "metaDescription": "Blocked or pipe relining{{ atCity }}? Urgent intervention from a qualified drain specialist. Sink, toilet, clogged pipes: resolved quickly with secure payment. Verified drain unblocker: unblocking, hydro-jetting, camera inspection and trenchless pipe relining. SIRET and insurance checked, framed payment via Stripe.",
+        "metaKeywords": "drain unblocking & pipe relining{{ atCity }}, drain plumber{{ atCity }}, blocked drain{{ atCity }}, blocked toilet{{ atCity }}, pipe relining{{ atCity }}, drain lining{{ atCity }}, trenchless pipe repair{{ atCity }}, no-dig pipe rehabilitation{{ atCity }}, pipe relining cost{{ atCity }}",
         "tagline": "This page lists the drain unblocking and sanitation interventions handled by verified tradespeople on Artisan Compétent and the mechanism that oversees your payment, from the detailed quote to settlement 96h after the intervention.",
-        "verifiedBadge": "In short, a verified drain unblocker on Artisan Compétent has their SIRET checked, RC pro insurance up to date, prefectural approval for the evacuation of sewage if their activity involves septic tanks, and their equipment (inspection camera, hydro-jetting machine) tracked on the dashboard. Payment processed via Stripe, the payment provider, 96h to report an issue. Coverage across metropolitan France, overseas territories and Corsica across 38 zones, 50 km radius per city.",
+        "verifiedBadge": "In short, a verified drain unblocker on Artisan Compétent has their SIRET checked, RC pro insurance up to date, prefectural approval for the evacuation of sewage if their activity involves septic tanks, and their equipment (inspection camera, hydro-jetting machine) tracked on the dashboard. Payment processed via Stripe, the payment provider, 96h to report an issue. Current coverage: Paris, Lyon and Marseille, within a 50 km radius of each city.",
         "description": {
           "p1": "In one sentence, on Artisan Compétent, a verified drain unblocker has their SIRET, RC pro insurance, and prefectural approval (for septic tanks) checked beforehand, and their equipment (inspection camera, hydro-jetting machine) is tracked on the dashboard. The entire job is overseen by a Stripe framed payment that holds the payment for up to 96h after the intervention, a window during which you can report a drain that immediately clogs again or an inflated flat rate without detailing the means used.",
           "p2": "A verified drain unblocker on Artisan Compétent has their SIRET checked, their RC pro insurance up to date, and the required prefectural approval for the evacuation of sewage when their activity includes septic tanks. Emergency drain unblocking is one of the sectors where the practice of inflated flat rates without detailing the means used is most frequent: framed payment via Stripe and the 96h window are the operational response to these abuses."
@@ -1650,7 +1662,7 @@
             },
             {
               "q": "Which cities are covered by Artisan Compétent for drain unblocking?",
-              "a": "Artisan Compétent aims to cover metropolitan France, the overseas territories and Corsica, i.e. 38 zones, with an intervention radius of 50 km around each listed city. All major cities are covered (Paris, Marseille, Lyon, Toulouse, Nice, Nantes, Montpellier, Strasbourg, Bordeaux, Lille) with 24/7 availability in emergencies in dense urban areas."
+              "a": "Artisan Compétent currently covers Paris, Lyon and Marseille, with a 50 km intervention radius around each city, and 24/7 emergency availability."
             }
           ]
         },
@@ -1674,11 +1686,11 @@
         "title": "Verified heating engineer, from quote to overseen start-up (24/7)",
         "name": "Heating & VMC & Heat Pump",
         "shortName": "Heating & VMC & Heat Pump",
-        "metaTitle": "Heating engineer, ventilation & heat pump in {{ city }} | Artisan Compétent",
-        "metaDescription": "Qualified heating engineer in {{ city }} for the installation, maintenance or repair of your boiler, ventilation system or heat pump. Free quote and secure payment.",
-        "metaKeywords": "heating engineer {{ city }}, ventilation {{ city }}, heat pump {{ city }}, boiler maintenance {{ city }}",
+        "metaTitle": "Heating engineer, ventilation & heat pump{{ atCity }} | Artisan Compétent",
+        "metaDescription": "Qualified heating engineer{{ atCity }} for the installation, maintenance or repair of your boiler, ventilation system or heat pump. Free quote and secure payment.",
+        "metaKeywords": "heating engineer{{ atCity }}, ventilation{{ atCity }}, heat pump{{ atCity }}, boiler maintenance{{ atCity }}",
         "tagline": "This page lists the interventions handled by verified heating engineers on Artisan Compétent, including single and double flow VMC, heat pumps, RGE installations eligible for state aid, and the mechanism that oversees your payment from quote signing to settlement 96h after start-up.",
-        "verifiedBadge": "In short, a verified heating engineer on Artisan Compétent has their SIRET checked, RC pro and decennial insurance up to date, PG qualification for gas, and RGE qualification (QualiPAC, Qualibois, QualiSol depending on the equipment) displayed for public aid. Covered scope: gas, oil, condensing, and wood boilers, air-to-water and air-to-air heat pumps, hydraulic underfloor heating, single and double flow VMC, mandatory annual maintenance. Payment processed via Stripe, the payment provider, 96h to report an issue. Coverage across metropolitan France, overseas territories and Corsica across 38 zones, 50 km radius per city.",
+        "verifiedBadge": "In short, a verified heating engineer on Artisan Compétent has their SIRET checked, RC pro and decennial insurance up to date, PG qualification for gas, and RGE qualification (QualiPAC, Qualibois, QualiSol depending on the equipment) displayed for public aid. Covered scope: gas, oil, condensing, and wood boilers, air-to-water and air-to-air heat pumps, hydraulic underfloor heating, single and double flow VMC, mandatory annual maintenance. Payment processed via Stripe, the payment provider, 96h to report an issue. Current coverage: Paris, Lyon and Marseille, within a 50 km radius of each city.",
         "description": {
           "p1": "In one sentence, on Artisan Compétent, a verified heating engineer has their SIRET, insurances, PG qualification for gas, and RGE qualification for public aid checked beforehand. The entire job is overseen by a framed payment via Stripe that holds the payment for up to 96h after start-up, a window during which the compliance certificate, the provision of manuals, and eligibility for aid can be verified.",
           "p2": "A verified heating engineer on Artisan Compétent has their SIRET checked, RC pro and decennial insurance up to date, PG qualification for any intervention on the gas network, and RGE qualification when their activity qualifies for MaPrimeRénov' and CEE public aid. The entire process is overseen by a Stripe framed payment: it remains blocked until 96h after start-up, a window during which you can report an abuse, a start-up defect, or equipment non-compliant with the quote."
@@ -1859,11 +1871,11 @@
         "title": "Verified HVAC technician, from quote to overseen settlement",
         "name": "HVAC Technician & Refrigeration Engineer",
         "shortName": "HVAC Technician & Refrigeration Engineer",
-        "metaTitle": "Air conditioning technician & refrigeration engineer in {{ city }} | Artisan Compétent",
-        "metaDescription": "Air conditioning technician and refrigeration engineer in {{ city }}. Installation, maintenance and repair of air conditioning. Free quote, certified tradespeople, secure payment.",
-        "metaKeywords": "air conditioning technician {{ city }}, refrigeration engineer {{ city }}, air conditioning installation {{ city }}, air conditioning repair {{ city }}",
+        "metaTitle": "Air conditioning technician & refrigeration engineer{{ atCity }} | Artisan Compétent",
+        "metaDescription": "Air conditioning technician and refrigeration engineer{{ atCity }}. Installation, maintenance and repair of air conditioning. Free quote, certified tradespeople, secure payment.",
+        "metaKeywords": "air conditioning technician{{ atCity }}, refrigeration engineer{{ atCity }}, air conditioning installation{{ atCity }}, air conditioning repair{{ atCity }}",
         "tagline": "This page lists the interventions handled by verified HVAC technicians on Artisan Compétent and the mechanism that oversees your payment from start to finish, from the detailed quote to settlement 96h after job completion.",
-        "verifiedBadge": "In short, a verified HVAC technician on Artisan Compétent has their SIRET checked, RC pro and decennial insurance up to date, refrigerant handling certificate (categories I to IV) and QualiPAC qualification if applicable. The entire process is overseen by a framed payment via Stripe: quote, intervention, settlement 96h after job completion. Coverage across metropolitan France, overseas territories and Corsica across 38 zones, 50 km radius per city.",
+        "verifiedBadge": "In short, a verified HVAC technician on Artisan Compétent has their SIRET checked, RC pro and decennial insurance up to date, refrigerant handling certificate (categories I to IV) and QualiPAC qualification if applicable. The entire process is overseen by a framed payment via Stripe: quote, intervention, settlement 96h after job completion. Current coverage: Paris, Lyon and Marseille, within a 50 km radius of each city.",
         "description": {
           "p1": "In one sentence, on Artisan Compétent, a verified HVAC technician has their SIRET, insurances, and refrigerant handling certificate checked beforehand, and their entire intervention (installation, maintenance, repair of air conditioning or heat pumps) is overseen by a Stripe framed payment that holds the payment for up to 96h after the end of the job. You only pay if the work complies with the signed quote.",
           "p2": "A verified HVAC technician on Artisan Compétent has their SIRET checked, their RC pro and decennial insurances up to date, their refrigerant handling certificate (categories I to IV depending on the scope of work) and, if applicable, their QualiPAC qualification for heat pumps. The Stripe framed payment oversees the entire process: the payment leaves your account when the quote is validated, remains held during the intervention, and for an additional 96h after the end of the work. This 96-hour period gives you time to report a defect, a start-up failure, or non-compliance with the quote before the professional is paid, the settlement going to the professional."
@@ -2042,7 +2054,7 @@
             },
             {
               "q": "Which cities are covered by Artisan Compétent for air conditioning?",
-              "a": "Artisan Compétent aims to cover metropolitan France, the overseas territories, and Corsica, i.e., 38 zones, with an intervention radius of 50 km around each listed city. All major cities are covered (Paris, Marseille, Lyon, Toulouse, Nice, Nantes, Montpellier, Strasbourg, Bordeaux, Lille)."
+              "a": "Artisan Compétent currently covers Paris, Lyon and Marseille, with a 50 km intervention radius around each city."
             }
           ]
         },
@@ -2052,16 +2064,456 @@
           "footer": "Verified HVAC technician with SIRET, RC pro, decennial, and category I to IV refrigerant handling certificate. QualiPAC verified for grant-eligible heat pumps. Payment processed via Stripe, the payment provider. Payment held in case of reported abuse. Fluid tracking slip provided at end of job."
         }
       },
+      "painterPlasterer": {
+        "pageTitle": "Verified interior painter and facade specialist | Facade renovation | Artisan Compétent",
+        "title": "Painter & Drywall Installer",
+        "name": "Painter & Drywall Installer",
+        "shortName": "Painter & Drywall Installer",
+        "metaTitle": "Verified interior painter and facade specialist{{ atCity }} | Facade renovation | Artisan Compétent",
+        "metaDescription": "Verified interior painter and facade specialist{{ atCity }} on Artisan Compétent. Painting, facade renovation, RC pro and decennial insurance checked. Framed payment via Stripe.",
+        "metaKeywords": "verified painter{{ atCity }}, interior painter{{ atCity }}, facade specialist{{ atCity }}, facade renovation, house painting, apartment painter, Qualibat painting, mandatory 10-year facade renovation, RGE painter, Paris facade renovation, paint surface preparation, facade framed payment, verified drywall installer{{ atCity }}, taper{{ atCity }}, interior insulation{{ atCity }}, BA13 plasterboard installation, plaster partition, thermal lining, interior wall insulation, Qualibat plastering, RGE insulation, MaPrimeRénov’ insulation, plasterboard joints, plasterboard suspended ceiling",
+        "parts": [
+          {
+            "name": "Painter",
+            "title": "Find a verified interior painter and facade specialist, active decennial insurance and a framed job",
+            "tagline": "This page lists the jobs handled by verified painters and facade specialists on Artisan Compétent and the mechanism that frames your payment, from the priced quote to settlement 96h after job completion.",
+            "verifiedBadge": "In short, a verified painter or facade specialist on Artisan Compétent has their SIRET checked, their RC pro up to date and their decennial insurance active for facade renovation. Qualibat 6111 (interior painting) or 6311 (facade) qualification displayed when declared. Framed payment processed via Stripe, 96h to report a defect. Current coverage: Paris, Lyon and Marseille, within a 50 km radius of each city.",
+            "description": {
+              "p1": "A verified painter or facade specialist on Artisan Compétent has their SIRET checked, their RC pro up to date and, for facade renovation and works covered by article 1792 of the Civil Code, their decennial insurance active. In Paris and many other municipalities, article L.132-1 of the CCH requires periodic facade renovation at least every ten years. Payment is framed and processed via Stripe, with a 96h window to report a preparation, application or finishing defect."
+            },
+            "whenToCall": {
+              "title": "When to call a verified painter and facade specialist",
+              "lead": "A verified interior painter and facade specialist handle everyday interior painting, wall coverings, technical paints and exterior facade renovation in paint or render.",
+              "body": "Professionals listed on Artisan Compétent in this category handle all scheduled painting jobs. Typical cases:",
+              "items": [
+                "Full interior painting of an apartment or house, with surface preparation (washing, sanding, filling, primer)",
+                "Painting a room, a ceiling or a stairwell, in one or two coats depending on the surface",
+                "Installing wall coverings: glass fibre fabric, wallpaper, fibreglass, decorative coatings",
+                "Technical painting: anti-damp in basements, anti-condensation in wet rooms, thermal insulating paint indoors",
+                "Facade renovation with exterior paint, with prior preparation (high-pressure cleaning, antifungal treatment, filling)",
+                "Facade renovation with mineral or organic render, scraped, floated or flattened, on old or new surfaces",
+                "Treatment of facade cracks, bridging and repair with repair mortar before repainting",
+                "Painting exterior metal elements: railings, downpipes, ironwork, after anti-rust treatment"
+              ],
+              "footer": "Each of these jobs is governed by DTU 59.1 on painting works in buildings, by directive 2004/42/EC on VOCs and, for facade renovation, by article L.132-1 of the CCH and municipal orders. A professional without valid insurance is not approved on Artisan Compétent."
+            },
+            "whyUs": {
+              "title": "Why use Artisan Compétent for your interior painting and facade renovation work",
+              "lead": "Artisan Compétent verifies the painter or facade specialist upfront, processes your payment via Stripe and gives you 96h to validate the job before any settlement is made.",
+              "blocks": [
+                {
+                  "title": "A verified professional, not a stranger found on Google",
+                  "lead": "Every painter or facade specialist listed on Artisan Compétent has their SIRET checked against public databases (Annuaire des Entreprises, INSEE/SIRENE) and their insurance verified before approval.",
+                  "body": "Verification covers four items: active SIRET, RC pro insurance covering painting work, mandatory decennial insurance on facade renovation works and on technical paints that contribute to waterproofing, and declared qualifications (Qualibat 6111 interior painting, 6311 facade renovation, RGE label for public grants on jobs combining facade renovation and external insulation). A professional with any of these documents missing or expired is not approved."
+                },
+                {
+                  "title": "Framed payment: your money stays protected until the end of the job",
+                  "lead": "Payment is processed via Stripe, the payment provider, which governs the entire process, from quote to settlement.",
+                  "body": "Payment leaves your account when you approve the painter's quote, but the professional's settlement stays deferred, the payment being processed by Stripe. The professional is then paid 96h after job completion, without dispute. For a painting or facade job, this window lets you check the quality of the preparation, that the planned number of coats was actually applied, the evenness, the absence of drips and gaps, and that the technical data sheets of the products used were provided."
+                },
+                {
+                  "title": "CMOD (option): an advisor for large projects",
+                  "lead": "CMOD is a paid optional service providing remote project management support. Two complimentary calls offered under specific conditions.",
+                  "body": "CMOD (Digital Project Management Advisor) is a paid optional service. Two complimentary call options exist, activated only in the event of a reported dispute after a failed amicable resolution with the professional. Full follow-up includes reviewing the quote, checking the planned number of coats, verifying the prior diagnosis for facade renovation, validating the selected paint references (notably VOC content) and handling prior work authorisation with the town hall for facade renovation. Detailed follow-up is billed as an option."
+                }
+              ]
+            },
+            "pricing": {
+              "title": "How much does interior painting or facade renovation cost",
+              "lead": "No reliable flat price exists in painting and facade renovation: the cost depends on the surface area, the condition of the surfaces and the products chosen, which are only known after a visit or a detailed exchange.",
+              "body": "The price depends on five cumulative variables. The factors that move a quote:",
+              "items": [
+                "The area to treat, measured in square metres of wall and ceiling",
+                "The condition of the surfaces and the extent of preparation (washing, sanding, filling, levelling, primer)",
+                "The planned number of coats and the paint quality (standard acrylic, washable paint, technical paint)",
+                "For facade renovation, the type of render or exterior paint, and facade accessibility (scaffolding, aerial platform)",
+                "Required administrative authorisations (prior declaration at the town hall, co-ownership, ABF in protected areas)"
+              ],
+              "footer": "Artisan Compétent requires a priced and accepted quote before any work. The quote must specify the number of coats, the brand and reference of the paints, and the extent of preparation. Klarna 3x interest-free payment can be offered by the professional, negotiated between client and professional."
+            },
+            "traps": {
+              "title": "3 traps to avoid when hiring a painter and facade specialist",
+              "lead": "Painting and facade renovation are areas where the visual result often hides shortcomings in preparation and in the number of coats. Three abusive practices are common.",
+              "body": "The detailed quote is the main control tool, together with close attention to the surfaces when the job starts.",
+              "items": [
+                {
+                  "title": "1. Rushed surface preparation that makes the paint blister",
+                  "body": "Paint that blisters, flakes or shows stains in the months following the job almost always reflects insufficient surface preparation: no washing, incomplete sanding, sloppy filling, forgotten primer or untreated damp surface. Yet the professional bills the preparation as planned in the quote. The remedy: the quote must detail each preparation step and the inspection at the start of the job must validate the condition of the surface before the first coat."
+                },
+                {
+                  "title": "2. Coats billed but not applied",
+                  "body": "A quote plans a primer plus two finishing coats. The professional applies a primer plus a single finishing coat, which covers well enough visually to pass handover. The result after six months: reduced durability, faster yellowing, marks visible when washing. The remedy: the declared paint consumption must be consistent with the painted area (manufacturer data sheets give a coverage per square metre per coat). Framed payment allows the settlement to be held if the fraud is documented."
+                },
+                {
+                  "title": "3. Facade renovation without a prior structural diagnosis",
+                  "body": "A facade specialist who paints or renders directly on a facade without a prior diagnosis (active cracks, crumbling surface, damp marks, structural defects) delivers a renovation that deteriorates within the year. On Parisian or old facades, a prior diagnosis report, treatment of active cracks with repair mortar and reinforced bridging of micro-cracks are essential. The quote must always mention the prior diagnosis and the specific treatment of the defects identified."
+                }
+              ]
+            },
+            "howItWorks": {
+              "title": "How it works in 3 steps",
+              "lead": "The process on Artisan Compétent consists of three steps: describing the need, validating the quote with framed payment, intervention and settlement after 96h.",
+              "steps": [
+                "You describe your need (breakdown, repair or full project) on Artisan Compétent and receive a detailed quote from a verified painter and facade specialist in your area.",
+                "You approve the quote, payment is processed via Stripe and settlement is deferred, the job is scheduled.",
+                "The painter and facade specialist carries out the work, you have 96h to validate the work or report an abuse. Without dispute, the professional is paid."
+              ]
+            },
+            "faq": {
+              "title": "Frequently asked questions",
+              "lead": "This FAQ gathers the questions most often asked by individuals looking for a verified painter and facade specialist on Artisan Compétent.",
+              "items": [
+                {
+                  "q": "What insurance must a painter or facade specialist have?",
+                  "a": "An interior painter must hold at least RC pro insurance, and decennial insurance if the work goes beyond everyday painting (notably waterproofing treatments, technical paints on exterior surfaces). For a facade specialist working on facade renovation or exterior render, decennial insurance is mandatory under article 1792 of the Civil Code because facade renovation contributes to the waterproofing of the building. On Artisan Compétent, this insurance is verified before approval, in addition to the SIRET."
+                },
+                {
+                  "q": "Is facade renovation really mandatory every ten years?",
+                  "a": "Article L.132-1 of the Construction and Housing Code requires owners to maintain and periodically renovate facades. In municipalities listed by prefectoral or municipal order, the obligation is a renovation at least every ten years. In Paris in particular, the obligation is strictly enforced. The mayor can issue an individual order requiring works within a deadline, with works carried out ex officio at the owner’s expense in case of default. A verified facade specialist knows these rules."
+                },
+                {
+                  "q": "Qualibat 6111 or 6311: which qualification should you look for?",
+                  "a": "Qualibat 6111 covers everyday interior painting. Qualibat 6311 covers facade renovation in paint and coatings. For facade renovation jobs eligible for MaPrimeRénov’ (for example when external thermal insulation is combined with the renovation), the RGE label backed by Qualibat is required. A professional without Qualibat can work, but the qualification remains a strong indicator of structure and compliance with DTUs."
+                },
+                {
+                  "q": "How much does painting a room or renovating a facade cost?",
+                  "a": "The cost depends on the area, the planned number of coats, the condition of the surfaces (washing, sanding, filling, levelling), the type of paint (acrylic, alkyd, low VOC, anti-damp, anti-crack for facades), and for facade renovation, the prior diagnosis and any structural repair. No reliable national flat rate exists and Artisan Compétent does not publish made-up price ranges. The quote must specify the number of coats, the brand and the reference of the paint."
+                },
+                {
+                  "q": "How does framed payment work for a painting or facade job?",
+                  "a": "Payment is processed via Stripe, the payment provider. When the client approves the quote, the payment leaves their account but the professional's settlement stays deferred. The professional is paid 96h after job completion, without dispute. This window lets you check the quality of surface preparation, that the planned number of coats was actually applied, the final appearance, the absence of drips or gaps and that the technical data sheets of the paints used were provided."
+                },
+                {
+                  "q": "Does Klarna 3x interest-free apply to a painting or facade job?",
+                  "a": "Klarna 3x interest-free can be offered by the professional within applicable Klarna limits. Activation is not automatic: it is negotiated between you and the professional. Framed payment remains active: instalment payment is protected until job validation at 96h. For a full renovation of a house or building facade, splitting the work into phases (facade by facade) is often more suitable than standard instalments."
+                },
+                {
+                  "q": "What is CMOD for on an interior painting or facade job?",
+                  "a": "CMOD is a paid optional service providing remote project management support. Two complimentary call options exist, activated only in the event of a reported dispute after a failed amicable resolution with the professional. Full follow-up includes reviewing the quote, checking the planned number of coats, verifying surface treatment, checking the prior diagnosis for facade renovation, validating the selected paint references and handling prior work authorisation with the town hall for the facade. Detailed follow-up is billed as an option."
+                },
+                {
+                  "q": "What if the paint blisters or flakes a few weeks later?",
+                  "a": "As long as the 96h period after job completion has not elapsed, the defect can be reported and the settlement held. Beyond that, the one-year completion guarantee (garantie de parfait achèvement) applies to finishing defects, and decennial insurance to damage affecting the building’s waterproofing in facade renovation. Blistering paint generally reflects insufficient surface preparation or a damp surface not treated beforehand. The quote should always detail the planned preparation."
+                },
+                {
+                  "q": "Which cities does Artisan Compétent cover for painting and facade renovation?",
+                  "a": "Artisan Compétent currently covers Paris, Lyon and Marseille, with a 50 km intervention radius around each city. In Paris in particular, mandatory facade renovation under article L.132-1 of the CCH generates a recurring flow of work."
+                },
+                {
+                  "q": "What are VOCs and why take them into account when painting?",
+                  "a": "VOCs (volatile organic compounds) are solvents that evaporate as paint dries and degrade indoor air quality. European directive 2004/42/EC regulates their content in paints and varnishes. In homes, and particularly in children’s rooms, choosing a low-VOC paint is recommended. The quote should always mention the brand and reference of the paints used, which lets you check the VOC content on the manufacturer’s data sheet."
+                }
+              ]
+            },
+            "conclusion": {
+              "title": "To go further",
+              "body": "A full repaint of an apartment, a mandatory facade renovation in Paris under article L.132-1 of the CCH, anti-damp technical paint in a basement, treatment of facade cracks or installing glass fibre fabric before painting: Artisan Compétent frames the verification of the painter or facade specialist (SIRET, RC pro, decennial insurance) and your framed payment up to 96h after job completion.",
+              "footer": "Painter verified for SIRET, RC pro and decennial insurance. Qualibat qualification displayed. Framed payment processed via Stripe."
+            },
+            "service": {
+              "type": "Interior painting and facade renovation",
+              "name": "Verified interior painter and facade specialist — Artisan Compétent",
+              "description": "Verified interior painter and facade specialist on Artisan Compétent. Painting, facade renovation, RC pro and decennial insurance checked. Framed payment via Stripe."
+            },
+            "howToName": "How to hire a verified painter and facade specialist with Artisan Compétent"
+          },
+          {
+            "name": "Drywall installer",
+            "title": "Find a verified drywall installer, taper and insulation installer, active decennial insurance and a framed job",
+            "tagline": "This page lists the jobs handled by verified drywall installers, tapers and insulation installers on Artisan Compétent and the mechanism that frames your payment, from the priced quote to settlement 96h after job completion.",
+            "verifiedBadge": "In short, a verified drywall or insulation installer on Artisan Compétent has their SIRET checked, their RC pro and decennial insurance up to date, and their RGE Qualibat qualification displayed for jobs eligible for MaPrimeRénov’ grants. Framed payment processed via Stripe, 96h to report a defect. Current coverage: Paris, Lyon and Marseille, within a 50 km radius of each city.",
+            "description": {
+              "p1": "A verified drywall or insulation installer on Artisan Compétent has their SIRET checked, their RC pro up to date and their decennial insurance active. Insulation falls fully within the scope of decennial insurance under article 1792 of the Civil Code. For jobs eligible for MaPrimeRénov’ or CEE, the RGE label backed by Qualibat is required and displayed. Payment is framed and processed via Stripe, with a 96h window to report a defect."
+            },
+            "whenToCall": {
+              "title": "When to call a verified drywall installer",
+              "lead": "A verified drywall installer, taper and insulation installer handle plasterboard installation, partitions, wall linings, suspended ceilings and interior thermal and acoustic insulation.",
+              "body": "Professionals listed on Artisan Compétent in this category handle scheduled interior jobs. Typical cases:",
+              "items": [
+                "Installing plasterboard partitions on metal framing, with or without thermal and acoustic insulation",
+                "Interior thermal lining of exterior walls, with mineral wool, wood fibre or polystyrene, BA13 boards as finish",
+                "Installing plasterboard suspended ceilings, hung or self-supporting, with acoustic integration",
+                "Taping and jointing plasterboard, with ready-to-paint finishes",
+                "Installing technical boards: moisture-resistant in wet rooms, fire-rated in protected walls, acoustic in party walls",
+                "Insulating converted or unconverted lofts, meeting the target thermal resistance R for grants",
+                "Creating interior plasterboard features: niches, alcoves, cladding panels, partial separations",
+                "Repairing existing partitions, treating cracks, refurbishing before painting"
+              ],
+              "footer": "Each of these jobs is governed by DTU 25.41 on plasterboard installation, by the European Euroclasses for fire classification and by decennial guarantee requirements on insulation. On Artisan Compétent, these points are checked upfront through verification of insurance and qualifications."
+            },
+            "whyUs": {
+              "title": "Why use Artisan Compétent for your plastering, taping and interior insulation work",
+              "lead": "Artisan Compétent verifies the drywall or insulation installer upfront, processes your payment via Stripe and gives you 96h to validate the job before any settlement is made.",
+              "blocks": [
+                {
+                  "title": "A verified professional, not a stranger found on Google",
+                  "lead": "Every drywall installer, taper or insulation installer listed on Artisan Compétent has their SIRET checked against public databases (Annuaire des Entreprises, INSEE/SIRENE) and their insurance verified before approval.",
+                  "body": "Verification covers four items: active SIRET, RC pro insurance covering the activity, mandatory decennial insurance on insulation and plastering, and declared qualifications (Qualibat 4131 standard plastering, 4132 technical plastering, RGE label for grant-eligible jobs). A professional with any of these documents missing or expired is not approved. The RGE qualification is decisive for individuals who want to use MaPrimeRénov’ or CEE for interior insulation."
+                },
+                {
+                  "title": "Framed payment: your money stays protected until the end of the job",
+                  "lead": "Payment is processed via Stripe, the payment provider, which governs the entire process, from quote to settlement.",
+                  "body": "Payment leaves your account when you approve the drywall installer's quote, but the professional's settlement stays deferred, the payment being processed by Stripe. The professional is then paid 96h after job completion, without dispute. For an insulation job, this window lets you check the actual thickness installed (ideally before the boards are closed), the quality of the joints, the flatness of the walls, the absence of visible defects and that the thermal resistance R announced for grants is met."
+                },
+                {
+                  "title": "CMOD (option): an advisor for large projects",
+                  "lead": "CMOD is a paid optional service providing remote project management support. Two complimentary calls offered under specific conditions.",
+                  "body": "CMOD (Digital Project Management Advisor) is a paid optional service. Two complimentary call options exist, activated only in the event of a reported dispute after a failed amicable resolution with the professional. Full follow-up includes reviewing the quote, checking the planned thermal resistance R, verifying prior damp treatment if needed, checking the RGE qualification, validating the job schedule (notably the inspection before the boards are closed) and MaPrimeRénov’ eligibility. Detailed follow-up is billed as an option."
+                }
+              ]
+            },
+            "pricing": {
+              "title": "How much does board installation, taping or interior insulation cost",
+              "lead": "No reliable flat price exists in plastering and insulation: the cost depends on the area, the insulation thickness, the type of surfaces and the chosen finish, which are only known after a visit or a detailed exchange.",
+              "body": "The price depends on five cumulative variables. The factors that move a quote:",
+              "items": [
+                "The area to treat, measured in square metres of partition, lining or ceiling",
+                "The insulation thickness and target thermal resistance R, with a cost that rises with R",
+                "The type of insulation (mineral wool, wood fibre, expanded or extruded polystyrene, polyurethane)",
+                "The complexity of the surfaces (straight walls, window sills, corners, wet rooms, lofts with sloping ceilings)",
+                "The type of board chosen (standard BA13, moisture-resistant, fire-rated, high-density acoustic) and the requested finish"
+              ],
+              "footer": "Artisan Compétent requires a priced and accepted quote before any work. The quote must specify the thermal resistance R, the type of insulation, the thickness, the board type and the exact measurements. Klarna 3x interest-free payment can be offered by the professional, negotiated between client and professional."
+            },
+            "traps": {
+              "title": "3 traps to avoid when hiring a drywall installer",
+              "lead": "Interior insulation is an area where the result can rarely be checked once the boards are closed. Three abusive practices are common.",
+              "body": "Clients cannot technically read a thermal resistance or a fire rating. That is exactly what makes the inspection before closing and framed payment useful.",
+              "items": [
+                {
+                  "title": "1. Actual insulation thickness lower than billed",
+                  "body": "The professional bills insulation at a target R (for example R = 3.7 for MaPrimeRénov’) but installs a lower thickness, sometimes by assembling offcuts or leaving gaps at the top. Once the boards are closed, checking becomes almost impossible without dismantling. The remedy is to schedule an inspection before closing, ideally photographed and dated. The quote must always specify the thickness in millimetres and the R value as a number. Framed payment allows the settlement to be held if the installation is non-compliant and noticed in time."
+                },
+                {
+                  "title": "2. Poorly made joints that crack a few months later",
+                  "body": "Taping joints requires several passes (bedding, smoothing, finishing), with drying times respected between coats and suitable compounds used. A professional who skips these steps to speed up the job delivers joints that crack in the first months, due to humidity variations and micro-movements of the building. The result shows in the final paint (fine visible cracks). The quote should mention compliance with DTU 25.41 and specify the number of passes planned on the joints."
+                },
+                {
+                  "title": "3. Fire rating not met in public buildings (ERP) or multi-unit buildings",
+                  "body": "In ERP or multi-unit buildings, safety regulations require a precise reaction-to-fire rating depending on the building category and the type of wall (between dwellings, towards common areas). A professional who installs standard BA13 boards instead of the expected fire-rated boards exposes the project owner to refusal at handover, an obligation to redo the work and liability in case of a claim. The quote must always state the reference and Euroclass rating of the boards installed."
+                }
+              ]
+            },
+            "howItWorks": {
+              "title": "How it works in 3 steps",
+              "lead": "The process on Artisan Compétent consists of three steps: describing the need, validating the quote with framed payment, intervention and settlement after 96h.",
+              "steps": [
+                "You describe your need (breakdown, repair or full project) on Artisan Compétent and receive a detailed quote from a verified drywall installer in your area.",
+                "You approve the quote, payment is processed via Stripe and settlement is deferred, the job is scheduled.",
+                "The drywall installer carries out the work, you have 96h to validate the work or report an abuse. Without dispute, the professional is paid."
+              ]
+            },
+            "faq": {
+              "title": "Frequently asked questions",
+              "lead": "This FAQ gathers the questions most often asked by individuals looking for a verified drywall installer on Artisan Compétent.",
+              "items": [
+                {
+                  "q": "What insurance must a drywall or insulation installer have to work in my home?",
+                  "a": "A drywall installer and an insulation installer must hold RC pro insurance and decennial insurance, which is particularly important for insulation since insulation defects fall within the scope of decennial insurance under article 1792 of the Civil Code. On Artisan Compétent, the SIRET, RC pro and decennial insurance are verified before approval. For jobs eligible for MaPrimeRénov’ or CEE, the RGE Qualibat qualification is required and displayed on the professional’s profile."
+                },
+                {
+                  "q": "Qualibat 4131 or 4132: what is the difference for plastering and insulation?",
+                  "a": "Qualibat 4131 covers standard plastering (partitions, linings, suspended ceilings). Qualibat 4132 covers technical plastering (fire-rated partitions, acoustics, reinforced interior thermal insulation). The RGE label backed by Qualibat is required for MaPrimeRénov’ grants and CEE on insulation. A professional without qualification can work on jobs not eligible for grants, but individuals cannot use public grants without RGE."
+                },
+                {
+                  "q": "How much does interior wall insulation with boards on framing cost?",
+                  "a": "The cost depends on the area to treat, the chosen insulation thickness, the insulating material (mineral wool, wood fibre, polystyrene, polyurethane), the complexity of the surface (sound wall, damp wall to treat beforehand, sloping ceiling) and the chosen finish (standard BA13, moisture-resistant, fire-rated). No reliable national flat rate exists and Artisan Compétent does not publish made-up price ranges. The quote must specify the installed thickness, the type of insulation and its thermal resistance R."
+                },
+                {
+                  "q": "How does framed payment work for an interior insulation job?",
+                  "a": "Payment is processed via Stripe, the payment provider. When the client approves the quote, the payment leaves their account but the professional's settlement stays deferred. The professional is paid 96h after job completion, without dispute. This window lets you check the actual insulation thickness installed before the partitions are closed, the quality of the board joints, the compliance of the announced thermal treatment and that the documents needed for grant applications were provided."
+                },
+                {
+                  "q": "Is Klarna 3x interest-free available for a drywall and insulation job?",
+                  "a": "Klarna 3x interest-free can be offered by the professional within applicable Klarna limits. Activation is not automatic: it is negotiated between you and the professional. Framed payment remains active: instalment payment is protected until job validation at 96h. For large projects (full interior insulation of a house), splitting by phases or by rooms is often more suitable than standard instalments."
+                },
+                {
+                  "q": "What is CMOD for on an interior insulation job?",
+                  "a": "CMOD is a paid optional service providing remote project management support. Two complimentary call options exist, activated only in the event of a reported dispute after a failed amicable resolution with the professional. Full follow-up includes reviewing the quote, checking the planned thermal resistance R against the one billed, verifying the RGE qualification for grants, validating prior damp treatment and MaPrimeRénov’ eligibility. Detailed follow-up is billed as an option."
+                },
+                {
+                  "q": "What happens if the installed insulation thickness does not match the one billed?",
+                  "a": "As long as the 96h period after job completion has not elapsed, the client can report the defect and hold the settlement. Checking is easier if done before the finishing boards are installed. This is one of the main benefits of CMOD follow-up: scheduling a checkpoint before closing to photograph the insulation in place and confirm the thickness. Beyond the 96h, decennial insurance takes over for insulation defects that make the home unfit for its thermal purpose."
+                },
+                {
+                  "q": "What fire rating for plasterboard in homes and public buildings (ERP)?",
+                  "a": "Reaction-to-fire rating is defined by the European Euroclasses (A1 to F). Standard BA13 plasterboard is rated A2-s1,d0. In homes, regulations impose specific requirements on walls between dwellings and between a dwelling and common areas. In ERP, safety regulations impose precise ratings depending on the building category. The quote should always state the reference and rating of the boards installed, especially for ERP or multi-unit building projects."
+                },
+                {
+                  "q": "Which cities does Artisan Compétent cover for plastering and insulation?",
+                  "a": "Artisan Compétent currently covers Paris, Lyon and Marseille, with a 50 km intervention radius around each city. Interior insulation is a very active field in all major cities (Paris, Marseille, Lyon) due to ongoing energy renovation plans."
+                }
+              ]
+            },
+            "conclusion": {
+              "title": "To go further",
+              "body": "Loft insulation to bring up to RGE standards for MaPrimeRénov’, a separation partition to install, thermal lining on exterior walls, an acoustic suspended ceiling in a multi-unit building or an ERP project with specific fire rating: Artisan Compétent frames the verification of the drywall installer (SIRET, RC pro, decennial insurance, RGE) and your framed payment up to 96h after job completion.",
+              "footer": "Drywall installer verified for SIRET, RC pro and decennial insurance. RGE Qualibat qualification displayed for MaPrimeRénov’ grants. Framed payment processed via Stripe."
+            },
+            "service": {
+              "type": "Plastering, taping and interior insulation",
+              "name": "Verified drywall installer, taper and insulation installer — Artisan Compétent",
+              "description": "Verified drywall installer, taper and insulation installer on Artisan Compétent. BA13 installation, interior insulation, RGE Qualibat. Framed payment via Stripe."
+            },
+            "howToName": "How to hire a verified drywall installer with Artisan Compétent"
+          }
+        ]
+      },
+      "tilerFlooring": {
+        "pageTitle": "Verified floor covering installer | Tiles, parquet | Artisan Compétent",
+        "title": "Find a verified floor covering installer, active decennial insurance and a framed job",
+        "name": "Tiler & Floor Covering",
+        "shortName": "Tiler & Floor Covering",
+        "metaTitle": "Verified floor covering installer{{ atCity }} | Tiles, parquet | Artisan Compétent",
+        "metaDescription": "Verified floor covering installer{{ atCity }} on Artisan Compétent. Tiles, parquet, resilient flooring. RC pro and decennial insurance checked. Framed payment via Stripe.",
+        "metaKeywords": "tile installation{{ atCity }}, parquet installation{{ atCity }}, floor covering{{ atCity }}, verified tiler, parquet installer, laminate flooring installation, levelling before installation, UPEC rating, Qualibat tiling, DTU 52.1 bedded tiling, DTU 51.2 glued parquet, floor covering framed payment",
+        "tagline": "This page lists the jobs handled by verified floor covering installers on Artisan Compétent and the mechanism that frames your payment, from the priced quote to settlement 96h after job completion.",
+        "verifiedBadge": "In short, a verified floor covering installer on Artisan Compétent has their SIRET checked, their RC pro and decennial insurance up to date, and their Qualibat qualification displayed when declared. Installation compliant with DTU 52.1, 52.2, 51.2 or 51.11 depending on the covering. Framed payment processed via Stripe, 96h to report a defect. Current coverage: Paris, Lyon and Marseille, within a 50 km radius of each city.",
+        "description": {
+          "p1": "A verified tile, parquet or resilient flooring installer on Artisan Compétent has their SIRET checked, their RC pro up to date and their decennial insurance active. Floor defects that make the covering unfit for its purpose fall within the scope of article 1792 of the Civil Code. The consistency of the UPEC rating with the room, compliance with the applicable DTU and the quality of the levelling determine how long the covering lasts. Payment is framed and processed via Stripe, with a 96h window to report a defect."
+        },
+        "whenToCall": {
+          "title": "When to call a verified floor covering installer",
+          "lead": "A verified floor covering installer works on tiles, parquet, laminate, PVC, linoleum and carpet, in renovation as well as new construction.",
+          "body": "Professionals listed on Artisan Compétent in this category handle interior covering jobs. Typical cases:",
+          "items": [
+            "Installing porcelain stoneware tiles on floors and walls, bedded or glued, on a concrete slab or screed",
+            "Installing solid parquet, nailed or floating, engineered parquet fully glued or floating",
+            "Installing floating laminate flooring with a suitable acoustic underlay",
+            "Installing PVC flooring in rolls or tiles, loose-laid, glued or weighted",
+            "Installing carpet in rolls, tiles or stretched, with acoustic underlay",
+            "Surface levelling (self-levelling) or fibre-reinforced levelling on uneven or old surfaces",
+            "Installing matching skirting boards, threshold strips and finishing profiles",
+            "Repairing existing floors: replacing broken tiles, repainting joints, polishing a parquet"
+          ],
+          "footer": "Each of these jobs is governed by the corresponding DTU: 52.1 for bedded tiling, 52.2 for glued tiling, 51.2 for glued parquet, 51.11 for floating floors. The UPEC rating of the covering must be consistent with the use of the room. An installer without valid insurance is not approved on Artisan Compétent."
+        },
+        "whyUs": {
+          "title": "Why use Artisan Compétent for your floor covering installation and renovation work",
+          "lead": "Artisan Compétent verifies the floor covering installer upfront, processes your payment via Stripe and gives you 96h to validate the installation before any settlement is made.",
+          "blocks": [
+            {
+              "title": "A verified professional, not a stranger found on Google",
+              "lead": "Every floor covering installer listed on Artisan Compétent has their SIRET checked against public databases (Annuaire des Entreprises, INSEE/SIRENE) and their insurance verified before approval.",
+              "body": "Verification covers four items: active SIRET, RC pro insurance covering the activity, mandatory decennial insurance on bedded or glued floor coverings, and declared qualifications (Qualibat 6221 tiling, 6311 and other labels depending on specialty). A professional with any of these documents missing or expired is not approved. Qualibat qualification remains a strong indicator of compliance with DTUs and good practice."
+            },
+            {
+              "title": "Framed payment: your money stays protected until the end of the job",
+              "lead": "Payment is processed via Stripe, the payment provider, which governs the entire process, from quote to settlement.",
+              "body": "Payment leaves your account when you approve the installer's quote, but the professional's settlement stays deferred, the payment being processed by Stripe. The professional is then paid 96h after job completion, without dispute. For a floor installation, this window lets you check flatness, the absence of hollow-sounding tiles, the quality of cuts and joints, the compliance of the reference and UPEC rating delivered, and that the manufacturer’s technical data sheets were provided."
+            },
+            {
+              "title": "CMOD (option): an advisor for large projects",
+              "lead": "CMOD is a paid optional service providing remote project management support. Two complimentary calls offered under specific conditions.",
+              "body": "CMOD (Digital Project Management Advisor) is a paid optional service. Two complimentary call options exist, activated only in the event of a reported dispute after a failed amicable resolution with the professional. Full follow-up includes reviewing the quote, checking the UPEC rating against the use of each room, verifying whether levelling is needed, checking the applicable DTU, validating the choice of control and expansion joints, and the consistency of the layout plan. Detailed follow-up is billed as an option."
+            }
+          ]
+        },
+        "pricing": {
+          "title": "How much does tile, parquet or resilient flooring installation cost",
+          "lead": "No reliable flat price exists for floor coverings: the cost depends on the material, the UPEC rating, the condition of the subfloor and the complexity of installation, which are only known after a visit or a detailed exchange.",
+          "body": "The price depends on five cumulative variables. The factors that move a quote:",
+          "items": [
+            "The type of covering (porcelain stoneware tiles, solid or engineered parquet, laminate, PVC, linoleum, carpet)",
+            "The area to cover and the complexity of the room (shape, cuts, returns, stairs)",
+            "The condition of the subfloor and the need for levelling (self-levelling, fibre-reinforced, levelling thickness)",
+            "The chosen installation method (bedded, fully glued, floating) and the target UPEC rating",
+            "The layout plan and finishes (control joints, expansion joints, skirting boards, profiles)"
+          ],
+          "footer": "Artisan Compétent requires a priced and accepted quote before any work. The quote must specify the covering reference, its UPEC rating, the DTU applied, whether levelling is needed and the chosen layout plan. Klarna 3x interest-free payment can be offered by the professional, negotiated between client and professional."
+        },
+        "traps": {
+          "title": "3 traps to avoid when hiring a floor covering installer",
+          "lead": "Floor covering installation is an area where the quality of preparation determines how the floor holds up over ten years. Three abusive practices are common.",
+          "body": "The detailed quote and the inspection before installation are the main control tools, complemented by framed payment.",
+          "items": [
+            {
+              "title": "1. Skipped levelling that creates defects within a few months",
+              "body": "An installer who lays a covering directly on an uneven subfloor delivers a floor that quickly shows defects: hollow-sounding tiles, floating parquet that clicks underfoot, cracking joints, uneven thresholds. Yet the need for levelling is foreseeable from the visit, using a straightedge check. The remedy: the quote must explicitly state whether levelling is needed, and specify the thickness and type of product chosen. A prior visit of the subfloor settles the question before signing."
+            },
+            {
+              "title": "2. Materials substituted between quote and installation",
+              "body": "A quote specifies a well-known brand of tile, a precise UPEC rating, a defined format. At installation, the installer delivers a visually similar product but of a lower reference, with a lower UPEC rating, reduced thickness or a generic manufacturer. The difference shows with use (premature wear, sensitivity to moisture, breakage). The remedy: the quote must state the exact brand, product reference, UPEC rating, thickness and format. Framed payment allows the settlement to be held if the delivered product does not match."
+            },
+            {
+              "title": "3. Poorly sized control and expansion joints",
+              "body": "Bedded or glued floor coverings require control joints at regular intervals (beyond 40 m² or certain lengths depending on the DTU) and expansion joints along the walls. An installer who skips these rules delivers a floor that cracks with expansion, particularly in rooms exposed to large temperature variations (conservatories, covered terraces, south-facing rooms). The quote should state the DTU applied and the planned layout of control and expansion joints."
+            }
+          ]
+        },
+        "howItWorks": {
+          "title": "How it works in 3 steps",
+          "lead": "The process on Artisan Compétent consists of three steps: describing the need, validating the quote with framed payment, intervention and settlement after 96h.",
+          "steps": [
+            "You describe your need (breakdown, repair or full project) on Artisan Compétent and receive a detailed quote from a verified floor covering installer in your area.",
+            "You approve the quote, payment is processed via Stripe and settlement is deferred, the job is scheduled.",
+            "The floor covering installer carries out the work, you have 96h to validate the work or report an abuse. Without dispute, the professional is paid."
+          ]
+        },
+        "faq": {
+          "title": "Frequently asked questions",
+          "lead": "This FAQ gathers the questions most often asked by individuals looking for a verified floor covering installer on Artisan Compétent.",
+          "items": [
+            {
+              "q": "What insurance must a floor covering installer have?",
+              "a": "A tile, parquet or floor covering installer must hold RC pro and decennial insurance, which is particularly important since floor defects (detachment, leaks through tiled floors, deformation) fall within the scope of article 1792 of the Civil Code when they make the floor unfit for its purpose. On Artisan Compétent, the SIRET, RC pro and decennial insurance are verified before approval, and the Qualibat qualification is displayed when declared."
+            },
+            {
+              "q": "What is the UPEC rating of a floor covering?",
+              "a": "The UPEC rating is a French standard that qualifies the resistance of a floor covering according to four criteria: Wear (U), Indentation (P), behaviour with Water (E) and resistance to Chemicals (C). Each criterion receives a grade. For each room, a minimum rating is recommended (for example U2sP2 for a living room, U3P3E2 for a kitchen). The quote should always specify the UPEC rating of the chosen covering and its consistency with the use of the room."
+            },
+            {
+              "q": "Is levelling always needed before installing a floor covering?",
+              "a": "Levelling is necessary as soon as the flatness of the subfloor does not meet the tolerances set by the DTU for the covering (DTU 52.1 for bedded tiling, 52.2 for glued, 51.2 for glued parquet, 51.11 for floating floors). On old or uneven subfloors, it is almost systematic. An installer who lays directly on an uneven floor delivers a covering that deforms, sounds hollow, or whose joints crack with expansion. The quote should explicitly state whether levelling is needed."
+            },
+            {
+              "q": "How much does tile, parquet or resilient flooring installation cost?",
+              "a": "The cost depends on the area, the chosen material (porcelain stoneware tiles, solid or engineered parquet, laminate, PVC, linoleum, carpet), the target UPEC rating, the condition of the subfloor and the complexity of installation (cuts, patterns, layout). No reliable national flat rate exists and Artisan Compétent does not publish made-up price ranges. The quote must specify the type and reference of the covering, the installation method and whether levelling is needed."
+            },
+            {
+              "q": "How does framed payment work for a floor installation job?",
+              "a": "Payment is processed via Stripe, the payment provider. When the client approves the quote, the payment leaves their account but the professional's settlement stays deferred. The professional is paid 96h after job completion, without dispute. This window lets you check the flatness of the installed floor, the absence of visible defects (breaks, stains, irregular joints), the quality of the cuts and the compliance of the delivered covering with the quote (reference, rating, dimensions)."
+            },
+            {
+              "q": "Does Klarna 3x interest-free apply to a floor covering job?",
+              "a": "Klarna 3x interest-free can be offered by the professional within applicable Klarna limits. Activation is not automatic: it is negotiated between you and the professional. Framed payment remains active: instalment payment is protected until job validation at 96h. For large projects (full renovation of a house’s floors), splitting by rooms or by floors is often more suitable than standard instalments."
+            },
+            {
+              "q": "What is CMOD for on a floor installation job?",
+              "a": "CMOD is a paid optional service providing remote project management support. Two complimentary call options exist, activated only in the event of a reported dispute after a failed amicable resolution with the professional. Full follow-up includes reviewing the quote, checking the consistency of the chosen UPEC rating with the use of the room, verifying whether levelling is needed, checking the applicable DTU and validating the choice of material. Detailed follow-up is billed as an option."
+            },
+            {
+              "q": "What happens if the tiles sound hollow or the joints crack?",
+              "a": "As long as the 96h period after job completion has not elapsed, the defect can be reported and the settlement held. Beyond that, the one-year completion guarantee (garantie de parfait achèvement) covers visible defects and decennial insurance covers damage that makes the floor unfit for its purpose. Hollow-sounding tiles reflect a bonding defect or an unprepared subfloor. Cracking joints often reflect poor sizing or installation of control and expansion joints."
+            },
+            {
+              "q": "Which cities does Artisan Compétent cover for floor coverings?",
+              "a": "Artisan Compétent currently covers Paris, Lyon and Marseille, with a 50 km intervention radius around each city. For regions with large temperature variations, the installation of expansion joints is particularly important."
+            }
+          ]
+        },
+        "conclusion": {
+          "title": "To go further",
+          "body": "A full floor renovation in an apartment, porcelain stoneware tiles in a kitchen, engineered parquet in bedrooms, laminate in a living room, PVC flooring in offices or levelling before installation: Artisan Compétent frames the verification of the installer (SIRET, RC pro, decennial insurance) and your framed payment up to 96h after job completion.",
+          "footer": "Installer verified for SIRET, RC pro and decennial insurance. DTU respected and UPEC rating checked. Framed payment processed via Stripe."
+        },
+        "service": {
+          "type": "Floor coverings",
+          "name": "Verified floor covering installer — Artisan Compétent",
+          "description": "Verified floor covering installer on Artisan Compétent. Tiles, parquet, resilient flooring. RC pro and decennial insurance checked. Framed payment via Stripe."
+        },
+        "howToName": "How to hire a verified floor covering installer with Artisan Compétent"
+      },
       "glazier": {
         "pageTitle": "Glazing & Mirror Work | Artisan Compétent",
         "title": "Verified glazier, from quote to overseen settlement",
         "name": "Glazing & Mirror Work",
         "shortName": "Glazing & Mirror Work",
-        "metaTitle": "Glazing & mirror work in {{ city }} — Free quote | Artisan Compétent",
-        "metaDescription": "Qualified glazier and mirror maker in {{ city }} for your glazing, mirrors, windows and glass roofs. Free quote, secure payment on Artisan Compétent.",
-        "metaKeywords": "glazier {{ city }}, mirror maker {{ city }}, glazing replacement {{ city }}, mirror installation {{ city }}",
+        "metaTitle": "Glazing & mirror work{{ atCity }} — Free quote | Artisan Compétent",
+        "metaDescription": "Qualified glazier and mirror maker{{ atCity }} for your glazing, mirrors, windows and glass roofs. Free quote, secure payment on Artisan Compétent.",
+        "metaKeywords": "glazier{{ atCity }}, mirror maker{{ atCity }}, glazing replacement{{ atCity }}, mirror installation{{ atCity }}",
         "tagline": "This page lists the glazing interventions handled by verified glaziers on Artisan Compétent and the mechanism that oversees your payment from start to finish, from the detailed quote to settlement 96h after job completion.",
-        "verifiedBadge": "In short, a verified glazier on Artisan Compétent has their SIRET checked, RC pro and decennial insurance up to date, and the certification corresponding to the technical glazing installed. The entire process is overseen by a framed payment via Stripe: quote, intervention, settlement 96h after job completion. Coverage across metropolitan France, overseas territories and Corsica across 38 zones, 50 km radius per city. Scope: glazing and mirror work. Carpentry (frames, fixed frames) is not covered in V1.",
+        "verifiedBadge": "In short, a verified glazier on Artisan Compétent has their SIRET checked, RC pro and decennial insurance up to date, and the certification corresponding to the technical glazing installed. The entire process is overseen by a framed payment via Stripe: quote, intervention, settlement 96h after job completion. Current coverage: Paris, Lyon and Marseille, within a 50 km radius of each city. Scope: glazing and mirror work. Carpentry (frames, fixed frames) is not covered in V1.",
         "description": {
           "p1": "In one sentence, on Artisan Compétent, a verified glazier has their SIRET and insurances checked beforehand, and their entire intervention (glazing installation, double glazing replacement, broken glass repair, mirrors, storefronts, glass guardrails) is overseen by a framed payment via Stripe that holds the payment for up to 96h after job completion. You only pay if the work complies with the signed quote.",
           "p2": "A verified glazier on Artisan Compétent has their SIRET checked, their RC pro and decennial insurances up to date and, if applicable, specific certifications for technical works (laminated safety glass, glass guardrails subject to the NF P01-013 standard). The Stripe framed payment oversees the entire process: the payment leaves your account when the quote is validated, remains held during the intervention, and for an additional 96h after the end of the work. This 96-hour period gives you time to report a defect (scratched glass, poorly installed seal, fogged double glazing) or non-compliance with the quote before the professional is paid, the settlement going to the glazier."
@@ -2267,11 +2719,11 @@
         "title": "Verified pest control specialist, from quote to overseen settlement",
         "name": "Pest Control (rodents, bedbugs, etc.)",
         "shortName": "Pest Control",
-        "metaTitle": "Pest control in {{ city }} — Rodents, bed bugs | Artisan Compétent",
-        "metaDescription": "Pest control specialist in {{ city }}. Rodents, bed bugs, cockroaches, wasps: fast and effective intervention. Secure payment on Artisan Compétent.",
-        "metaKeywords": "pest control {{ city }}, rodent control {{ city }}, bed bugs {{ city }}, insect control {{ city }}",
+        "metaTitle": "Pest control{{ atCity }} — Rodents, bed bugs | Artisan Compétent",
+        "metaDescription": "Pest control specialist{{ atCity }}. Rodents, bed bugs, cockroaches, wasps: fast and effective intervention. Secure payment on Artisan Compétent.",
+        "metaKeywords": "pest control{{ atCity }}, rodent control{{ atCity }}, bed bugs{{ atCity }}, insect control{{ atCity }}",
         "tagline": "This page lists the interventions handled by verified pest control specialists on Artisan Compétent and the mechanism that oversees your payment from start to finish, from the detailed quote to settlement 96h after job completion.",
-        "verifiedBadge": "In short, a verified pest control specialist on Artisan Compétent has their SIRET checked, their RC pro insurance up to date, and a valid Certibiocide certificate. The entire process is overseen by a framed payment via Stripe: quote, intervention, follow-up visits, settlement 96h after job completion. Coverage across metropolitan France, overseas territories and Corsica across 38 zones, 50 km radius per city.",
+        "verifiedBadge": "In short, a verified pest control specialist on Artisan Compétent has their SIRET checked, their RC pro insurance up to date, and a valid Certibiocide certificate. The entire process is overseen by a framed payment via Stripe: quote, intervention, follow-up visits, settlement 96h after job completion. Current coverage: Paris, Lyon and Marseille, within a 50 km radius of each city.",
         "description": {
           "p1": "In one sentence, on Artisan Compétent, a verified pest control specialist has their SIRET, insurance, and Certibiocide certification checked beforehand, and their entire intervention (rat control, insect control, disinfection, bedbug or hornet treatment) is overseen by a framed payment via Stripe that holds the payment for up to 96h after job completion. You only pay if the treatment complies with the signed quote.",
           "p2": "A verified pest control specialist on Artisan Compétent has their SIRET checked, their RC pro insurance up to date, and a valid Certibiocide certificate (a regulatory requirement for handling professional-use biocidal products). The Stripe framed payment oversees the entire process: the payment leaves your account when the quote is validated, remains held during the intervention, and for an additional 96h after the end of the work. This 96-hour period gives you time to report insufficient effectiveness, an absence of a follow-up visit, or non-compliance with the quote before the professional is paid, the settlement going to the professional."
@@ -2433,7 +2885,7 @@
             },
             {
               "q": "Which cities are covered by Artisan Compétent for pest control?",
-              "a": "Artisan Compétent aims to cover metropolitan France, the overseas territories, and Corsica, i.e., 38 zones, with an intervention radius of 50 km around each listed city. All major cities are covered (Paris, Marseille, Lyon, Toulouse, Nice, Nantes, Montpellier, Strasbourg, Bordeaux, Lille)."
+              "a": "Artisan Compétent currently covers Paris, Lyon and Marseille, with a 50 km intervention radius around each city."
             }
           ]
         },

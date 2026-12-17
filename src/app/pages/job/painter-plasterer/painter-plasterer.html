@@ -1,0 +1,195 @@
+@if (tradeContent) {
+    <article class="mx-auto max-w-screen-lg px-4 pt-8 space-y-12">
+        <!-- Un bloc repliable par métier (Peintre / Plaquiste), fermés par défaut -->
+        <div class="space-y-6">
+            @for (part of tradeContent.parts; track $index) {
+                <details class="group p-4 rounded-lg border">
+                    <summary class="flex items-center justify-between gap-4 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+                        <h1 class="text-2xl font-semibold">
+                            @if (city) {
+                                {{ 'jobs.nameAtCity' | transloco: { name: part.name, city: city.name } }}
+                            } @else {
+                                {{ part.name }}
+                            }
+                        </h1>
+                        <svg
+                            class="w-6 h-6 shrink-0 text-[var(--primary-water-green)] transition-transform duration-200 group-open:rotate-180"
+                            viewBox="0 0 24 24"
+                            aria-hidden="true"
+                            focusable="false"
+                        >
+                            <path
+                                d="m6 9 6 6 6-6"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                            />
+                        </svg>
+                    </summary>
+                    <div class="mt-6 space-y-12">
+                        <!-- Hero -->
+                        <section class="space-y-4">
+                            <h2 class="text-2xl font-semibold title">{{ part.title }}</h2>
+                            <div class="grid gap-8 items-center md:grid-cols-2">
+                                <div class="overflow-hidden rounded-lg border">
+                                    <img [src]="trade.image" [alt]="part.title" class="object-cover w-full h-64 md:h-full" />
+                                </div>
+                                <div class="space-y-3">
+                                    @if (part.verifiedBadge) {
+                                        <p class="text-sm p-3 rounded-lg bg-[var(--primary-water-green)] text-[var(--primary-beige)]">
+                                            {{ part.verifiedBadge }}
+                                        </p>
+                                    }
+                                </div>
+                            </div>
+                            @if (part.tagline) {
+                                <p class="text-sm italic text-[var(--text-muted)]">{{ part.tagline }}</p>
+                            }
+                            @if (part.description?.p1) {
+                                <p>{{ part.description.p1 }}</p>
+                            }
+                        </section>
+
+                        <!-- Quand faire appel -->
+                        @if (part.whenToCall) {
+                            <section class="space-y-3 border-t pt-8">
+                                <h2 class="text-xl font-semibold title">{{ part.whenToCall.title }}</h2>
+                                <p class="font-medium">{{ part.whenToCall.lead }}</p>
+                                <p>{{ part.whenToCall.body }}</p>
+                                <ul class="list-disc pl-5 space-y-1">
+                                    @for (item of part.whenToCall.items; track $index) {
+                                        <li>{{ item }}</li>
+                                    }
+                                </ul>
+                                @if (part.whenToCall.footer) {
+                                    <p class="text-sm italic">{{ part.whenToCall.footer }}</p>
+                                }
+                            </section>
+                        }
+
+                        <!-- Pourquoi passer par Artisan Compétent -->
+                        @if (part.whyUs) {
+                            <section class="space-y-4 border-t pt-8">
+                                <h2 class="text-xl font-semibold title">{{ part.whyUs.title }}</h2>
+                                <p>{{ part.whyUs.lead }}</p>
+                                @for (block of part.whyUs.blocks; track $index) {
+                                    <div class="space-y-1 pl-4 border-l-2 border-[var(--primary-water-green)]">
+                                        <p class="font-semibold">{{ block.title }}</p>
+                                        @if (block.lead) {
+                                            <p class="italic">{{ block.lead }}</p>
+                                        }
+                                        <p>{{ block.body }}</p>
+                                    </div>
+                                }
+                            </section>
+                        }
+
+                        <!-- Combien ça coûte -->
+                        @if (part.pricing) {
+                            <section class="space-y-3 border-t pt-8">
+                                <h2 class="text-xl font-semibold title">{{ part.pricing.title }}</h2>
+                                <p>{{ part.pricing.lead }}</p>
+                                <p>{{ part.pricing.body }}</p>
+                                <ul class="list-disc pl-5 space-y-1">
+                                    @for (item of part.pricing.items; track $index) {
+                                        <li>{{ item }}</li>
+                                    }
+                                </ul>
+                                @if (part.pricing.footer) {
+                                    <p class="text-sm italic">{{ part.pricing.footer }}</p>
+                                }
+                            </section>
+                        }
+
+                        <!-- Les pièges à éviter -->
+                        @if (part.traps) {
+                            <section class="space-y-4 border-t pt-8">
+                                <h2 class="text-xl font-semibold title">{{ part.traps.title }}</h2>
+                                <p>{{ part.traps.lead }}</p>
+                                @if (part.traps.body) {
+                                    <p>{{ part.traps.body }}</p>
+                                }
+                                @for (trap of part.traps.items; track $index) {
+                                    <div class="space-y-1">
+                                        <h3 class="font-semibold">{{ trap.title }}</h3>
+                                        <p>{{ trap.body }}</p>
+                                    </div>
+                                }
+                            </section>
+                        }
+
+                        <!-- Comment ça marche -->
+                        @if (part.howItWorks) {
+                            <section class="space-y-4 border-t pt-8">
+                                <h2 class="text-xl font-semibold title">{{ part.howItWorks.title }}</h2>
+                                <p>{{ part.howItWorks.lead }}</p>
+                                <ol class="space-y-3">
+                                    @for (step of part.howItWorks.steps; track $index) {
+                                        <li class="flex gap-3">
+                                            <span
+                                                class="flex items-center justify-center w-7 h-7 min-w-7 rounded-full bg-[var(--primary-water-green)] text-[var(--primary-beige)] text-sm font-bold"
+                                                >{{ $index + 1 }}</span
+                                            >
+                                            <p>{{ step }}</p>
+                                        </li>
+                                    }
+                                </ol>
+                            </section>
+                        }
+
+                        <!-- FAQ -->
+                        @if (part.faq) {
+                            <section class="space-y-4 border-t pt-8">
+                                <h2 class="text-xl font-semibold title">{{ part.faq.title }}</h2>
+                                @if (part.faq.lead) {
+                                    <p>{{ part.faq.lead }}</p>
+                                }
+                                <div class="space-y-4">
+                                    @for (item of part.faq.items; track $index) {
+                                        <accordion variant="faq" [title]="item.q">
+                                            <p>{{ item.a }}</p>
+                                        </accordion>
+                                    }
+                                </div>
+                            </section>
+                        }
+
+                        <!-- Conclusion -->
+                        @if (part.conclusion) {
+                            <section class="space-y-3 border-t pt-8">
+                                <h2 class="text-xl font-semibold title">{{ part.conclusion.title }}</h2>
+                                <p>{{ part.conclusion.body }}</p>
+                                @if (part.conclusion.footer) {
+                                    <p class="text-sm italic">{{ part.conclusion.footer }}</p>
+                                }
+                            </section>
+                        }
+                    </div>
+                </details>
+            }
+        </div>
+
+        <!-- Villes -->
+        <section class="border-t pt-8 space-y-8">
+            @if (city && nearbyCities.length > 0) {
+                <div class="mb-6">
+                    <h2 class="mb-6 text-xl font-semibold">
+                        {{ tradeContent.name }}
+                        {{ 'jobs.nearbyCities' | transloco: { city: city.name } }}
+                    </h2>
+                    <div class="flex flex-wrap gap-2">
+                        @for (item of nearbyCities; track item.city.slug) {
+                            <a [routerLink]="getTradeUrl(trade.slug, item.city.slug)" class="pill-link">
+                                {{ item.city.name }}
+                            </a>
+                        }
+                    </div>
+                </div>
+            }
+
+            <job-cities-section [tradeSlug]="trade.slug" />
+        </section>
+    </article>
+}

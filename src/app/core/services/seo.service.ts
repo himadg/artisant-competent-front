@@ -1,6 +1,10 @@
 import { DOCUMENT } from '@angular/common';
 import { Injectable, RendererFactory2, inject } from '@angular/core';
+import { TranslocoService } from '@jsverse/transloco';
 import { FaqEntry } from '../../shared/interfaces/faq-entry';
+import type { City } from '../../shared/interfaces/city';
+import type { TradeSeoContent } from '../../shared/interfaces/trade-seo-content';
+import { buildTradeJsonLd } from '../utils/trade-json-ld';
 
 /**
  * Service SEO : injection de données structurées Schema.org (JSON-LD) dans le <head>.
@@ -15,9 +19,37 @@ import { FaqEntry } from '../../shared/interfaces/faq-entry';
 export class SeoService {
   private readonly document = inject(DOCUMENT);
   private readonly rendererFactory = inject(RendererFactory2);
+  private readonly transloco = inject(TranslocoService);
 
   /** Identifiant du <script> JSON-LD FAQPage, utilisé pour rester idempotent. */
   private static readonly FAQ_SCRIPT_ID = 'ld-json-faqpage';
+
+  /** Identifiant du <script> JSON-LD des pages métier. */
+  private static readonly TRADE_SCRIPT_ID = 'ld-json-trade';
+
+  /**
+   * Injecte le graphe JSON-LD d'une page métier (Service, FAQPage, HowTo, BreadcrumbList).
+   * À appeler une fois le contenu i18n du métier chargé.
+   */
+  setTradeJsonLd(tradeSlug: string, content: TradeSeoContent, city: City | null): void {
+    const graph = buildTradeJsonLd({
+      tradeSlug,
+      content,
+      city,
+      labels: {
+        home: this.transloco.translate('jobs.jsonLd.home'),
+        jobs: this.transloco.translate('jobs.jsonLd.jobs'),
+        stepNames: this.transloco.translateObject<string[]>('jobs.jsonLd.howToStepNames') ?? [],
+      },
+    });
+    this.injectJsonLd(SeoService.TRADE_SCRIPT_ID, graph);
+  }
+
+  /** Retire le JSON-LD métier (navigation SPA vers une autre page). */
+  removeTradeJsonLd(): void {
+    const existing = this.document.getElementById(SeoService.TRADE_SCRIPT_ID);
+    existing?.parentNode?.removeChild(existing);
+  }
 
   /**
    * Injecte (ou remplace) le JSON-LD Schema.org `FAQPage` dans le <head>.
