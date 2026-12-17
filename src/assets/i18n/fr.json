@@ -409,8 +409,8 @@
     },
     "trustFeatures": {
       "verified": {
-        "label": "Artisans vérifiés **",
-        "desc": "Identité, assurance, siret"
+        "label": "Documents professionnels contrôlés**",
+        "desc": "Identité, SIRET et examen administratif des documents professionnels transmis"
       },
       "payment": {
         "label": "Paiement sécurisé",
@@ -540,11 +540,11 @@
         },
         {
           "slug": "painter-plasterer",
-          "name": "Peintre & plaquiste"
+          "name": "Peintre & façadier\nPlaquiste & jointeur"
         },
         {
           "slug": "tiler-flooring",
-          "name": "Carreleur & revêtement de sol"
+          "name": "Carreleur & revêtement de sol et murs"
         }
       ],
       "ctaJobs": "Voir tous nos métiers",
@@ -915,7 +915,7 @@
       "contactForm": "Formulaire de contact",
       "cgucgv": "CGU/CGV",
       "mediateur": "Médiateur de la consommation",
-      "artisansNote": "** Artisans vérifiés : Lors de l'inscription, Artisan Compétent réalise une vérification administrative des informations transmises par le professionnel (identité, SIRET, assurances et documents déclarés). Cette vérification ne dispense pas le client d'effectuer ses propres contrôles concernant les assurances, certifications et qualifications nécessaires aux travaux concernés, conformément aux CGU. Les vérifications peuvent être réalisées avant la signature du devis ou, en cas d'urgence, dans le délai de 96 heures précédant la validation définitive du chantier.",
+      "artisansNote": "<p>** <strong>Documents professionnels contrôlés :</strong> Lors de son inscription, Artisan Compétent procède à un premier examen administratif des informations et justificatifs transmis par le professionnel, notamment concernant son identité, son immatriculation, ses assurances et ses qualifications déclarées. Cet examen porte sur les documents communiqués et leur cohérence apparente. Il ne constitue ni une certification du professionnel, ni une authentification systématique auprès des organismes émetteurs, ni une garantie que les assurances souscrites couvrent chacune des interventions proposées.</p><p>Avant le commencement des travaux, il est <strong>fortement recommandé au client de vérifier directement auprès de l'assureur du professionnel</strong> que les activités, techniques et prestations prévues sur le chantier sont effectivement couvertes par les garanties souscrites, et de prendre connaissance des conditions, exclusions et limites de cette couverture. Le professionnel demeure responsable de l'exactitude de ses déclarations, de la validité de ses documents et de l'adéquation de ses assurances avec les travaux qu'il accepte et réalise.</p><p><strong>En cas d'intervention urgente</strong>, notamment lorsque les circonstances ne permettent pas au client de contacter l'assureur avant le commencement ou l'achèvement de l'intervention (par exemple, une intervention réalisée de nuit, un week-end ou un jour férié), le client peut effectuer ces vérifications après l'intervention. Il dispose alors d'un délai de <strong>96 heures à compter de la transmission du procès-verbal de fin d'intervention par le professionnel</strong> pour contacter directement l'assureur et vérifier la validité ainsi que l'étendue des garanties correspondant aux travaux réalisés, et demander, si nécessaire, tout justificatif ou renseignement complémentaire.</p><p>Les vérifications documentaires effectuées par Artisan Compétent peuvent intervenir lors de l'inscription du professionnel, avant l'acceptation d'un devis ou à tout autre moment utile. Elles ne dispensent jamais le client de procéder à ses propres vérifications auprès de l'assureur. Le délai de 96 heures constitue une possibilité de vérification différée réservée aux situations d'urgence ; il ne remplace pas la recommandation de procéder à ces vérifications avant le commencement des travaux lorsque les circonstances le permettent.</p>",
       "cancellation": "Politique d'annulation"
     },
     "copyright": "© 2026 Artisan Compétent. Tous droits réservés."
@@ -2094,7 +2094,7 @@
         "metaKeywords": "peintre vérifié{{ atCity }}, peintre intérieur{{ atCity }}, façadier{{ atCity }}, ravalement de façade, peinture maison, peintre appartement, Qualibat peinture, ravalement obligatoire 10 ans, peintre RGE, ravalement Paris, préparation supports peinture, façadier paiement encadré, plaquiste vérifié{{ atCity }}, jointeur{{ atCity }}, isolation intérieure{{ atCity }}, pose placo BA13, cloison plâtre, doublage thermique, isolation intérieure mur, Qualibat plâtrerie, RGE isolation, MaPrimeRénov’ isolation, joints plaques plâtre, faux plafond placo",
         "parts": [
           {
-            "name": "Peintre",
+            "name": "Peintre & façadier",
             "title": "Trouver un peintre d’intérieur et un façadier vérifiés, décennale active et chantier encadré",
             "tagline": "Cette page liste les interventions traitées par les peintres et façadiers vérifiés d’Artisan Compétent et le mécanisme qui encadre votre paiement, du devis chiffré au versement du règlement à l’artisan 96h après la fin du chantier.",
             "verifiedBadge": "En bref, un peintre ou un façadier vérifié sur Artisan Compétent a son SIRET contrôlé, sa RC pro à jour et sa décennale active pour le ravalement. Qualification Qualibat 6111 (peinture intérieure) ou 6311 (façade) affichée si déclarée. Paiement encadré et traité par Stripe, 96h pour signaler un défaut. Couverture actuelle : Paris, Lyon et Marseille, dans un rayon de 50 km autour de chaque ville.",
@@ -2238,7 +2238,7 @@
             "howToName": "Comment faire intervenir un peintre façadier vérifié avec Artisan Compétent"
           },
           {
-            "name": "Plaquiste",
+            "name": "Plaquiste & jointeur",
             "title": "Trouver un plaquiste, un jointeur et un isolateur vérifiés, décennale active et chantier encadré",
             "tagline": "Cette page liste les interventions traitées par les plaquistes, jointeurs et isolateurs vérifiés d’Artisan Compétent et le mécanisme qui encadre votre paiement, du devis chiffré au versement du règlement à l’artisan 96h après la fin du chantier.",
             "verifiedBadge": "En bref, un plaquiste ou un isolateur vérifié sur Artisan Compétent a son SIRET contrôlé, sa RC pro et sa décennale à jour, et sa qualification RGE Qualibat affichée pour les chantiers éligibles aux aides MaPrimeRénov’. Paiement encadré et traité par Stripe, 96h pour signaler un défaut. Couverture actuelle : Paris, Lyon et Marseille, dans un rayon de 50 km autour de chaque ville.",

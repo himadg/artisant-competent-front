@@ -119,9 +119,10 @@
 
     <!-- ── Note artisans vérifiés ** ── -->
     <div class="px-6 pb-6 mx-auto max-w-screen-lg">
-        <p class="text-xs opacity-60 leading-relaxed">
-            {{ 'footer.legal.artisansNote' | transloco }}
-        </p>
+        <div
+            class="text-xs opacity-60 leading-relaxed space-y-2"
+            [innerHTML]="'footer.legal.artisansNote' | transloco"
+        ></div>
     </div>
 
     <!-- ── Barre légale ── -->
