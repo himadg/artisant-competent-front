@@ -39,15 +39,17 @@ export const serverRoutes: ServerRoute[] = [
   { path: 'cookie-policy', renderMode: RenderMode.Prerender },
   { path: 'cancellation-policy', renderMode: RenderMode.Prerender },
 
-  // Pages métier → prérendu statique par métier
-  { path: 'job/electrician', renderMode: RenderMode.Prerender },
-  { path: 'job/locksmith', renderMode: RenderMode.Prerender },
-  { path: 'job/plumber-sanitary', renderMode: RenderMode.Prerender },
-  { path: 'job/drain-unblocker', renderMode: RenderMode.Prerender },
-  { path: 'job/heating', renderMode: RenderMode.Prerender },
-  { path: 'job/hvac', renderMode: RenderMode.Prerender },
-  { path: 'job/glazier', renderMode: RenderMode.Prerender },
-  { path: 'job/pest-control', renderMode: RenderMode.Prerender },
+  // Pages métier et métier/ville → prérendu pour chaque métier actif et chaque ville
+  ...TRADES.flatMap((trade): ServerRoute[] => [
+    { path: `job/${trade.slug}`, renderMode: RenderMode.Prerender },
+    {
+      path: `job/${trade.slug}/:city`,
+      renderMode: RenderMode.Prerender,
+      async getPrerenderParams() {
+        return CITIES.map((city) => ({ city: city.slug }));
+      },
+    },
+  ]),
 
   // Pages ville → prérendu pour chaque ville
   {
@@ -55,15 +57,6 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Prerender,
     async getPrerenderParams() {
       return CITIES.map((city) => ({ city: city.slug }));
-    },
-  },
-
-  // Pages métier/ville → prérendu avec getPrerenderParams
-  {
-    path: 'job/:trade/:city',
-    renderMode: RenderMode.Prerender,
-    async getPrerenderParams() {
-      return TRADES.flatMap((trade) => CITIES.map((city) => ({ trade: trade.slug, city: city.slug })));
     },
   },
 

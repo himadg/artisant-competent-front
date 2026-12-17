@@ -69,6 +69,27 @@ export const TRADES: TradeInfo[] = [
       `Vous souhaitez installer ou faire réparer votre système de climatisation à ${city} ? Artisan Compétent vous connecte avec des techniciens frigoristes qualifiés RGE, maîtrisant les normes en vigueur. Mise en service, entretien préventif ou réparation d'urgence : recevez plusieurs devis et choisissez en toute transparence.`,
   },
   {
+    slug: 'painter-plasterer',
+    i18nKey: 'painterPlasterer',
+    name: 'Peintre & Plaquiste',
+    longName: 'Peintre & Plaquiste',
+    isOnCall: false,
+    image: 'assets/img/peintre-plaquiste.jpg',
+    h1: (city) => `Peintre & Plaquiste à ${city}`,
+    intro: (city) => `Peintre & Plaquiste à ${city}`,
+  },
+  {
+    slug: 'tiler-flooring',
+    i18nKey: 'tilerFlooring',
+    name: 'Carreleur & Revêtement de sol',
+    longName: 'Carreleur & Revêtement de sol',
+    isOnCall: false,
+    image: 'assets/img/carreleur-revetement-sol.jpg',
+    h1: (city) => `Carreleur & Revêtement de sol à ${city}`,
+    intro: (city) => `Carreleur & Revêtement de sol à ${city}`,
+  },
+  /* Métiers désactivés
+  {
     slug: 'glazier',
     i18nKey: 'glazier',
     name: 'Vitrerie & Miroiterie',
@@ -90,6 +111,7 @@ export const TRADES: TradeInfo[] = [
     intro: (city) =>
       `Une infestation de rongeurs, punaises de lit, cafards ou guêpes à ${city} ? Artisan Compétent vous met en relation avec des techniciens en traitement des nuisibles certifiés. Identification de la source, traitement adapté et prévention des récidives. Intervention rapide, efficace et discrète. Paiement sécurisé — libéré après validation.`,
   },
+  */
 ];
 
 export const TRADES_MAP = new Map<string, TradeInfo>(TRADES.map((t) => [t.slug, t]));
