@@ -409,8 +409,8 @@
     },
     "trustFeatures": {
       "verified": {
-        "label": "Verified craftsmen **",
-        "desc": "Identity, insurance, SIRET"
+        "label": "Checked professional documents**",
+        "desc": "Identity, SIRET and administrative review of the professional documents submitted"
       },
       "payment": {
         "label": "Secure payment",
@@ -540,11 +540,11 @@
         },
         {
           "slug": "painter-plasterer",
-          "name": "Painter & drywall installer"
+          "name": "Painter & facade specialist\nDrywall installer & taper"
         },
         {
           "slug": "tiler-flooring",
-          "name": "Tiler & floor covering"
+          "name": "Tiler & floor and wall coverings"
         }
       ],
       "ctaJobs": "See all our trades",
@@ -915,7 +915,7 @@
       "contactForm": "Contact form",
       "cgucgv": "T&Cs",
       "mediateur": "Consumer mediator",
-      "artisansNote": "** Verified craftsmen: Upon registration, Artisan Compétent carries out an administrative check of the information provided by the professional (identity, SIRET, insurance and declared documents). This check does not exempt the client from carrying out their own checks regarding the insurance, certifications and qualifications required for the relevant works, in accordance with the T&Cs. Checks may be carried out before signing the quote or, in an emergency, within 96 hours before final project validation.",
+      "artisansNote": "<p>** <strong>Checked professional documents:</strong> Upon registration, Artisan Compétent carries out an initial administrative review of the information and supporting documents provided by the professional, notably regarding their identity, registration, insurance and declared qualifications. This review covers the documents provided and their apparent consistency. It does not constitute a certification of the professional, a systematic authentication with the issuing bodies, or a guarantee that the insurance taken out covers each of the services offered.</p><p>Before work begins, the client is <strong>strongly advised to check directly with the professional's insurer</strong> that the activities, techniques and services planned on the job are actually covered by the policies taken out, and to review the conditions, exclusions and limits of that cover. The professional remains responsible for the accuracy of their statements, the validity of their documents and the suitability of their insurance for the work they accept and carry out.</p><p><strong>In the case of an emergency intervention</strong>, in particular when circumstances do not allow the client to contact the insurer before the intervention starts or ends (for example, an intervention carried out at night, at the weekend or on a public holiday), the client may carry out these checks after the intervention. They then have <strong>96 hours from the professional's sending of the end-of-intervention report</strong> to contact the insurer directly, check the validity and scope of the cover for the work carried out, and request, if necessary, any supporting document or additional information.</p><p>The document checks carried out by Artisan Compétent may take place when the professional registers, before a quote is accepted or at any other relevant time. They never exempt the client from carrying out their own checks with the insurer. The 96-hour period is a deferred-check option reserved for emergencies; it does not replace the recommendation to carry out these checks before work begins when circumstances allow.</p>",
       "cancellation": "Cancellation Policy"
     },
     "copyright": "© 2026 Artisan Compétent. All rights reserved."
@@ -2074,7 +2074,7 @@
         "metaKeywords": "verified painter{{ atCity }}, interior painter{{ atCity }}, facade specialist{{ atCity }}, facade renovation, house painting, apartment painter, Qualibat painting, mandatory 10-year facade renovation, RGE painter, Paris facade renovation, paint surface preparation, facade framed payment, verified drywall installer{{ atCity }}, taper{{ atCity }}, interior insulation{{ atCity }}, BA13 plasterboard installation, plaster partition, thermal lining, interior wall insulation, Qualibat plastering, RGE insulation, MaPrimeRénov’ insulation, plasterboard joints, plasterboard suspended ceiling",
         "parts": [
           {
-            "name": "Painter",
+            "name": "Painter & facade specialist",
             "title": "Find a verified interior painter and facade specialist, active decennial insurance and a framed job",
             "tagline": "This page lists the jobs handled by verified painters and facade specialists on Artisan Compétent and the mechanism that frames your payment, from the priced quote to settlement 96h after job completion.",
             "verifiedBadge": "In short, a verified painter or facade specialist on Artisan Compétent has their SIRET checked, their RC pro up to date and their decennial insurance active for facade renovation. Qualibat 6111 (interior painting) or 6311 (facade) qualification displayed when declared. Framed payment processed via Stripe, 96h to report a defect. Current coverage: Paris, Lyon and Marseille, within a 50 km radius of each city.",
@@ -2218,7 +2218,7 @@
             "howToName": "How to hire a verified painter and facade specialist with Artisan Compétent"
           },
           {
-            "name": "Drywall installer",
+            "name": "Drywall installer & taper",
             "title": "Find a verified drywall installer, taper and insulation installer, active decennial insurance and a framed job",
             "tagline": "This page lists the jobs handled by verified drywall installers, tapers and insulation installers on Artisan Compétent and the mechanism that frames your payment, from the priced quote to settlement 96h after job completion.",
             "verifiedBadge": "In short, a verified drywall or insulation installer on Artisan Compétent has their SIRET checked, their RC pro and decennial insurance up to date, and their RGE Qualibat qualification displayed for jobs eligible for MaPrimeRénov’ grants. Framed payment processed via Stripe, 96h to report a defect. Current coverage: Paris, Lyon and Marseille, within a 50 km radius of each city.",
