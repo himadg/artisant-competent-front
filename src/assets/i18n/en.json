@@ -3389,6 +3389,34 @@
         "years": "Years of experience",
         "onCall": "On call (emergency repairs)"
       },
+      "fieldErrors": {
+        "required": "Required field.",
+        "invalid": "Invalid value.",
+        "name": "Letters, hyphens (-) and apostrophes (') only.",
+        "email": "Invalid email address.",
+        "phone": "Invalid number (format 0612345678 or 06 12 34 56 78).",
+        "underage": "You must be of legal age (18 or older).",
+        "date": "Invalid date.",
+        "siretFormat": "The SIRET must contain 14 digits.",
+        "siretInvalid": "SIRET not found or invalid.",
+        "siretClosed": "This company is closed or struck off.",
+        "siretMismatch": "The company name does not match the SIRET provided.",
+        "siretUsed": "This SIRET is already used by another account.",
+        "siretUnavailable": "SIRET verification is temporarily unavailable, please try again in a few minutes.",
+        "emailUsed": "This email is already used by another account.",
+        "phoneUsed": "This number is already used by another account.",
+        "address": "Invalid address.",
+        "addressIncomplete": "Incomplete address (number, street, 5-digit postal code, city).",
+        "postalCode": "5-digit postal code.",
+        "streetNumber": "Invalid number.",
+        "city": "Invalid city.",
+        "tooLong": "Text too long.",
+        "years": "Between 0 and 100 years.",
+        "url": "Invalid web address (http://, https:// or www.).",
+        "hoursAtLeastOne": "Fill in at least one opening day.",
+        "trustedIncomplete": "Fill in both the name and phone of the trusted contact, or neither.",
+        "formInvalid": "Some fields are invalid: please fix the ones outlined in red."
+      },
       "errors": {
         "emailUsed": "This email is already used by another account.",
         "phoneUsed": "This number is already used by another account.",
@@ -3401,6 +3429,7 @@
         "company": "Could not save: check the SIRET and the address.",
         "document": "Add the file and its expiry date (and a name for other documents).",
         "identity": "First name, last name, email and phone are required.",
+        "documentExpired": "This expiry date has already passed.",
         "rcProExpired": "This liability certificate has expired."
       },
       "missing": {

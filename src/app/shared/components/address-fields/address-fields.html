@@ -1,0 +1,53 @@
+<fieldset class="grid gap-3 sm:grid-cols-2" [formGroup]="group()">
+    <legend class="mb-1 text-sm font-medium">{{ legend() | transloco }} *</legend>
+    <input
+        [attr.name]="prefix() + '-num'"
+        formControlName="streetNumber"
+        class="w-full min-w-0 rounded border px-3 py-2"
+        [class.border-red-500]="invalid('streetNumber')"
+        placeholder="{{ 'register.fields.address.number' | transloco }}"
+    />
+    <div class="relative min-w-0">
+        <input
+            [attr.name]="prefix() + '-street'"
+            formControlName="streetName"
+            autocomplete="off"
+            class="w-full min-w-0 rounded border px-3 py-2"
+            [class.border-red-500]="invalid('streetName')"
+            placeholder="{{ 'register.fields.address.street' | transloco }}"
+            (input)="onStreetInput($event)"
+            (focus)="open.set(true)"
+            (blur)="closeSuggestions()"
+        />
+        @if (open() && suggestions().length) {
+            <ul class="overflow-y-auto absolute z-10 w-full max-h-48 bg-white rounded-b border-b shadow-sm border-x">
+                @for (s of suggestions(); track s.label) {
+                    <li class="px-3 py-2 text-sm cursor-pointer hover:bg-gray-50" (mousedown)="select(s)">{{ s.label }}</li>
+                }
+            </ul>
+        }
+    </div>
+    <input
+        [attr.name]="prefix() + '-compl'"
+        formControlName="additionalInfo"
+        class="w-full min-w-0 rounded border px-3 py-2 sm:col-span-2"
+        placeholder="{{ 'register.fields.address.complement' | transloco }}"
+    />
+    <input
+        [attr.name]="prefix() + '-zip'"
+        formControlName="postalCode"
+        inputmode="numeric"
+        maxlength="5"
+        class="w-full min-w-0 rounded border px-3 py-2"
+        [class.border-red-500]="invalid('postalCode')"
+        placeholder="{{ 'register.fields.address.zip' | transloco }}"
+        (input)="onPostalCodeInput($event)"
+    />
+    <input
+        [attr.name]="prefix() + '-city'"
+        formControlName="city"
+        class="w-full min-w-0 rounded border px-3 py-2"
+        [class.border-red-500]="invalid('city')"
+        placeholder="{{ 'register.fields.address.city' | transloco }}"
+    />
+</fieldset>

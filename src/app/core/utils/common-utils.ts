@@ -15,6 +15,18 @@ export function normalizeName(name: string): string {
     .trim();
 }
 
+/** Retire espaces, points, tirets et parenthèses d'un numéro saisi à la main ("06 12 34 56 78" → "0612345678"). */
+export function normalizePhone(value: string): string {
+  return (value ?? '').replaceAll(/[\s.\-()]/g, '');
+}
+
+/** Nom de famille en majuscules, comme à l'ancienne inscription. */
+export const formatLastName = (name: string): string => name.trim().toUpperCase();
+
+/** Prénom avec une majuscule à chaque partie ("jean-luc" → "Jean-Luc"). */
+export const formatFirstName = (name: string): string =>
+  name.trim().toLowerCase().replaceAll(/(^|[\s'-])(\p{L})/gu, (_m, sep: string, ch: string) => sep + ch.toUpperCase());
+
 export const capitalize = (str: string): string => `${str.charAt(0).toUpperCase()}${str.slice(1).toLowerCase()}`;
 
 export function evaluatePasswordCriteria(safePwd = '') {
