@@ -134,14 +134,19 @@
             </p>
         </div>
 
-        <app-turnstile
-            [siteKey]="turnstileSiteKey"
-            (resolved)="onCaptchaResolved($event)"
-            (expired)="onCaptchaReset()"
-            (errored)="onCaptchaReset()"
-        />
+        <div [class.border]="captchaMissing()" [class.border-red-500]="captchaMissing()" [class.rounded]="captchaMissing()">
+            <app-turnstile
+                [siteKey]="turnstileSiteKey"
+                (resolved)="onCaptchaResolved($event)"
+                (expired)="onCaptchaReset()"
+                (errored)="onCaptchaReset()"
+            />
+        </div>
 
-        <label class="flex gap-2 items-start text-xs cursor-pointer">
+        <label
+            class="flex gap-2 items-start p-1 text-xs rounded border border-transparent cursor-pointer"
+            [class.border-red-500]="showError('terms') || (form.controls.terms.invalid && form.touched)"
+        >
             <input type="checkbox" formControlName="terms" class="mt-0.5" />
             <span>
                 <button

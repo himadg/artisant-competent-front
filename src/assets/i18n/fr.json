@@ -3871,6 +3871,34 @@
         "years": "Années d'expérience",
         "onCall": "Astreinte (dépannage d'urgence)"
       },
+      "fieldErrors": {
+        "required": "Champ obligatoire.",
+        "invalid": "Valeur invalide.",
+        "name": "Lettres, tirets (-) et apostrophes (') uniquement.",
+        "email": "Adresse email invalide.",
+        "phone": "Numéro invalide (format 0612345678 ou 06 12 34 56 78).",
+        "underage": "Vous devez être majeur (18 ans minimum).",
+        "date": "Date invalide.",
+        "siretFormat": "Le SIRET doit contenir 14 chiffres.",
+        "siretInvalid": "SIRET introuvable ou invalide.",
+        "siretClosed": "Cette entreprise est fermée ou radiée.",
+        "siretMismatch": "Le nom de la société ne correspond pas au SIRET renseigné.",
+        "siretUsed": "Ce SIRET est déjà utilisé par un autre compte.",
+        "siretUnavailable": "La vérification du SIRET est momentanément indisponible, réessayez dans quelques minutes.",
+        "emailUsed": "Cet email est déjà utilisé par un autre compte.",
+        "phoneUsed": "Ce numéro est déjà utilisé par un autre compte.",
+        "address": "Adresse invalide.",
+        "addressIncomplete": "Adresse incomplète (numéro, rue, code postal à 5 chiffres, ville).",
+        "postalCode": "Code postal à 5 chiffres.",
+        "streetNumber": "Numéro invalide.",
+        "city": "Ville invalide.",
+        "tooLong": "Texte trop long.",
+        "years": "Entre 0 et 100 ans.",
+        "url": "Adresse web invalide (http://, https:// ou www.).",
+        "hoursAtLeastOne": "Renseignez au moins un jour d'ouverture.",
+        "trustedIncomplete": "Renseignez le nom et le téléphone du contact de confiance, ou aucun des deux.",
+        "formInvalid": "Certains champs sont invalides : corrigez ceux encadrés en rouge."
+      },
       "errors": {
         "emailUsed": "Cet email est déjà utilisé par un autre compte.",
         "phoneUsed": "Ce numéro est déjà utilisé par un autre compte.",
@@ -3883,6 +3911,7 @@
         "company": "Enregistrement impossible : vérifiez le SIRET et l'adresse.",
         "document": "Ajoutez le fichier et sa date de fin de validité (et un nom pour les autres documents).",
         "identity": "Prénom, nom, email et téléphone sont obligatoires.",
+        "documentExpired": "Cette date de fin de validité est déjà passée.",
         "rcProExpired": "Cette attestation RC Pro est expirée."
       },
       "missing": {

@@ -9,7 +9,7 @@ import { AuthService } from '../../../../core/services/auth.service';
 import { FlashMessageService } from '../../../../core/services/flash-message.service';
 import { TradeApiService } from '../../../../core/services/trade-api.service';
 import { UserApiService } from '../../../../core/services/user-api.service';
-import { clearAffiliateCode, evaluatePasswordCriteria, getAffiliateCode } from '../../../../core/utils/common-utils';
+import { clearAffiliateCode, evaluatePasswordCriteria, formatFirstName, formatLastName, getAffiliateCode, normalizePhone } from '../../../../core/utils/common-utils';
 import { NAME_REGEXP, PASSWORD_STRONG_REGEXP, PHONE_FR_REGEXP } from '../../../../core/utils/regexp';
 import { LegalModal } from '../../../../shared/components/legal-modal/legal-modal';
 import { TurnstileComponent } from '../../../../shared/components/turnstile/turnstile';
@@ -18,10 +18,7 @@ import { Trade } from '../../../../shared/interfaces/trade';
 /** Ce que l'API peut répondre à une pré-inscription refusée, ramené à un message affichable. */
 export type PreRegistrationError = 'form' | 'email' | 'phone' | 'referral' | 'rateLimited' | 'captcha' | 'generic';
 
-/** Retire espaces, points et tirets d'un numéro saisi à la main ("06 12 34 56 78" → "0612345678"). */
-export function normalizePhone(value: string): string {
-  return (value ?? '').replaceAll(/[\s.\-()]/g, '');
-}
+export { normalizePhone };
 
 export function toPreRegistrationError(err: { status?: number; error?: { code?: string } } | null): PreRegistrationError {
   const code = err?.error?.code;
@@ -63,6 +60,8 @@ export class RegisterProfessionalShort implements OnDestroy {
   readonly legalModalOpen = signal(false);
   readonly captchaToken = signal<string | null>(null);
   readonly error = signal<PreRegistrationError | null>(null);
+  /** Vrai après un envoi tenté sans captcha résolu : le widget est alors encadré en rouge. */
+  readonly captchaMissing = signal(false);
 
   readonly form = this.fb.nonNullable.group({
     firstName: ['', [Validators.required, Validators.maxLength(100), Validators.pattern(NAME_REGEXP)]],
@@ -80,6 +79,7 @@ export class RegisterProfessionalShort implements OnDestroy {
 
   onCaptchaResolved(token: string) {
     this.captchaToken.set(token);
+    this.captchaMissing.set(false);
   }
 
   onCaptchaReset() {
@@ -94,6 +94,7 @@ export class RegisterProfessionalShort implements OnDestroy {
 
   submit() {
     this.error.set(null);
+    this.captchaMissing.set(!this.captchaToken());
     if (this.form.invalid || !this.captchaToken() || this.submitting()) {
       this.form.markAllAsTouched();
       // Sans message, un champ refusé (chiffre dans le nom…) ne se voit qu'à sa bordure, hors écran sur mobile.
@@ -104,8 +105,8 @@ export class RegisterProfessionalShort implements OnDestroy {
     const raw = this.form.getRawValue();
     const referralCode = getAffiliateCode();
     const payload = {
-      firstName: raw.firstName.trim(),
-      lastName: raw.lastName.trim(),
+      firstName: formatFirstName(raw.firstName),
+      lastName: formatLastName(raw.lastName),
       companyName: raw.companyName.trim(),
       email: raw.email.trim(),
       phone: normalizePhone(raw.phone),
