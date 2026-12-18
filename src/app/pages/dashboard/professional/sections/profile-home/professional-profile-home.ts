@@ -1,58 +1,94 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { FormsModule } from '@angular/forms';
+import { AbstractControl, FormArray, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { FlashMessageService } from '../../../../../core/services/flash-message.service';
+import { SiretService } from '../../../../../core/services/siret.service';
 import { MissingProfileField, ProfessionalStatus, UserApiService } from '../../../../../core/services/user-api.service';
-import { SIRET_REGEXP } from '../../../../../core/utils/regexp';
+import { formatFirstName, formatLastName, normalizeName, normalizePhone } from '../../../../../core/utils/common-utils';
+import { NAME_REGEXP, SIRET_REGEXP } from '../../../../../core/utils/regexp';
+import {
+  ADULT_AGE,
+  adultValidator,
+  addressValidator,
+  hourValidator,
+  nameValidator,
+  openingAtLeastOne,
+  optionalEmailValidator,
+  optionalPhoneFrValidator,
+  pastDateValidator,
+  phoneFrValidator,
+  trustedContactValidator,
+  urlValidator,
+} from '../../../../../core/utils/validators';
+import { ALLOWED_DOCUMENT_TYPES, ALLOWED_IMAGE_TYPES, isFileTypeAllowed } from '../../../../../core/utils/file-types';
+import { AddressFields, addressGroupControls } from '../../../../../shared/components/address-fields/address-fields';
 import { ProfessionalDashboardStateService, ProTab } from '../../professional-dashboard-state.service';
-import { ProfessionalProfileSection } from '../profile/professional-profile-section';
 
 const WEEK_DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const;
+const DESCRIPTION_MAX = 2000;
 
-interface HoursRow { day: string; open: boolean; start: string; end: string; changed?: boolean }
 interface SavedDay { day: string; closed: boolean; onCall: boolean; intervals: { start: string; end: string }[] }
-interface AddressForm { streetNumber: string; streetName: string; additionalInfo: string; postalCode: string; city: string }
+type SiretStatus = 'idle' | 'loading' | 'valid' | 'invalid' | 'closed';
 
-const emptyAddress = (): AddressForm => ({ streetNumber: '', streetName: '', additionalInfo: '', postalCode: '', city: '' });
-const toAddressForm = (a: Partial<Record<keyof AddressForm, unknown>> | null | undefined): AddressForm =>
-  a
-    ? {
-        streetNumber: String(a.streetNumber ?? ''),
-        streetName: String(a.streetName ?? ''),
-        additionalInfo: String(a.additionalInfo ?? ''),
-        postalCode: String(a.postalCode ?? ''),
-        city: String(a.city ?? ''),
-      }
-    : emptyAddress();
-const addressComplete = (a: AddressForm) => !!(a.streetNumber.trim() && a.streetName.trim() && /^\d{5}$/.test(a.postalCode.trim()) && a.city.trim());
+const addressValue = (a: Partial<Record<string, unknown>> | null | undefined) => ({
+  streetNumber: String(a?.['streetNumber'] ?? ''),
+  streetName: String(a?.['streetName'] ?? ''),
+  additionalInfo: String(a?.['additionalInfo'] ?? ''),
+  postalCode: String(a?.['postalCode'] ?? ''),
+  city: String(a?.['city'] ?? ''),
+});
+
+const siretFormat: ValidatorFn = (c: AbstractControl): ValidationErrors | null => {
+  const v = String(c.value ?? '').replaceAll(/\s/g, '');
+  return !v || SIRET_REGEXP.test(v) ? null : { pattern: true };
+};
+
+/** Médiateur : soit tous les champs, soit aucun. */
+const mediatorAllOrNone: ValidatorFn = (g: AbstractControl): ValidationErrors | null => {
+  const values = ['mediatorName', 'mediatorAddress', 'mediatorWebsite', 'mediatorContactMethod'].map((k) => String(g.get(k)?.value ?? '').trim());
+  return values.some(Boolean) && !values.every(Boolean) ? { mediatorIncomplete: true } : null;
+};
 
 /**
  * Contenu de « Infos personnelles » : les onglets Données personnelles, Entreprise, Documents et Avis
- * (affichés par le shell) ; chacun se sauvegarde seul, à tout moment.
+ * (affichés par le shell). Données personnelles et Entreprise sont chacun un seul formulaire validé,
+ * enregistré d'un seul coup par le bouton « Enregistrer » en bas de l'onglet.
  */
 @Component({
   selector: 'professional-profile-home',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, FormsModule, TranslocoModule, ProfessionalProfileSection],
+  imports: [DatePipe, FormsModule, ReactiveFormsModule, TranslocoModule, AddressFields],
   templateUrl: './professional-profile-home.html',
 })
 export class ProfessionalProfileHome implements OnInit {
   private readonly state = inject(ProfessionalDashboardStateService);
   private readonly transloco = inject(TranslocoService);
   private readonly userApi = inject(UserApiService);
+  private readonly siretService = inject(SiretService);
   private readonly flash = inject(FlashMessageService);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly fb = inject(FormBuilder);
+  private readonly cdr = inject(ChangeDetectorRef);
 
   readonly data = this.state.data;
   readonly tab = this.state.activeTab;
   readonly status = signal<ProfessionalStatus | null>(null);
   readonly weekDays = WEEK_DAYS;
+  readonly descriptionMax = DESCRIPTION_MAX;
+  readonly hoursOptions = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));
+  readonly minutesOptions = Array.from({ length: 60 }, (_, i) => String(i).padStart(2, '0'));
+  /** Dernière date de naissance acceptée : aujourd'hui, il y a 18 ans (format yyyy-MM-dd pour l'input date). */
+  readonly maxBirthDate = (() => {
+    const d = new Date();
+    d.setFullYear(d.getFullYear() - ADULT_AGE);
+    return d.toLocaleDateString('en-CA');
+  })();
 
   readonly profileComplete = computed(() => this.status()?.profileComplete ?? false);
   readonly missing = computed(() => new Set<MissingProfileField>(this.status()?.missingFields ?? []));
@@ -60,33 +96,63 @@ export class ProfessionalProfileHome implements OnInit {
   readonly companyStarted = signal(false);
 
   // ── Données personnelles ───────────────────────────────────────────────
-  firstName = '';
-  lastName = '';
-  email = '';
-  managerPhone = '';
-  professionalEmail = '';
-  gender = '';
-  birthDate = '';
-  address: AddressForm = emptyAddress();
+  readonly personalForm = this.fb.nonNullable.group({
+    firstName: ['', [Validators.required, Validators.maxLength(100), Validators.pattern(NAME_REGEXP)]],
+    lastName: ['', [Validators.required, Validators.maxLength(100), Validators.pattern(NAME_REGEXP)]],
+    email: ['', [Validators.required, Validators.email]],
+    managerPhone: ['', [Validators.required, phoneFrValidator]],
+    professionalEmail: ['', optionalEmailValidator],
+    gender: ['', Validators.required],
+    birthDate: ['', [Validators.required, pastDateValidator, adultValidator]],
+    address: this.fb.nonNullable.group(addressGroupControls()),
+  });
   readonly savingPersonal = signal(false);
   readonly uploadingPhoto = signal(false);
   readonly personalError = signal<string | null>(null);
 
   // ── Profil entreprise ─────────────────────────────────────────────────
-  companyName = '';
-  siret = '';
-  companyStatus: '' | 'COMPANY' | 'INDIVIDUAL' = '';
-  description = '';
-  tradeIds = signal<string[]>([]);
-  workAddress: AddressForm = emptyAddress();
-  yearsExperience: number | null = null;
-  onCall = false;
-  private savedDays: SavedDay[] = [];
-  private hoursDirty = false;
-  hours = signal<HoursRow[]>(WEEK_DAYS.map((day) => ({ day, open: false, start: '08:00', end: '18:00' })));
+  readonly siretStatus = signal<SiretStatus>('idle');
+  readonly siretCompanyName = signal<string | null>(null);
+
+  readonly companyForm = this.fb.nonNullable.group(
+    {
+      companyName: ['', [Validators.required, Validators.maxLength(150), (c: AbstractControl) => this.companyNameMatchesSiret(c)]],
+      siret: ['', [Validators.required, siretFormat, () => this.siretStatusError()]],
+      companyStatus: ['', Validators.required],
+      description: ['', [Validators.required, Validators.maxLength(DESCRIPTION_MAX)]],
+      tradeIds: [[] as string[], Validators.required],
+      workAddress: this.fb.nonNullable.group(addressGroupControls()),
+      yearsExperience: this.fb.control<number | null>(null, [Validators.min(0), Validators.max(100)]),
+      onCall: [false],
+      hours: this.fb.array(
+        WEEK_DAYS.map((day) =>
+          this.fb.nonNullable.group(
+            { day, openHour: '', openMinute: '', closeHour: '', closeMinute: '', closed: false, onCallDay: false },
+            { validators: [hourValidator] },
+          ),
+        ),
+        { validators: [openingAtLeastOne] },
+      ),
+      // Sous l'ancien bouton « Enregistrer » : désormais enregistrés avec le reste de l'onglet.
+      mediatorName: ['', nameValidator],
+      mediatorAddress: ['', addressValidator],
+      mediatorWebsite: ['', urlValidator],
+      mediatorContactMethod: [''],
+      mediatorAdditionalInfo: ['', Validators.maxLength(500)],
+      additionalRemarks: ['', Validators.maxLength(500)],
+      trustName: [''],
+      trustPhone: ['', optionalPhoneFrValidator],
+      suppliers: [[] as string[]],
+      companyRemarks: ['', Validators.maxLength(500)],
+    },
+    { validators: [trustedContactValidator, mediatorAllOrNone] },
+  );
   readonly allTrades = signal<{ id: string; name: string }[]>([]);
   readonly savingCompany = signal(false);
   readonly companyError = signal<string | null>(null);
+  readonly hoursTouched = signal(false);
+  readonly descriptionLength = signal(0);
+  supplierInput = '';
   /** Deux envois distincts : l'attestation RC Pro (obligatoire) et les documents facultatifs. */
   readonly rcPro = { name: '', expiry: '', file: null as File | null };
   readonly other = { name: '', expiry: '', file: null as File | null };
@@ -94,8 +160,9 @@ export class ProfessionalProfileHome implements OnInit {
 
   private hydrated = false;
   private savedSiret = '';
-  /** Valeurs chargées : adresse, expérience et astreinte ne sont envoyées que si elles ont changé. */
-  private saved = { address: '', workAddress: '', yearsExperience: null as number | null, onCall: false };
+  private savedDays: SavedDay[] = [];
+  /** Valeurs chargées : les adresses ne sont renvoyées que si elles ont changé. */
+  private saved = { address: '', workAddress: '' };
 
   constructor() {
     // Le formulaire est rempli une seule fois, quand les données arrivent : une frappe en cours n'est jamais écrasée.
@@ -106,6 +173,20 @@ export class ProfessionalProfileHome implements OnInit {
         this.hydrate();
       }
     });
+    // « Astreinte 24h/24 » coche (ou décoche) l'astreinte de chaque jour, comme dans l'ancienne inscription.
+    this.companyForm.controls.onCall.valueChanges.pipe(takeUntilDestroyed()).subscribe((on) => {
+      this.hours.controls.forEach((g) => {
+        g.patchValue({ onCallDay: on, ...(on ? { closed: false } : {}) });
+        this.resetTime(g);
+      });
+    });
+    this.companyForm.controls.description.valueChanges
+      .pipe(takeUntilDestroyed())
+      .subscribe((v) => this.descriptionLength.set(v.length));
+  }
+
+  get hours(): FormArray<FormGroup> {
+    return this.companyForm.controls.hours as unknown as FormArray<FormGroup>;
   }
 
   ngOnInit(): void {
@@ -132,102 +213,158 @@ export class ProfessionalProfileHome implements OnInit {
   private hydrate(): void {
     const d = this.data() as any;
     const p = d?.professionalProfile ?? {};
-    this.firstName = d?.firstName ?? '';
-    this.lastName = d?.lastName ?? '';
-    this.email = d?.email ?? '';
-    this.managerPhone = p.managerPhone ?? '';
-    this.professionalEmail = p.professionalEmail ?? '';
-    this.yearsExperience = p.yearsExperience ?? null;
-    this.onCall = !!p.onCall;
-    this.gender = d?.gender ?? '';
-    this.birthDate = d?.birthDate ? String(d.birthDate).slice(0, 10) : '';
-    this.address = toAddressForm(d?.address);
-    this.companyName = p.companyName ?? '';
-    this.siret = p.siret ?? '';
-    this.savedSiret = this.siret;
-    this.companyStatus = p.companyStatus ?? '';
-    this.description = p.description ?? '';
-    this.tradeIds.set((p.trades ?? []).map((t: { id: string }) => t.id));
-    this.workAddress = toAddressForm(p.workAddress);
-    this.saved = {
-      address: JSON.stringify(this.address),
-      workAddress: JSON.stringify(this.workAddress),
-      yearsExperience: this.yearsExperience,
-      onCall: this.onCall,
-    };
+    const address = addressValue(d?.address);
+    const workAddress = addressValue(p.workAddress);
+    this.personalForm.reset({
+      firstName: d?.firstName ?? '',
+      lastName: d?.lastName ?? '',
+      email: d?.email ?? '',
+      managerPhone: p.managerPhone ?? '',
+      professionalEmail: p.professionalEmail ?? '',
+      gender: d?.gender ?? '',
+      birthDate: d?.birthDate ? String(d.birthDate).slice(0, 10) : '',
+      address,
+    });
+    this.savedSiret = p.siret ?? '';
+    this.saved = { address: JSON.stringify(address), workAddress: JSON.stringify(workAddress) };
+    this.companyForm.patchValue(
+      {
+        companyName: p.companyName ?? '',
+        siret: p.siret ?? '',
+        companyStatus: p.companyStatus ?? '',
+        description: p.description ?? '',
+        tradeIds: (p.trades ?? []).map((t: { id: string }) => t.id),
+        workAddress,
+        yearsExperience: p.yearsExperience ?? null,
+        mediatorName: p.mediatorName ?? '',
+        mediatorAddress: p.mediatorAddress ?? '',
+        mediatorWebsite: p.mediatorWebsite ?? '',
+        mediatorContactMethod: p.mediatorContactMethod ?? '',
+        mediatorAdditionalInfo: p.mediatorAdditionalInfo ?? '',
+        additionalRemarks: p.additionalRemarks ?? '',
+        trustName: p.trustedContactName ?? '',
+        trustPhone: p.trustedContactPhone ?? '',
+        suppliers: p.suppliers ?? [],
+        companyRemarks: p.companyRemarks ?? '',
+      },
+      { emitEvent: false },
+    );
+    this.companyForm.controls.onCall.setValue(!!p.onCall, { emitEvent: false });
+    this.descriptionLength.set((p.description ?? '').length);
     const days: SavedDay[] = p.openingHours?.days ?? [];
     this.savedDays = days;
     if (days.length) {
-      this.hours.set(
-        WEEK_DAYS.map((day) => {
-          const found = days.find((x) => x.day === day);
-          const iv = found?.intervals?.[0];
-          return { day, open: !!found && !found.closed && !!iv, start: iv?.start ?? '08:00', end: iv?.end ?? '18:00' };
-        }),
-      );
+      WEEK_DAYS.forEach((day, i) => {
+        const found = days.find((x) => x.day === day);
+        const iv = found?.intervals?.[0];
+        const [oh, om] = (iv?.start ?? '').split(':');
+        const [ch, cm] = (iv?.end ?? '').split(':');
+        this.hours.at(i).reset({
+          day,
+          closed: found ? found.closed || (!found.onCall && !iv) : false,
+          onCallDay: !!found?.onCall,
+          openHour: oh ?? '',
+          openMinute: om ?? '',
+          closeHour: ch ?? '',
+          closeMinute: cm ?? '',
+        });
+      });
     }
+    this.companyForm.updateValueAndValidity({ emitEvent: false });
     this.companyStarted.set(!!(p.siret || p.description || p.workAddress || (p.trades ?? []).length > 1));
+    if (p.siret) this.siretStatus.set('valid');
   }
 
-  photoUrl(): string | null {
-    return (this.data() as any)?.professionalProfile?.photoUrl ?? null;
+  // ── Messages d'erreur par champ ───────────────────────────────────────
+  /** Clé de traduction de l'erreur à afficher sous un champ (null si le champ est valide ou pas encore touché). */
+  err(form: AbstractControl, path: string): string | null {
+    const c = form.get(path);
+    if (!c || !c.errors || !(c.touched || c.dirty)) return null;
+    const e = c.errors;
+    const last = path.split('.').pop() ?? path;
+    const base = 'dashboard.profileHome.fieldErrors.';
+    if (e['used']) return base + (last === 'siret' ? 'siretUsed' : last === 'email' ? 'emailUsed' : 'phoneUsed');
+    if (e['unavailable']) return base + 'siretUnavailable';
+    if (e['siretClosed']) return base + 'siretClosed';
+    if (e['siretInvalid']) return base + 'siretInvalid';
+    if (e['siretMismatch']) return base + 'siretMismatch';
+    if (e['underage']) return base + 'underage';
+    if (e['futureDate'] || e['invalidDate']) return base + 'date';
+    if (e['required']) return base + 'required';
+    if (e['phone']) return base + 'phone';
+    if (e['email']) return base + 'email';
+    if (e['invalidAddress']) return base + 'address';
+    if (e['maxlength']) return base + 'tooLong';
+    if (e['min'] || e['max']) return base + 'years';
+    if (e['pattern']) {
+      if (last === 'siret') return base + 'siretFormat';
+      if (['firstName', 'lastName', 'mediatorName'].includes(last)) return base + 'name';
+      if (last === 'mediatorWebsite') return base + 'url';
+      if (last === 'postalCode') return base + 'postalCode';
+      if (last === 'streetNumber') return base + 'streetNumber';
+      if (last === 'city') return base + 'city';
+      return base + 'invalid';
+    }
+    return base + 'invalid';
   }
 
-  logoUrl(): string | null {
-    return (this.data() as any)?.professionalProfile?.logoUrl ?? null;
+  invalid(form: AbstractControl, path: string): boolean {
+    const c = form.get(path);
+    return !!c && c.invalid && (c.touched || c.dirty);
   }
 
-  diplomas(): { id: string; documentName: string; expiryDate: string; url: string | null; isRcPro?: boolean }[] {
-    return (this.data() as any)?.professionalProfile?.diplomas ?? [];
+  addressInvalid(form: AbstractControl, path: string): boolean {
+    const g = form.get(path);
+    return !!g && g.invalid && (g.touched || g.dirty);
   }
 
-  // ── Sauvegardes ───────────────────────────────────────────────────────
+  /** Les prénoms et noms n'acceptent que des lettres, `-` et `'` : le reste est retiré dès la frappe. */
+  filterName(name: 'firstName' | 'lastName'): void {
+    const c = this.personalForm.controls[name];
+    const cleaned = c.value.replaceAll(/[^A-Za-zÀ-ÖØ-öø-ÿ' -]/g, '');
+    if (cleaned !== c.value) c.setValue(cleaned);
+  }
+
+  // ── Sauvegarde : Données personnelles ─────────────────────────────────
   async savePersonal(): Promise<void> {
     const d = this.data();
     if (!d) return;
     this.personalError.set(null);
-    if (this.address.streetNumber || this.address.streetName || this.address.postalCode || this.address.city) {
-      if (!addressComplete(this.address)) {
-        this.personalError.set('dashboard.profileHome.errors.address');
-        return;
-      }
-    }
-    if (!this.firstName.trim() || !this.lastName.trim() || !this.email.trim() || !this.managerPhone.trim()) {
-      this.personalError.set('dashboard.profileHome.errors.identity');
+    if (this.personalForm.invalid) {
+      this.personalForm.markAllAsTouched();
+      this.personalError.set('dashboard.profileHome.fieldErrors.formInvalid');
+      this.scrollToFirstError();
       return;
     }
+    const v = this.personalForm.getRawValue();
     const payload: Record<string, unknown> = {
-      firstName: this.firstName.trim(),
-      lastName: this.lastName.trim(),
-      email: this.email.trim(),
+      firstName: formatFirstName(v.firstName),
+      lastName: formatLastName(v.lastName),
+      email: v.email.trim(),
+      gender: v.gender,
+      birthDate: v.birthDate,
     };
-    const profilePayload = {
-      managerPhone: this.managerPhone.replaceAll(/[\s.\-()]/g, ''),
-      professionalEmail: this.professionalEmail.trim() || null,
-    };
-    if (this.gender) payload['gender'] = this.gender;
-    if (this.birthDate) payload['birthDate'] = this.birthDate;
-    if (addressComplete(this.address) && JSON.stringify(this.address) !== this.saved.address) {
-      payload['address'] = { ...this.address, additionalInfo: this.address.additionalInfo.trim() || null };
+    if (JSON.stringify(v.address) !== this.saved.address) {
+      payload['address'] = { ...v.address, additionalInfo: v.address.additionalInfo.trim() || null };
     }
     this.savingPersonal.set(true);
     try {
       await firstValueFrom(this.userApi.updateUser(d.id, payload as never));
-      await firstValueFrom(this.userApi.patchProfessional(d.id, profilePayload));
-      this.saved.address = JSON.stringify(this.address);
+      await firstValueFrom(
+        this.userApi.patchProfessional(d.id, {
+          managerPhone: normalizePhone(v.managerPhone),
+          professionalEmail: v.professionalEmail.trim() || null,
+        }),
+      );
+      this.saved.address = JSON.stringify(v.address);
       this.flash.set({ type: 'success', key: 'dashboard.profileHome.saved' });
       this.state.reload();
       this.refreshStatus();
     } catch (err) {
-      const code = (err as { error?: { code?: string } })?.error?.code;
-      const keys: Record<string, string> = {
-        EMAIL_ALREADY_USED: 'dashboard.profileHome.errors.emailUsed',
-        PHONE_ALREADY_USED: 'dashboard.profileHome.errors.phoneUsed',
-      };
-      if (keys[code ?? '']) this.personalError.set(keys[code!]);
-      else this.flash.set({ type: 'error', key: 'dashboard.profileHome.errors.generic' });
+      this.handleSaveError(err, this.personalForm, this.personalError);
     } finally {
       this.savingPersonal.set(false);
+      this.cdr.markForCheck();
     }
   }
 
@@ -237,7 +374,7 @@ export class ProfessionalProfileHome implements OnInit {
     const d = this.data();
     input.value = '';
     if (!file || !d) return;
-    if (!/^image\/(jpe?g|png|webp)$/.test(file.type)) {
+    if (!(await isFileTypeAllowed(file, ALLOWED_IMAGE_TYPES))) {
       this.flash.set({ type: 'error', key: 'errors.invalidDocumentFormat' });
       return;
     }
@@ -256,96 +393,258 @@ export class ProfessionalProfileHome implements OnInit {
     }
   }
 
+  /**
+   * Erreur d'enregistrement : on encadre le champ fautif (code métier ou chemin de l'erreur de validation du serveur).
+   * Le message générique n'est affiché que si aucun champ n'est identifiable.
+   */
+  private handleSaveError(err: unknown, form: AbstractControl, errorSignal: { set(v: string | null): void }): void {
+    const body = (err as { error?: { code?: string; errors?: { path?: (string | number)[] }[] } })?.error;
+    const code = body?.code;
+    const byCode: Record<string, [string, ValidationErrors]> = {
+      EMAIL_ALREADY_USED: ['email', { used: true }],
+      PHONE_ALREADY_USED: ['managerPhone', { used: true }],
+      SIRET_ALREADY_USED: ['siret', { used: true }],
+      SIRET_VERIFICATION_UNAVAILABLE: ['siret', { unavailable: true }],
+    };
+    let matched = false;
+    const mark = (path: string, errors: ValidationErrors) => {
+      const c = form.get(path);
+      if (!c) return;
+      c.setErrors(errors);
+      c.markAsTouched();
+      matched = true;
+    };
+    if (code && byCode[code]) mark(byCode[code][0], byCode[code][1]);
+    for (const issue of body?.errors ?? []) {
+      const path = (issue.path ?? []).join('.');
+      if (path) mark(path, { server: true });
+    }
+    if (matched) {
+      errorSignal.set('dashboard.profileHome.fieldErrors.formInvalid');
+      this.scrollToFirstError();
+    } else if (code === 'RC_PRO_EXPIRED') {
+      errorSignal.set('dashboard.profileHome.errors.rcProExpired');
+    } else {
+      this.flash.set({ type: 'error', key: 'dashboard.profileHome.errors.generic' });
+    }
+  }
+
+  private scrollToFirstError(): void {
+    setTimeout(() => {
+      document
+        .querySelector<HTMLElement>('.border-red-500, .force-invalid')
+        ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 100);
+  }
+
+  // ── Entreprise : SIRET ────────────────────────────────────────────────
+  private siretStatusError(): ValidationErrors | null {
+    const s = this.siretStatus();
+    if (s === 'closed') return { siretClosed: true };
+    if (s === 'invalid') return { siretInvalid: true };
+    return null;
+  }
+
+  private companyNameMatchesSiret(c: AbstractControl): ValidationErrors | null {
+    const apiName = this.siretCompanyName();
+    const value = String(c.value ?? '');
+    if (!apiName || !value.trim()) return null;
+    const formName = normalizeName(value);
+    const normalized = normalizeName(apiName);
+    return normalized.includes(formName) || formName.includes(normalized) ? null : { siretMismatch: true };
+  }
+
+  private revalidateSiretRelated(): void {
+    this.companyForm.controls.siret.updateValueAndValidity({ emitEvent: false });
+    this.companyForm.controls.companyName.updateValueAndValidity({ emitEvent: false });
+    this.cdr.markForCheck();
+  }
+
+  onSiretInput(): void {
+    this.siretStatus.set('idle');
+    this.siretCompanyName.set(null);
+    this.revalidateSiretRelated();
+  }
+
+  async onSiretBlur(): Promise<void> {
+    const ctrl = this.companyForm.controls.siret;
+    const siret = ctrl.value.replaceAll(/\s/g, '');
+    if (!SIRET_REGEXP.test(siret)) return;
+    // Un SIRET déjà enregistré a déjà été vérifié : inutile de relancer l'appel.
+    if (siret === this.savedSiret) {
+      this.siretStatus.set('valid');
+      return;
+    }
+    this.siretStatus.set('loading');
+    const result = await firstValueFrom(this.siretService.verify(siret));
+    if (result.valid) {
+      this.siretStatus.set('valid');
+      this.siretCompanyName.set(result.companyName ?? null);
+      if (result.companyName) this.companyForm.controls.companyName.setValue(result.companyName);
+    } else {
+      this.siretStatus.set(result.closed ? 'closed' : 'invalid');
+    }
+    this.revalidateSiretRelated();
+  }
+
+  onCompanyNameBlur(): void {
+    this.revalidateSiretRelated();
+  }
+
+  // ── Entreprise : métiers, partenaires, horaires ───────────────────────
+  isTradeSelected(id: string): boolean {
+    return this.companyForm.controls.tradeIds.value.includes(id);
+  }
+
   toggleTrade(id: string): void {
-    this.tradeIds.update((ids) => (ids.includes(id) ? ids.filter((i) => i !== id) : [...ids, id]));
+    const ctrl = this.companyForm.controls.tradeIds;
+    ctrl.setValue(ctrl.value.includes(id) ? ctrl.value.filter((i) => i !== id) : [...ctrl.value, id]);
+    ctrl.markAsTouched();
   }
 
-  setHour(index: number, patch: Partial<HoursRow>): void {
-    this.hoursDirty = true;
-    this.hours.update((rows) => rows.map((r, i) => (i === index ? { ...r, ...patch, changed: true } : r)));
+  addSupplier(event?: Event): void {
+    event?.preventDefault();
+    const name = this.supplierInput.trim();
+    const ctrl = this.companyForm.controls.suppliers;
+    if (!name || ctrl.value.includes(name)) return;
+    ctrl.setValue([...ctrl.value, name]);
+    this.supplierInput = '';
   }
 
+  removeSupplier(name: string): void {
+    const ctrl = this.companyForm.controls.suppliers;
+    ctrl.setValue(ctrl.value.filter((s) => s !== name));
+  }
+
+  resetTime(g: AbstractControl): void {
+    g.patchValue({ openHour: '', openMinute: '', closeHour: '', closeMinute: '' });
+  }
+
+  /** « Fermé » et « Astreinte ce jour » sont exclusifs ; changer l'un efface les heures. */
+  onDayFlagChange(g: AbstractControl, changed: 'closed' | 'onCallDay'): void {
+    if (g.get(changed)?.value) g.get(changed === 'closed' ? 'onCallDay' : 'closed')?.setValue(false);
+    this.resetTime(g);
+    g.markAsDirty();
+    this.hoursTouched.set(true);
+  }
+
+  /** Verrou : l'heure de fin doit rester après l'heure de début. */
+  onTimeChange(g: AbstractControl): void {
+    g.markAsDirty();
+    const v = g.value as { openHour: string; openMinute: string; closeHour: string; closeMinute: string };
+    if (!v.openHour || !v.openMinute || !v.closeHour || !v.closeMinute) return;
+    const start = `${v.openHour}:${v.openMinute}`;
+    const end = `${v.closeHour}:${v.closeMinute}`;
+    if (start >= end) g.patchValue({ closeHour: '', closeMinute: '' });
+  }
+
+  closeHourDisabled(g: AbstractControl, h: string): boolean {
+    const open = g.get('openHour')?.value as string;
+    return h === '00' || (!!open && h < open);
+  }
+
+  closeMinuteDisabled(g: AbstractControl, m: string): boolean {
+    const v = g.value as { openHour: string; openMinute: string; closeHour: string };
+    return !!v.closeHour && v.closeHour === v.openHour && !!v.openMinute && m <= v.openMinute;
+  }
+
+  // ── Sauvegarde : Entreprise (tout l'onglet d'un coup) ─────────────────
   async saveCompany(): Promise<void> {
     const d = this.data();
     if (!d) return;
     this.companyError.set(null);
-    const payload: Record<string, unknown> = {};
-    if (this.companyName.trim()) payload['companyName'] = this.companyName.trim();
-    if (this.siret.trim()) {
-      const siret = this.siret.replaceAll(/\s/g, '');
-      if (!SIRET_REGEXP.test(siret)) {
-        this.companyError.set('dashboard.profileHome.errors.siret');
-        return;
-      }
-      // Un SIRET déjà enregistré n'est pas renvoyé : inutile de relancer la vérification INPI.
-      if (siret !== this.savedSiret) payload['siret'] = siret;
+    this.hoursTouched.set(true);
+    // Un SIRET modifié qu'on n'a pas encore vérifié (pas de blur) est vérifié maintenant.
+    const siret = this.companyForm.controls.siret.value.replaceAll(/\s/g, '');
+    if (siret !== this.savedSiret && this.siretStatus() === 'idle') await this.onSiretBlur();
+    if (this.companyForm.invalid || this.siretStatus() === 'loading') {
+      this.companyForm.markAllAsTouched();
+      this.companyError.set('dashboard.profileHome.fieldErrors.formInvalid');
+      this.cdr.markForCheck();
+      this.scrollToFirstError();
+      return;
     }
-    if (this.companyStatus) payload['companyStatus'] = this.companyStatus;
-    if (this.description.trim()) payload['description'] = this.description.trim();
-    if (this.tradeIds().length) payload['tradeIds'] = this.tradeIds();
-    const w = this.workAddress;
-    if (w.streetNumber || w.streetName || w.postalCode || w.city) {
-      if (!addressComplete(w)) {
-        this.companyError.set('dashboard.profileHome.errors.address');
-        return;
-      }
-      if (JSON.stringify(w) !== this.saved.workAddress) {
-        payload['workAddress'] = { ...w, additionalInfo: w.additionalInfo.trim() || null };
-      }
+    const v = this.companyForm.getRawValue();
+    const payload: Record<string, unknown> = {
+      companyName: v.companyName.trim(),
+      companyStatus: v.companyStatus,
+      description: v.description.trim(),
+      tradeIds: v.tradeIds,
+      onCall: v.onCall,
+      suppliers: v.suppliers,
+      mediatorName: v.mediatorName.trim() || null,
+      mediatorAddress: v.mediatorAddress.trim() || null,
+      mediatorWebsite: v.mediatorWebsite.trim() || null,
+      mediatorContactMethod: v.mediatorContactMethod || null,
+      mediatorAdditionalInfo: v.mediatorAdditionalInfo.trim() || null,
+      additionalRemarks: v.additionalRemarks.trim() || null,
+      companyRemarks: v.companyRemarks.trim() || null,
+      trustedContactName: v.trustName.trim() || null,
+      trustedContactPhone: normalizePhone(v.trustPhone) || null,
+    };
+    // Un SIRET déjà enregistré n'est pas renvoyé : inutile de relancer la vérification INPI.
+    if (siret !== this.savedSiret) payload['siret'] = siret;
+    if (v.yearsExperience !== null && v.yearsExperience >= 0) payload['yearsExperience'] = v.yearsExperience;
+    if (JSON.stringify(v.workAddress) !== this.saved.workAddress) {
+      payload['workAddress'] = { ...v.workAddress, additionalInfo: v.workAddress.additionalInfo.trim() || null };
     }
-    const years = this.yearsExperience;
-    if (years !== null && years >= 0 && years !== this.saved.yearsExperience) payload['yearsExperience'] = years;
-    if (this.onCall !== this.saved.onCall) payload['onCall'] = this.onCall;
-    const rows = this.hours();
-    // Envoyés seulement s'ils ont été modifiés : l'astreinte et les créneaux multiples existants sont préservés.
-    if (this.hoursDirty) {
-      if (!rows.some((r) => r.open)) {
-        this.companyError.set('dashboard.profileHome.errors.hours');
-        return;
-      }
-      if (rows.some((r) => r.open && r.start >= r.end)) {
-        this.companyError.set('dashboard.profileHome.errors.hours');
-        return;
-      }
-      payload['openingHours'] = {
-        days: rows.map((r) => {
-          const saved = this.savedDays.find((x) => x.day === r.day);
-          if (saved && !r.changed) return saved;
-          return {
-            day: r.day,
-            closed: !r.open,
-            onCall: saved?.onCall ?? false,
-            intervals: r.open ? [{ start: r.start, end: r.end }] : [],
-          };
-        }),
-      };
-    }
-    if (!Object.keys(payload).length) return;
+    payload['openingHours'] = { days: this.buildOpeningHours() };
+
     this.savingCompany.set(true);
     try {
       await firstValueFrom(this.userApi.patchProfessional(d.id, payload));
-      this.savedSiret = this.siret.replaceAll(/\s/g, '') || this.savedSiret;
-      this.hoursDirty = false;
-      this.saved.workAddress = JSON.stringify(this.workAddress);
-      this.saved.yearsExperience = this.yearsExperience;
-      this.saved.onCall = this.onCall;
+      this.savedSiret = siret;
+      this.saved.workAddress = JSON.stringify(v.workAddress);
+      this.companyForm.markAsPristine();
       this.flash.set({ type: 'success', key: 'dashboard.profileHome.saved' });
       this.state.reload();
       this.refreshStatus();
     } catch (err) {
-      const code = (err as { error?: { code?: string } })?.error?.code;
-      const keys: Record<string, string> = {
-        SIRET_ALREADY_USED: 'dashboard.profileHome.errors.siretUsed',
-        SIRET_VERIFICATION_UNAVAILABLE: 'dashboard.profileHome.errors.siretUnavailable',
-      };
-      this.companyError.set(keys[code ?? ''] ?? 'dashboard.profileHome.errors.company');
+      this.handleSaveError(err, this.companyForm, this.companyError);
     } finally {
       this.savingCompany.set(false);
+      this.cdr.markForCheck();
     }
   }
 
-  onDocSelected(event: Event, target: { file: File | null }): void {
-    target.file = (event.target as HTMLInputElement).files?.[0] ?? null;
+  private buildOpeningHours(): SavedDay[] {
+    return this.hours.controls.map((g) => {
+      const v = g.getRawValue() as { day: string; openHour: string; openMinute: string; closeHour: string; closeMinute: string; closed: boolean; onCallDay: boolean };
+      const saved = this.savedDays.find((x) => x.day === v.day);
+      // Jour inchangé : on renvoie tel quel (préserve les créneaux multiples enregistrés ailleurs).
+      if (saved && !g.dirty) return saved;
+      const interval =
+        !v.closed && !v.onCallDay && v.openHour && v.openMinute && v.closeHour && v.closeMinute
+          ? [{ start: `${v.openHour}:${v.openMinute}`, end: `${v.closeHour}:${v.closeMinute}` }]
+          : [];
+      return { day: v.day, closed: v.closed, onCall: v.onCallDay, intervals: interval };
+    });
+  }
+
+  // ── Documents ─────────────────────────────────────────────────────────
+  photoUrl(): string | null {
+    return (this.data() as any)?.professionalProfile?.photoUrl ?? null;
+  }
+
+  logoUrl(): string | null {
+    return (this.data() as any)?.professionalProfile?.logoUrl ?? null;
+  }
+
+  diplomas(): { id: string; documentName: string; expiryDate: string; url: string | null; isRcPro?: boolean }[] {
+    return (this.data() as any)?.professionalProfile?.diplomas ?? [];
+  }
+
+  async onDocSelected(event: Event, target: { file: File | null }): Promise<void> {
+    const input = event.target as HTMLInputElement;
+    const file = input.files?.[0] ?? null;
+    // Le type est contrôlé sur le contenu du fichier, pas seulement sur son extension.
+    if (file && !(await isFileTypeAllowed(file, ALLOWED_DOCUMENT_TYPES))) {
+      input.value = '';
+      target.file = null;
+      this.flash.set({ type: 'error', key: 'errors.invalidDocumentFormat' });
+      return;
+    }
+    target.file = file;
   }
 
   async saveDocument(kind: 'rcPro' | 'other', input: HTMLInputElement): Promise<void> {
@@ -354,6 +653,10 @@ export class ProfessionalProfileHome implements OnInit {
     const name = kind === 'rcPro' ? 'Attestation RC Pro' : doc.name.trim();
     if (!d || !doc.file || !name || !doc.expiry) {
       this.companyError.set('dashboard.profileHome.errors.document');
+      return;
+    }
+    if (doc.expiry < new Date().toLocaleDateString('en-CA')) {
+      this.companyError.set('dashboard.profileHome.errors.documentExpired');
       return;
     }
     this.companyError.set(null);
