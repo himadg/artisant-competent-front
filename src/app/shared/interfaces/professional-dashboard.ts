@@ -8,6 +8,8 @@ export interface OpeningHoursDay { day: string; closed: boolean; onCall: boolean
 export interface OpeningHours { days: OpeningHoursDay[]; }
 
 export interface ProfessionalProfile {
+  /** Date à laquelle le profil est devenu complet ; null pour un pré-inscrit qui n'a pas fini. */
+  profileCompletedAt?: string | null;
   companyName: string;
   description: string;
   managerPhone: string;

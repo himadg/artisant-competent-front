@@ -9,7 +9,7 @@ export const professionalDashboardRoutes: Routes = [
       {
         path: 'profile',
         title: 'dashboard.sections.profile.title',
-        loadComponent: () => import('./sections/profile/professional-profile-section').then((m) => m.ProfessionalProfileSection),
+        loadComponent: () => import('./sections/profile-home/professional-profile-home').then((m) => m.ProfessionalProfileHome),
       },
       {
         path: 'requests',

@@ -3,14 +3,15 @@
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoModule } from '@jsverse/transloco';
 import { RegisterIndividual } from './individual/individual';
-import { RegisterProfessional } from './professional/professional';
+// Pré-inscription courte : l'ancien formulaire complet (./professional/professional) est conservé, non utilisé.
+import { RegisterProfessionalShort } from './professional-short/professional-short';
 import { RegisterSupplier } from './supplier/supplier';
 import { UserType } from '../../../core/utils/common-utils';
 
 @Component({
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, TranslocoModule, RegisterIndividual, RegisterProfessional, RegisterSupplier],
+  imports: [RouterLink, TranslocoModule, RegisterIndividual, RegisterProfessionalShort, RegisterSupplier],
   templateUrl: './register.html',
 })
 export class RegisterPage {
