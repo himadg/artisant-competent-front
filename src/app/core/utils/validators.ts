@@ -1,5 +1,6 @@
 import { AbstractControl, FormArray, FormGroup, ValidatorFn, Validators } from '@angular/forms';
-import { isAfter, parseISO, startOfDay } from 'date-fns';
+import { differenceInYears, isAfter, parseISO, startOfDay } from 'date-fns';
+import { normalizePhone } from './common-utils';
 import { NAME_REGEXP, PHONE_FR_REGEXP, URL_REGEXP } from './regexp';
 
 export const hourValidator: ValidatorFn = (group: AbstractControl) => {
@@ -77,4 +78,25 @@ export const trustedContactValidator: ValidatorFn = (group: AbstractControl) => 
 
   if (!!name !== !!phone) return { trustedContactIncomplete: true };
   return null;
+};
+
+/** Âge minimum légal pour s'inscrire comme professionnel. */
+export const ADULT_AGE = 18;
+
+export const adultValidator: ValidatorFn = (control: AbstractControl) => {
+  const value = control.value as string;
+  if (!value) return null;
+  const date = parseISO(value);
+  if (Number.isNaN(date.getTime())) return { invalidDate: true };
+  return differenceInYears(new Date(), date) >= ADULT_AGE ? null : { underage: true };
+};
+
+/** Téléphone français accepté en `XXXXXXXXXX` ou `XX XX XX XX XX` (obligatoire). */
+export const phoneFrValidator: ValidatorFn = (control: AbstractControl) =>
+  PHONE_FR_REGEXP.test(normalizePhone((control.value as string) ?? '')) ? null : { phone: true };
+
+/** Idem, mais vide accepté. */
+export const optionalPhoneFrValidator: ValidatorFn = (control: AbstractControl) => {
+  const value = ((control.value as string) ?? '').trim();
+  return value ? phoneFrValidator(control) : null;
 };

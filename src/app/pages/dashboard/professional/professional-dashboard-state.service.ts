@@ -23,7 +23,7 @@ import { PreviewDocument } from '../../../shared/interfaces/preview-document';
 import { StripeConnectStatus } from '../../../shared/interfaces/stripe-connect';
 
 export type ProSection = 'profile' | 'requests' | 'messages' | 'payments' | 'practices' | 'legal' | 'affiliation';
-export type ProTab = 'presentation' | 'reviews' | 'documents';
+export type ProTab = 'personal' | 'company' | 'reviews' | 'documents';
 export type RequestsTab = 'mine' | 'received';
 export type StoryTriggerType = 'PRESENTATION' | 'TIPS';
 
@@ -84,7 +84,7 @@ export class ProfessionalDashboardStateService {
   }
 
   /** Piloté par le shell (barre d'onglets dans l'en-tête), lu par la section profil. */
-  readonly activeTab = signal<ProTab>('presentation');
+  readonly activeTab = signal<ProTab>('personal');
 
   readonly requestsTab = signal<RequestsTab>('mine');
   readonly myDemands = signal<DemandSummary[] | null>(null);
@@ -228,7 +228,8 @@ export class ProfessionalDashboardStateService {
 
   readonly workCity = computed(() => {
     const professional = this.data()?.professionalProfile;
-    if (!professional) return '';
+    // Un pré-inscrit n'a pas encore d'adresse de travail.
+    if (!professional?.workAddress) return '';
     return `${professional.workAddress.additionalInfo ?? ''} ${professional.workAddress.streetNumber}
       ${professional.workAddress.streetName}, ${professional.workAddress.postalCode} ${professional.workAddress.city}`;
   });
@@ -245,6 +246,12 @@ export class ProfessionalDashboardStateService {
         this.error.set('dashboard.errors.load');
         this.loading.set(false);
       });
+  }
+
+  /** Relit les données après une écriture : sans invalider le cache, on resservirait l'ancienne version. */
+  reload(): void {
+    this.dashboardData.invalidate();
+    this.load();
   }
 
   loadDemands(): void {
@@ -283,210 +290,5 @@ export class ProfessionalDashboardStateService {
     this.affiliationApi.generateCode().subscribe({
       next: () => this.loadAffiliationDashboard(),
     });
-  }
-
-  async saveDescription(description: string): Promise<void> {
-    const d = this.data();
-    if (!d) return;
-    await firstValueFrom(this.userApi.updateProfessional(d.id, { description }));
-    this.data.update((prev) =>
-      prev ? { ...prev, professionalProfile: { ...prev.professionalProfile, description } } : prev,
-    );
-  }
-
-  async saveTrades(tradeIds: string[], allTrades: { id: string; name: string }[]): Promise<void> {
-    const d = this.data();
-    if (!d) return;
-    await firstValueFrom(this.userApi.updateProfessional(d.id, { tradeIds }));
-    this.data.update((prev) =>
-      prev
-        ? {
-            ...prev,
-            professionalProfile: {
-              ...prev.professionalProfile,
-              trades: allTrades.filter((t) => tradeIds.includes(t.id)),
-            },
-          }
-        : prev,
-    );
-  }
-
-  async saveHours(days: OpeningHoursDay[]): Promise<void> {
-    const d = this.data();
-    if (!d) return;
-    await firstValueFrom(this.userApi.updateProfessional(d.id, { openingHours: { days } }));
-    this.data.update((prev) =>
-      prev
-        ? {
-            ...prev,
-            professionalProfile: { ...prev.professionalProfile, openingHours: { days } },
-          }
-        : prev,
-    );
-  }
-
-  async savePartners(suppliers: string[]): Promise<void> {
-    const d = this.data();
-    if (!d) return;
-    await firstValueFrom(this.userApi.updateProfessional(d.id, { suppliers }));
-    this.data.update((prev) =>
-      prev
-        ? {
-            ...prev,
-            professionalProfile: { ...prev.professionalProfile, suppliers: [...suppliers] },
-          }
-        : prev,
-    );
-  }
-
-  async savePersonalInfo(fields: PersonalInfoEditFields): Promise<void> {
-    const d = this.data();
-    if (!d) return;
-    const { gender, lastName, firstName, birthDate, email, professionalEmail, managerPhone, address } = fields;
-    const addressPayload = {
-      streetNumber: address.streetNumber,
-      streetName: address.streetName,
-      additionalInfo: address.additionalInfo || null,
-      postalCode: address.postalCode,
-      city: address.city,
-    };
-    await firstValueFrom(
-      this.userApi.updateUser(d.id, { gender, lastName, firstName, birthDate, email, address: addressPayload }),
-    );
-    await firstValueFrom(
-      this.userApi.updateProfessional(d.id, { managerPhone, professionalEmail: professionalEmail || null }),
-    );
-    this.data.update((prev) =>
-      prev
-        ? {
-            ...prev,
-            gender,
-            lastName,
-            firstName,
-            birthDate,
-            email,
-            address: prev.address
-              ? {
-                  ...prev.address,
-                  streetNumber: addressPayload.streetNumber,
-                  streetName: addressPayload.streetName,
-                  additionalInfo: addressPayload.additionalInfo ?? undefined,
-                  postalCode: Number(addressPayload.postalCode) || prev.address.postalCode,
-                  city: addressPayload.city,
-                }
-              : prev.address,
-            professionalProfile: {
-              ...prev.professionalProfile,
-              managerPhone,
-              professionalEmail: professionalEmail || null,
-            },
-          }
-        : prev,
-    );
-  }
-
-  async saveMediator(fields: MediatorEditFields): Promise<void> {
-    const d = this.data();
-    if (!d) return;
-    const { mediatorName, mediatorAddress, mediatorWebsite, mediatorContactMethod, mediatorAdditionalInfo } = fields;
-    const payload = {
-      mediatorName: mediatorName || null,
-      mediatorAddress: mediatorAddress || null,
-      mediatorWebsite: mediatorWebsite || null,
-      mediatorContactMethod: mediatorContactMethod || null,
-      mediatorAdditionalInfo: mediatorAdditionalInfo || null,
-    };
-    await firstValueFrom(this.userApi.updateProfessional(d.id, payload));
-    this.data.update((prev) =>
-      prev
-        ? {
-            ...prev,
-            professionalProfile: { ...prev.professionalProfile, ...payload },
-          }
-        : prev,
-    );
-  }
-
-  async saveAdditionalRemarks(text: string): Promise<void> {
-    const d = this.data();
-    if (!d) return;
-    await firstValueFrom(this.userApi.updateProfessional(d.id, { additionalRemarks: text || null }));
-    this.data.update((prev) =>
-      prev
-        ? {
-            ...prev,
-            professionalProfile: { ...prev.professionalProfile, additionalRemarks: text || null },
-          }
-        : prev,
-    );
-  }
-
-  async saveCompanyExtra(fields: CompanyExtraEditFields): Promise<void> {
-    const d = this.data();
-    if (!d) return;
-    const { yearsExperience, onCall, workAddress } = fields;
-    const workAddressPayload = {
-      streetNumber: workAddress.streetNumber,
-      streetName: workAddress.streetName,
-      additionalInfo: workAddress.additionalInfo || null,
-      postalCode: workAddress.postalCode,
-      city: workAddress.city,
-    };
-    await firstValueFrom(
-      this.userApi.updateProfessional(d.id, { yearsExperience, onCall, workAddress: workAddressPayload }),
-    );
-    this.data.update((prev) =>
-      prev
-        ? {
-            ...prev,
-            professionalProfile: {
-              ...prev.professionalProfile,
-              yearsExperience,
-              onCall,
-              isCmod: yearsExperience >= 3,
-              workAddress: prev.professionalProfile.workAddress
-                ? {
-                    ...prev.professionalProfile.workAddress,
-                    streetNumber: workAddressPayload.streetNumber,
-                    streetName: workAddressPayload.streetName,
-                    additionalInfo: workAddressPayload.additionalInfo ?? undefined,
-                    postalCode:
-                      Number(workAddressPayload.postalCode) || prev.professionalProfile.workAddress.postalCode,
-                    city: workAddressPayload.city,
-                  }
-                : prev.professionalProfile.workAddress,
-            },
-          }
-        : prev,
-    );
-  }
-
-  async saveCompanyRemarks(text: string): Promise<void> {
-    const d = this.data();
-    if (!d) return;
-    await firstValueFrom(this.userApi.updateProfessional(d.id, { companyRemarks: text || null }));
-    this.data.update((prev) =>
-      prev
-        ? {
-            ...prev,
-            professionalProfile: { ...prev.professionalProfile, companyRemarks: text || null },
-          }
-        : prev,
-    );
-  }
-
-  async saveTrustedContact(name: string, phone: string): Promise<void> {
-    const d = this.data();
-    if (!d) return;
-    const payload = { trustedContactName: name || null, trustedContactPhone: phone || null };
-    await firstValueFrom(this.userApi.updateProfessional(d.id, payload));
-    this.data.update((prev) =>
-      prev
-        ? {
-            ...prev,
-            professionalProfile: { ...prev.professionalProfile, ...payload },
-          }
-        : prev,
-    );
   }
 }

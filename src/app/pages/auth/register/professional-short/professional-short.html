@@ -1,0 +1,187 @@
+<div class="px-4 py-4 mx-auto w-full max-w-[26rem] md:py-10">
+    <h1 class="mb-1 text-2xl font-semibold text-center md:text-4xl md:mb-2">{{ 'register.proShort.title' | transloco }}</h1>
+    <p class="mb-3 text-xs text-center opacity-70 md:text-sm md:mb-5">{{ 'register.proShort.subtitle' | transloco }}</p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-2 autofill-fix md:space-y-3" novalidate>
+        <div class="grid grid-cols-2 gap-2">
+            <div>
+                <label class="sr-only" for="pre-firstName">{{ 'register.fields.firstName' | transloco }}</label>
+                <input
+                    id="pre-firstName"
+                    type="text"
+                    formControlName="firstName"
+                    autocomplete="given-name"
+                    class="px-3 py-2 w-full rounded border"
+                    [class.border-red-500]="showError('firstName')"
+                    placeholder="{{ 'register.fields.firstName' | transloco }} *"
+                />
+            </div>
+            <div>
+                <label class="sr-only" for="pre-lastName">{{ 'register.fields.lastName' | transloco }}</label>
+                <input
+                    id="pre-lastName"
+                    type="text"
+                    formControlName="lastName"
+                    autocomplete="family-name"
+                    class="px-3 py-2 w-full rounded border"
+                    [class.border-red-500]="showError('lastName')"
+                    placeholder="{{ 'register.fields.lastName' | transloco }} *"
+                />
+            </div>
+        </div>
+
+        <div>
+            <label class="sr-only" for="pre-companyName">{{ 'register.proShort.companyName' | transloco }}</label>
+            <input
+                id="pre-companyName"
+                type="text"
+                formControlName="companyName"
+                autocomplete="organization"
+                class="px-3 py-2 w-full rounded border"
+                [class.border-red-500]="showError('companyName')"
+                placeholder="{{ 'register.proShort.companyName' | transloco }} *"
+            />
+        </div>
+
+        <div>
+            <label class="sr-only" for="pre-email">{{ 'register.fields.email' | transloco }}</label>
+            <input
+                id="pre-email"
+                type="email"
+                inputmode="email"
+                formControlName="email"
+                autocomplete="email"
+                autocapitalize="none"
+                class="px-3 py-2 w-full rounded border"
+                [class.border-red-500]="showError('email') || error() === 'email'"
+                placeholder="{{ 'register.fields.email' | transloco }} *"
+            />
+            @if (error() === 'email') {
+                <p class="mt-1 text-xs text-red-500" role="alert">
+                    {{ 'register.proShort.errors.email' | transloco }}
+                    <a routerLink="/auth/login" class="underline">{{ 'auth.login' | transloco }}</a>
+                </p>
+            }
+        </div>
+
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div>
+                <label class="sr-only" for="pre-phone">{{ 'register.fields.phone' | transloco }}</label>
+                <input
+                    id="pre-phone"
+                    type="tel"
+                    inputmode="tel"
+                    formControlName="phone"
+                    autocomplete="tel"
+                    class="px-3 py-2 w-full rounded border"
+                    [class.border-red-500]="showError('phone') || error() === 'phone'"
+                    placeholder="{{ 'register.proShort.phone' | transloco }} *"
+                />
+            </div>
+            <div>
+                <label class="sr-only" for="pre-trade">{{ 'register.proShort.trade' | transloco }}</label>
+                <select
+                    id="pre-trade"
+                    formControlName="tradeId"
+                    class="px-2 py-2 w-full rounded border appearance-none text-[0.85rem]"
+                    [class.border-red-500]="showError('tradeId')"
+                >
+                    <option value="">{{ 'register.proShort.trade' | transloco }} *</option>
+                    @for (trade of trades(); track trade.id) {
+                        <option [value]="trade.id">{{ 'jobs.list.' + trade.name + '.name' | transloco }}</option>
+                    }
+                </select>
+            </div>
+        </div>
+        @if (showError('phone')) {
+            <p class="text-xs text-red-500" role="alert">{{ 'register.proShort.errors.phoneFormat' | transloco }}</p>
+        }
+        @if (error() === 'phone') {
+            <p class="text-xs text-red-500" role="alert">{{ 'register.proShort.errors.phone' | transloco }}</p>
+        }
+
+        <div>
+            <div class="relative">
+                <label class="sr-only" for="pre-password">{{ 'register.fields.password' | transloco }}</label>
+                <input
+                    id="pre-password"
+                    [type]="showPassword() ? 'text' : 'password'"
+                    formControlName="password"
+                    autocomplete="new-password"
+                    class="px-3 py-2 pr-10 w-full rounded border"
+                    [class.border-red-500]="showError('password')"
+                    placeholder="{{ 'register.fields.password' | transloco }} *"
+                />
+                <button
+                    type="button"
+                    class="absolute inset-y-0 right-0 px-3 text-xs text-gray-500 hover:text-gray-700"
+                    (click)="showPassword.set(!showPassword())"
+                    (mousedown)="$event.preventDefault()"
+                    tabindex="-1"
+                    [attr.aria-label]="
+                        showPassword() ? ('login.visibility.hide' | transloco) : ('login.visibility.show' | transloco)
+                    "
+                >
+                    <iconify-icon [attr.icon]="showPassword() ? 'lucide:eye-off' : 'lucide:eye'" class="text-lg"></iconify-icon>
+                </button>
+            </div>
+            <p class="flex flex-wrap gap-x-2 mt-1 text-[11px] leading-tight" aria-live="polite">
+                <span [class]="passwordCriteria().length ? 'text-green-600' : 'text-gray-500'">12 {{ 'register.proShort.chars' | transloco }}</span>
+                <span [class]="passwordCriteria().lower ? 'text-green-600' : 'text-gray-500'">a-z</span>
+                <span [class]="passwordCriteria().upper ? 'text-green-600' : 'text-gray-500'">A-Z</span>
+                <span [class]="passwordCriteria().number ? 'text-green-600' : 'text-gray-500'">0-9</span>
+                <span [class]="passwordCriteria().special ? 'text-green-600' : 'text-gray-500'">#&#64;!</span>
+            </p>
+        </div>
+
+        <div [class.border]="captchaMissing()" [class.border-red-500]="captchaMissing()" [class.rounded]="captchaMissing()">
+            <app-turnstile
+                [siteKey]="turnstileSiteKey"
+                (resolved)="onCaptchaResolved($event)"
+                (expired)="onCaptchaReset()"
+                (errored)="onCaptchaReset()"
+            />
+        </div>
+
+        <label
+            class="flex gap-2 items-start p-1 text-xs rounded border border-transparent cursor-pointer"
+            [class.border-red-500]="showError('terms') || (form.controls.terms.invalid && form.touched)"
+        >
+            <input type="checkbox" formControlName="terms" class="mt-0.5" />
+            <span>
+                <button
+                    type="button"
+                    class="p-0 underline bg-transparent border-none cursor-pointer text-inherit"
+                    (click)="legalModalOpen.set(true); $event.preventDefault()"
+                >
+                    {{ 'register.cguv' | transloco }}
+                </button>
+                *
+            </span>
+        </label>
+        <legal-modal [modal]="legalModalOpen()" (closed)="legalModalOpen.set(false)" />
+
+        @if (error(); as err) {
+            @if (err !== 'email' && err !== 'phone') {
+                <p class="text-xs text-red-500" role="alert">{{ 'register.proShort.errors.' + err | transloco }}</p>
+            }
+        }
+
+        <button
+            type="submit"
+            class="py-2.5 w-full rounded-lg text-[var(--primary-beige)] bg-grad-water-green disabled:opacity-60 disabled:cursor-not-allowed"
+            [disabled]="submitting()"
+        >
+            {{ (submitting() ? 'register.proShort.submitting' : 'register.proShort.submit') | transloco }}
+        </button>
+
+        <p class="text-sm text-center" data-test="free-notice">{{ 'register.proShort.freeNotice' | transloco }}</p>
+
+        <p class="text-[11px] leading-tight text-center opacity-70">
+            {{ 'register.proShort.privacy' | transloco }}
+            <a routerLink="/privacy-policy" class="underline">{{ 'footer.legal.privacy' | transloco }}</a>
+            · {{ 'login.alreadyAccount' | transloco }}
+            <a routerLink="/auth/login" class="underline">{{ 'auth.login' | transloco }}</a>
+        </p>
+    </form>
+</div>

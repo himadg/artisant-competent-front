@@ -9,11 +9,35 @@ export function normalizeName(name: string): string {
   return name
     .toLowerCase()
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/[^a-z0-9\s]/g, '')
-    .replace(/\s+/g, ' ')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
     .trim();
 }
+
+/**
+ * Même règle que le backend : le nom saisi doit être contenu, en mots entiers, dans l'un des noms
+ * officiels du SIRET (aux espaces près). « My family Feu Vert » est refusé pour « Feu Vert ».
+ */
+export function matchesCompanyName(input: string, officialNames: readonly string[]): boolean {
+  const typed = normalizeName(input);
+  if (!typed) return false;
+  return officialNames.some((name) => {
+    const official = normalizeName(name);
+    return ` ${official} `.includes(` ${typed} `) || official.replaceAll(' ', '') === typed.replaceAll(' ', '');
+  });
+}
+
+/** Retire espaces, points, tirets et parenthèses d'un numéro saisi à la main ("06 12 34 56 78" → "0612345678"). */
+export function normalizePhone(value: string): string {
+  return (value ?? '').replaceAll(/[\s.\-()]/g, '');
+}
+
+/** Nom de famille en majuscules, comme à l'ancienne inscription. */
+export const formatLastName = (name: string): string => name.trim().toUpperCase();
+
+/** Prénom avec une majuscule à chaque partie ("jean-luc" → "Jean-Luc"). */
+export const formatFirstName = (name: string): string =>
+  name.trim().toLowerCase().replaceAll(/(^|[\s'-])(\p{L})/gu, (_m, sep: string, ch: string) => sep + ch.toUpperCase());
 
 export const capitalize = (str: string): string => `${str.charAt(0).toUpperCase()}${str.slice(1).toLowerCase()}`;
 

@@ -29,6 +29,10 @@ import { DemandDetailsModal } from '../../../../shared/components/demand-details
 import { StoryViewer } from '../../../../shared/components/story-viewer/story-viewer';
 import { StoryRecorder } from '../../../../shared/components/story-recorder/story-recorder';
 
+/** Rubriques à contenu long : sur mobile, c’est la page entière qui défile. */
+const isLongPageUrl = (url: string) => /^\/dashboard\/(profile|payments|practices|legal)/.test(url);
+const isLockedUrl = (url: string) => /^\/dashboard\/(requests|missions|messages)/.test(url);
+
 @Component({
   selector: 'dashboard-professional-shell',
   standalone: true,
@@ -100,6 +104,23 @@ export class ProfessionalDashboardShell implements OnInit {
     { initialValue: this.router.url.startsWith('/dashboard/profile') },
   );
 
+  /** Rubriques qui n'ont rien à montrer tant que le compte n'est pas validé. */
+  readonly isLockedSection = toSignal(
+    this.router.events.pipe(
+      filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+      map(() => isLockedUrl(this.router.url)),
+    ),
+    { initialValue: isLockedUrl(this.router.url) },
+  );
+
+  readonly isLongPage = toSignal(
+    this.router.events.pipe(
+      filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+      map(() => isLongPageUrl(this.router.url)),
+    ),
+    { initialValue: isLongPageUrl(this.router.url) },
+  );
+
   readonly isPaymentsSection = toSignal(
     this.router.events.pipe(
       filter((e): e is NavigationEnd => e instanceof NavigationEnd),
@@ -159,7 +180,8 @@ export class ProfessionalDashboardShell implements OnInit {
   }
 
   setTab(tab: ProTab): void {
-    this.activeTab.set(tab);
+    // L'onglet vit dans l'URL (rafraîchissement, retour arrière, lien partagé) ; la section le relit.
+    this.router.navigate(['/dashboard', 'profile'], { queryParams: { tab } });
   }
 
   onDemandUpdated(updated: DemandDetail): void {

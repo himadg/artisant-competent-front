@@ -391,3 +391,12 @@ img {
 body.resize-no-transition * {
   transition: none !important;
 }
+
+/* Champs invalides : la classe Tailwind `border-red-500` est battue par les règles globales de bordure
+   (`input { border-color }` du thème et `.border`), d'où cette règle plus spécifique. */
+:root input.border-red-500,
+:root select.border-red-500,
+:root textarea.border-red-500,
+:root .border.border-red-500 {
+  border-color: #ef4444;
+}

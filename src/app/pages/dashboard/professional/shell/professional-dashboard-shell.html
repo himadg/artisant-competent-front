@@ -5,26 +5,7 @@
 } @else if (error()) {
     <p class="pro-error">{{ error()! | transloco }}</p>
 } @else if (data(); as pro) {
-    @if (pro.status === 'PENDING_VALIDATION') {
-        <div class="flex justify-center m-16 w-auto">
-            <button
-                (click)="authService.logout()"
-                class="absolute top-4 right-4 px-4 py-2 rounded-lg text-[var(--primary-beige)] bg-grad-water-green"
-            >
-                {{ 'auth.logout' | transloco }}
-            </button>
-
-            <div class="w-[500px100lvw] p-4 text-yellow-800 bg-yellow-50 rounded-lg border border-yellow-200">
-                <h4 class="flex gap-2 items-center font-bold">
-                    <iconify-icon icon="lucide:alert-circle" class="w-5 h-5"></iconify-icon>
-                    {{ 'dashboard.pro.status.pendingTitle' | transloco }}
-                </h4>
-                <p class="mt-1 text-sm">
-                    {{ 'dashboard.pro.status.pendingBody' | transloco }}
-                </p>
-            </div>
-        </div>
-    } @else if (pro.status === 'REJECTED') {
+    @if (pro.status === 'REJECTED') {
         <button
             (click)="authService.logout()"
             class="absolute top-4 right-4 px-4 py-2 rounded-lg text-[var(--primary-beige)] bg-grad-water-green"
@@ -43,7 +24,7 @@
                 </p>
             </div>
         </div>
-    } @else if (pro.status === 'ACTIVE') {
+    } @else if (pro.status === 'ACTIVE' || pro.status === 'PENDING_VALIDATION') {
         <div class="h-dvh pro-layout">
             <div
                 class="mobile-notification-bell"
@@ -140,7 +121,10 @@
 
             <!-- ═══════════════ CONTENU PRINCIPAL ═══════════════ -->
             <main class="pro-main w-full max-md:p-0">
-                <div class="pro-content w-full h-full md:w-[32rem] lg:w-[52rem] xl:w-[64rem] md:py-8">
+                <div
+                    class="pro-content w-full h-full md:w-[32rem] lg:w-[52rem] xl:w-[64rem] md:py-8"
+                    [class.pro-content--page-scroll]="isLongPage() && !moreMenuContentDisplayed()"
+                >
                     @if (!isPaymentsSection()) {
                         @if (stripeSetupNeeded()) {
                             <div class="stripe-status-banner stripe-status-banner--setup">
@@ -268,10 +252,19 @@
                             <div class="pro-tabs mx-0 justify-start lg:px-4">
                                 <button
                                     class="pro-tab"
-                                    [class.active]="activeTab() === 'presentation'"
-                                    (click)="setTab('presentation')"
+                                    id="tab-personal"
+                                    [class.active]="activeTab() === 'personal'"
+                                    (click)="setTab('personal')"
                                 >
-                                    {{ 'dashboard.pro.tabs.presentation' | transloco }}
+                                    {{ 'dashboard.profileHome.tabs.personal' | transloco }}
+                                </button>
+                                <button
+                                    class="pro-tab"
+                                    id="tab-company"
+                                    [class.active]="activeTab() === 'company'"
+                                    (click)="setTab('company')"
+                                >
+                                    {{ 'dashboard.profileHome.tabs.company' | transloco }}
                                 </button>
                                 <button
                                     class="pro-tab"
@@ -293,7 +286,11 @@
 
                     <!-- Contenu de la section active -->
                     <div class="w-[100%] rounded-lg border border-solid pro-section-content">
-                        <router-outlet />
+                        @if (pro.status === 'PENDING_VALIDATION' && isLockedSection()) {
+                            <p class="p-8 text-center opacity-70">{{ 'dashboard.profileHome.locked' | transloco }}</p>
+                        } @else {
+                            <router-outlet />
+                        }
                     </div>
                 </div>
             </main>
