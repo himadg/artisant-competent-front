@@ -2,13 +2,13 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnIn
 import { DatePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormArray, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { FlashMessageService } from '../../../../../core/services/flash-message.service';
 import { SiretService } from '../../../../../core/services/siret.service';
 import { MissingProfileField, ProfessionalStatus, UserApiService } from '../../../../../core/services/user-api.service';
-import { formatFirstName, formatLastName, normalizeName, normalizePhone } from '../../../../../core/utils/common-utils';
+import { formatFirstName, formatLastName, matchesCompanyName, normalizePhone } from '../../../../../core/utils/common-utils';
 import { NAME_REGEXP, SIRET_REGEXP } from '../../../../../core/utils/regexp';
 import {
   ADULT_AGE,
@@ -33,6 +33,27 @@ const DESCRIPTION_MAX = 2000;
 
 interface SavedDay { day: string; closed: boolean; onCall: boolean; intervals: { start: string; end: string }[] }
 type SiretStatus = 'idle' | 'loading' | 'valid' | 'invalid' | 'closed';
+
+/** Onglet où chaque information manquante se renseigne. */
+const TAB_OF_FIELD: Record<MissingProfileField, ProTab> = {
+  photo: 'personal',
+  birthDate: 'personal',
+  gender: 'personal',
+  personalAddress: 'personal',
+  companyName: 'company',
+  siret: 'company',
+  companyStatus: 'company',
+  workAddress: 'company',
+  description: 'company',
+  trade: 'company',
+  openingHours: 'company',
+  document: 'documents',
+};
+const TAB_LABELS: [ProTab, string][] = [
+  ['personal', 'dashboard.profileHome.tabs.personal'],
+  ['company', 'dashboard.profileHome.tabs.company'],
+  ['documents', 'dashboard.pro.tabs.documents'],
+];
 
 const addressValue = (a: Partial<Record<string, unknown>> | null | undefined) => ({
   streetNumber: String(a?.['streetNumber'] ?? ''),
@@ -62,7 +83,7 @@ const mediatorAllOrNone: ValidatorFn = (g: AbstractControl): ValidationErrors | 
   selector: 'professional-profile-home',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, FormsModule, ReactiveFormsModule, TranslocoModule, AddressFields],
+  imports: [DatePipe, FormsModule, ReactiveFormsModule, RouterLink, TranslocoModule, AddressFields],
   templateUrl: './professional-profile-home.html',
 })
 export class ProfessionalProfileHome implements OnInit {
@@ -91,7 +112,14 @@ export class ProfessionalProfileHome implements OnInit {
   })();
 
   readonly profileComplete = computed(() => this.status()?.profileComplete ?? false);
-  readonly missing = computed(() => new Set<MissingProfileField>(this.status()?.missingFields ?? []));
+  readonly missingByTab = computed(() => {
+    const fields = this.status()?.missingFields ?? [];
+    return TAB_LABELS.map(([tab, label]) => ({ tab, label, fields: fields.filter((f) => TAB_OF_FIELD[f] === tab) })).filter(
+      (group) => group.fields.length,
+    );
+  });
+  /** Dossier complet en attente de validation : plus rien n'est modifiable (le serveur le refuse aussi). */
+  readonly locked = computed(() => this.data()?.status === 'PENDING_VALIDATION' && this.profileComplete());
   /** « Ajouter un profil » : tant que rien de l'entreprise n'a été renseigné, on propose d'abord le bouton. */
   readonly companyStarted = signal(false);
 
@@ -112,7 +140,7 @@ export class ProfessionalProfileHome implements OnInit {
 
   // ── Profil entreprise ─────────────────────────────────────────────────
   readonly siretStatus = signal<SiretStatus>('idle');
-  readonly siretCompanyName = signal<string | null>(null);
+  private readonly siretNames = signal<string[]>([]);
 
   readonly companyForm = this.fb.nonNullable.group(
     {
@@ -157,9 +185,13 @@ export class ProfessionalProfileHome implements OnInit {
   readonly rcPro = { name: '', expiry: '', file: null as File | null };
   readonly other = { name: '', expiry: '', file: null as File | null };
   readonly savingDoc = signal(false);
+  readonly docError = signal<string | null>(null);
 
   private hydrated = false;
   private savedSiret = '';
+  private savedName = '';
+  /** « Fermé » / « astreinte » de chaque jour avant de cocher l'astreinte globale, pour les rendre au décochage. */
+  private beforeOnCall: { closed: boolean; onCallDay: boolean }[] | null = null;
   private savedDays: SavedDay[] = [];
   /** Valeurs chargées : les adresses ne sont renvoyées que si elles ont changé. */
   private saved = { address: '', workAddress: '' };
@@ -173,13 +205,9 @@ export class ProfessionalProfileHome implements OnInit {
         this.hydrate();
       }
     });
-    // « Astreinte 24h/24 » coche (ou décoche) l'astreinte de chaque jour, comme dans l'ancienne inscription.
-    this.companyForm.controls.onCall.valueChanges.pipe(takeUntilDestroyed()).subscribe((on) => {
-      this.hours.controls.forEach((g) => {
-        g.patchValue({ onCallDay: on, ...(on ? { closed: false } : {}) });
-        this.resetTime(g);
-      });
-    });
+    // « Astreinte 24h/24 » coche (ou décoche) l'astreinte de chaque jour. Les heures saisies sont conservées :
+    // elles sont seulement masquées, et la base ne change qu'à l'enregistrement.
+    this.companyForm.controls.onCall.valueChanges.pipe(takeUntilDestroyed()).subscribe((on) => this.onGlobalOnCall(on));
     this.companyForm.controls.description.valueChanges
       .pipe(takeUntilDestroyed())
       .subscribe((v) => this.descriptionLength.set(v.length));
@@ -192,7 +220,7 @@ export class ProfessionalProfileHome implements OnInit {
   ngOnInit(): void {
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const tab = params.get('tab') as ProTab | null;
-      if (tab && ['personal', 'company', 'documents', 'reviews'].includes(tab)) this.tab.set(tab);
+      this.tab.set(tab && ['personal', 'company', 'documents', 'reviews'].includes(tab) ? tab : 'personal');
     });
     this.userApi.getAllTrades().subscribe((t) => this.allTrades.set(t));
     this.refreshStatus();
@@ -226,6 +254,7 @@ export class ProfessionalProfileHome implements OnInit {
       address,
     });
     this.savedSiret = p.siret ?? '';
+    this.savedName = p.companyName ?? '';
     this.saved = { address: JSON.stringify(address), workAddress: JSON.stringify(workAddress) };
     this.companyForm.patchValue(
       {
@@ -349,13 +378,14 @@ export class ProfessionalProfileHome implements OnInit {
     }
     this.savingPersonal.set(true);
     try {
-      await firstValueFrom(this.userApi.updateUser(d.id, payload as never));
+      // updateUser en dernier : il peut compléter le dossier, qui devient alors non modifiable.
       await firstValueFrom(
         this.userApi.patchProfessional(d.id, {
           managerPhone: normalizePhone(v.managerPhone),
           professionalEmail: v.professionalEmail.trim() || null,
         }),
       );
+      await firstValueFrom(this.userApi.updateUser(d.id, payload as never));
       this.saved.address = JSON.stringify(v.address);
       this.flash.set({ type: 'success', key: 'dashboard.profileHome.saved' });
       this.state.reload();
@@ -405,6 +435,7 @@ export class ProfessionalProfileHome implements OnInit {
       PHONE_ALREADY_USED: ['managerPhone', { used: true }],
       SIRET_ALREADY_USED: ['siret', { used: true }],
       SIRET_VERIFICATION_UNAVAILABLE: ['siret', { unavailable: true }],
+      COMPANY_NAME_MISMATCH: ['companyName', { siretMismatch: true }],
     };
     let matched = false;
     const mark = (path: string, errors: ValidationErrors) => {
@@ -414,6 +445,7 @@ export class ProfessionalProfileHome implements OnInit {
       c.markAsTouched();
       matched = true;
     };
+    if (code === 'PROFILE_LOCKED') this.refreshStatus();
     if (code && byCode[code]) mark(byCode[code][0], byCode[code][1]);
     for (const issue of body?.errors ?? []) {
       const path = (issue.path ?? []).join('.');
@@ -446,12 +478,16 @@ export class ProfessionalProfileHome implements OnInit {
   }
 
   private companyNameMatchesSiret(c: AbstractControl): ValidationErrors | null {
-    const apiName = this.siretCompanyName();
+    const names = this.siretNames?.() ?? [];
     const value = String(c.value ?? '');
-    if (!apiName || !value.trim()) return null;
-    const formName = normalizeName(value);
-    const normalized = normalizeName(apiName);
-    return normalized.includes(formName) || formName.includes(normalized) ? null : { siretMismatch: true };
+    if (!names.length || !value.trim()) return null;
+    // Un couple nom + SIRET déjà enregistré n'est pas remis en cause : il ne doit pas bloquer le reste.
+    if (value === this.savedName && this.typedSiret() === this.savedSiret) return null;
+    return matchesCompanyName(value, names) ? null : { siretMismatch: true };
+  }
+
+  private typedSiret(): string {
+    return this.companyForm?.controls.siret.value.replaceAll(/\s/g, '') ?? '';
   }
 
   private revalidateSiretRelated(): void {
@@ -462,24 +498,25 @@ export class ProfessionalProfileHome implements OnInit {
 
   onSiretInput(): void {
     this.siretStatus.set('idle');
-    this.siretCompanyName.set(null);
+    this.siretNames.set([]);
     this.revalidateSiretRelated();
   }
 
   async onSiretBlur(): Promise<void> {
-    const ctrl = this.companyForm.controls.siret;
-    const siret = ctrl.value.replaceAll(/\s/g, '');
+    const siret = this.typedSiret();
     if (!SIRET_REGEXP.test(siret)) return;
     // Un SIRET déjà enregistré a déjà été vérifié : inutile de relancer l'appel.
     if (siret === this.savedSiret) {
       this.siretStatus.set('valid');
+      this.revalidateSiretRelated();
       return;
     }
     this.siretStatus.set('loading');
     const result = await firstValueFrom(this.siretService.verify(siret));
+    if (siret !== this.typedSiret()) return;
     if (result.valid) {
       this.siretStatus.set('valid');
-      this.siretCompanyName.set(result.companyName ?? null);
+      this.siretNames.set(result.companyNames ?? []);
       if (result.companyName) this.companyForm.controls.companyName.setValue(result.companyName);
     } else {
       this.siretStatus.set(result.closed ? 'closed' : 'invalid');
@@ -487,8 +524,18 @@ export class ProfessionalProfileHome implements OnInit {
     this.revalidateSiretRelated();
   }
 
-  onCompanyNameBlur(): void {
+  async onCompanyNameBlur(): Promise<void> {
+    await this.loadSavedSiretNames();
     this.revalidateSiretRelated();
+  }
+
+  /** Nom modifié sur un SIRET déjà enregistré : on relit ses noms officiels pour contrôler la saisie. */
+  private async loadSavedSiretNames(): Promise<void> {
+    const siret = this.typedSiret();
+    const name = this.companyForm.controls.companyName.value;
+    if (!siret || siret !== this.savedSiret || name === this.savedName || this.siretNames().length) return;
+    const result = await firstValueFrom(this.siretService.verify(siret));
+    if (siret === this.typedSiret() && result.valid) this.siretNames.set(result.companyNames ?? []);
   }
 
   // ── Entreprise : métiers, partenaires, horaires ───────────────────────
@@ -516,14 +563,21 @@ export class ProfessionalProfileHome implements OnInit {
     ctrl.setValue(ctrl.value.filter((s) => s !== name));
   }
 
-  resetTime(g: AbstractControl): void {
-    g.patchValue({ openHour: '', openMinute: '', closeHour: '', closeMinute: '' });
+  private onGlobalOnCall(on: boolean): void {
+    const before = this.beforeOnCall;
+    if (on) {
+      this.beforeOnCall = this.hours.controls.map((g) => ({ closed: !!g.value.closed, onCallDay: !!g.value.onCallDay }));
+    }
+    this.hours.controls.forEach((g, i) => {
+      g.patchValue(on ? { onCallDay: true, closed: false } : (before?.[i] ?? { onCallDay: false }));
+      g.markAsDirty();
+    });
+    if (!on) this.beforeOnCall = null;
   }
 
-  /** « Fermé » et « Astreinte ce jour » sont exclusifs ; changer l'un efface les heures. */
+  /** « Fermé » et « Astreinte ce jour » sont exclusifs ; les heures saisies sont gardées si on revient en arrière. */
   onDayFlagChange(g: AbstractControl, changed: 'closed' | 'onCallDay'): void {
     if (g.get(changed)?.value) g.get(changed === 'closed' ? 'onCallDay' : 'closed')?.setValue(false);
-    this.resetTime(g);
     g.markAsDirty();
     this.hoursTouched.set(true);
   }
@@ -557,6 +611,8 @@ export class ProfessionalProfileHome implements OnInit {
     // Un SIRET modifié qu'on n'a pas encore vérifié (pas de blur) est vérifié maintenant.
     const siret = this.companyForm.controls.siret.value.replaceAll(/\s/g, '');
     if (siret !== this.savedSiret && this.siretStatus() === 'idle') await this.onSiretBlur();
+    await this.loadSavedSiretNames();
+    this.revalidateSiretRelated();
     if (this.companyForm.invalid || this.siretStatus() === 'loading') {
       this.companyForm.markAllAsTouched();
       this.companyError.set('dashboard.profileHome.fieldErrors.formInvalid');
@@ -588,12 +644,16 @@ export class ProfessionalProfileHome implements OnInit {
     if (JSON.stringify(v.workAddress) !== this.saved.workAddress) {
       payload['workAddress'] = { ...v.workAddress, additionalInfo: v.workAddress.additionalInfo.trim() || null };
     }
-    payload['openingHours'] = { days: this.buildOpeningHours() };
+    const days = this.buildOpeningHours();
+    payload['openingHours'] = { days };
 
     this.savingCompany.set(true);
     try {
       await firstValueFrom(this.userApi.patchProfessional(d.id, payload));
       this.savedSiret = siret;
+      this.savedName = v.companyName;
+      // Sans cela, un second enregistrement renverrait les horaires d'avant le premier.
+      this.savedDays = days;
       this.saved.workAddress = JSON.stringify(v.workAddress);
       this.companyForm.markAsPristine();
       this.flash.set({ type: 'success', key: 'dashboard.profileHome.saved' });
@@ -634,6 +694,12 @@ export class ProfessionalProfileHome implements OnInit {
     return (this.data() as any)?.professionalProfile?.diplomas ?? [];
   }
 
+  /** Une seule attestation à la fois : le formulaire ne revient que si elle expire ou est supprimée. */
+  hasValidRcPro(): boolean {
+    const today = new Date().toLocaleDateString('en-CA');
+    return this.diplomas().some((d) => d.isRcPro && d.expiryDate.slice(0, 10) >= today);
+  }
+
   async onDocSelected(event: Event, target: { file: File | null }): Promise<void> {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0] ?? null;
@@ -652,14 +718,14 @@ export class ProfessionalProfileHome implements OnInit {
     const doc = kind === 'rcPro' ? this.rcPro : this.other;
     const name = kind === 'rcPro' ? 'Attestation RC Pro' : doc.name.trim();
     if (!d || !doc.file || !name || !doc.expiry) {
-      this.companyError.set('dashboard.profileHome.errors.document');
+      this.docError.set('dashboard.profileHome.errors.document');
       return;
     }
     if (doc.expiry < new Date().toLocaleDateString('en-CA')) {
-      this.companyError.set('dashboard.profileHome.errors.documentExpired');
+      this.docError.set('dashboard.profileHome.errors.documentExpired');
       return;
     }
-    this.companyError.set(null);
+    this.docError.set(null);
     const form = new FormData();
     form.append('diplomas', doc.file);
     form.append('diplomasMeta', JSON.stringify([{ documentName: name, expiryDate: doc.expiry, isRcPro: kind === 'rcPro' }]));
@@ -674,8 +740,11 @@ export class ProfessionalProfileHome implements OnInit {
       this.state.reload();
       this.refreshStatus();
     } catch (err) {
-      const expired = (err as { error?: { code?: string } })?.error?.code === 'RC_PRO_EXPIRED';
-      this.companyError.set(expired ? 'dashboard.profileHome.errors.rcProExpired' : 'dashboard.profileHome.errors.document');
+      const code = (err as { error?: { code?: string } })?.error?.code;
+      const byCode: Record<string, string> = { RC_PRO_EXPIRED: 'rcProExpired', RC_PRO_ALREADY_EXISTS: 'rcProExists' };
+      this.docError.set('dashboard.profileHome.errors.' + ((code && byCode[code]) || 'document'));
+      this.state.reload();
+      this.refreshStatus();
     } finally {
       this.savingDoc.set(false);
     }

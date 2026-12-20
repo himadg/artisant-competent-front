@@ -175,6 +175,8 @@
             {{ (submitting() ? 'register.proShort.submitting' : 'register.proShort.submit') | transloco }}
         </button>
 
+        <p class="text-sm text-center" data-test="free-notice">{{ 'register.proShort.freeNotice' | transloco }}</p>
+
         <p class="text-[11px] leading-tight text-center opacity-70">
             {{ 'register.proShort.privacy' | transloco }}
             <a routerLink="/privacy-policy" class="underline">{{ 'footer.legal.privacy' | transloco }}</a>

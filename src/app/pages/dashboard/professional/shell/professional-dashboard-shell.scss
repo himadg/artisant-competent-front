@@ -755,7 +755,12 @@
 /* Mobile : sur le profil et les paiements (formulaires longs), toute la page défile. Sinon l'en-tête
    et le bandeau ne laissent qu'une centaine de pixels au formulaire sur un petit écran. */
 @media (max-width: 768px) {
+  .pro-main:has(> .pro-content--page-scroll) {
+    overflow-y: auto;
+  }
+
   .pro-content.pro-content--page-scroll {
+    flex-shrink: 0;
     height: auto;
     min-height: 100%;
     padding-bottom: 2rem;

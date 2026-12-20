@@ -2928,6 +2928,7 @@
       "submit": "Create my account",
       "submitting": "Creating your account…",
       "privacy": "Data used to create and manage your account.",
+      "freeNotice": "Free, no commitment: we only take our commission if your client has signed your quote!",
       "completeToBeVisible": "Complete your profile to be visible",
       "errors": {
         "form": "Check the fields outlined in red and accept the terms.",
@@ -3810,6 +3811,7 @@
   },
   "dashboard": {
     "profileHome": {
+      "lockedNotice": "It can no longer be edited while it is being reviewed.",
       "saved": "Changes saved",
       "save": "Save",
       "noPhoto": "No photo",
@@ -3821,6 +3823,7 @@
         "company": "Company"
       },
       "banner": {
+        "tab": "“{{tab}}” tab",
         "title": "Your profile is not visible to customers yet. Still to do:",
         "profile": "Complete your profile",
         "missing": "missing:"
@@ -3870,6 +3873,7 @@
         "formInvalid": "Some fields are invalid: please fix the ones outlined in red."
       },
       "errors": {
+        "rcProExists": "A liability certificate is already on file.",
         "emailUsed": "This email is already used by another account.",
         "phoneUsed": "This number is already used by another account.",
         "generic": "Could not save, please try again.",

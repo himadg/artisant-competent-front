@@ -2958,6 +2958,7 @@
       "submit": "Créer mon compte",
       "submitting": "Création du compte…",
       "privacy": "Données utilisées pour créer et gérer votre compte.",
+      "freeNotice": "Gratuit, sans engagement : nous ne prenons notre commission que si votre client a signé votre devis !",
       "completeToBeVisible": "Complétez votre profil pour être visible",
       "errors": {
         "form": "Vérifiez les champs encadrés en rouge et acceptez les CGU.",
@@ -3840,6 +3841,7 @@
   },
   "dashboard": {
     "profileHome": {
+      "lockedNotice": "Il n’est plus modifiable tant que la validation est en cours.",
       "saved": "Modifications enregistrées",
       "save": "Enregistrer",
       "noPhoto": "Aucune photo",
@@ -3851,6 +3853,7 @@
         "company": "Entreprise"
       },
       "banner": {
+        "tab": "Onglet « {{tab}} »",
         "title": "Votre profil n'est pas encore visible des clients. Il reste à faire :",
         "profile": "Compléter votre profil",
         "missing": "manque :"
@@ -3900,6 +3903,7 @@
         "formInvalid": "Certains champs sont invalides : corrigez ceux encadrés en rouge."
       },
       "errors": {
+        "rcProExists": "Une attestation RC Pro est déjà enregistrée.",
         "emailUsed": "Cet email est déjà utilisé par un autre compte.",
         "phoneUsed": "Ce numéro est déjà utilisé par un autre compte.",
         "generic": "Enregistrement impossible, veuillez réessayer.",

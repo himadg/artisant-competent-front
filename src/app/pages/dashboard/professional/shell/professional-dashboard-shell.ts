@@ -180,7 +180,8 @@ export class ProfessionalDashboardShell implements OnInit {
   }
 
   setTab(tab: ProTab): void {
-    this.activeTab.set(tab);
+    // L'onglet vit dans l'URL (rafraîchissement, retour arrière, lien partagé) ; la section le relit.
+    this.router.navigate(['/dashboard', 'profile'], { queryParams: { tab } });
   }
 
   onDemandUpdated(updated: DemandDetail): void {
