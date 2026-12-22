@@ -1,0 +1,157 @@
+<div class="sd-backdrop" (click)="$event.stopPropagation()">
+    <div class="sd-box" role="dialog" aria-modal="true" aria-labelledby="sd-title">
+        <header class="sd-header">
+            <div>
+                <h2 id="sd-title">{{ 'signature.title.' + kind() | transloco }}</h2>
+                @if (view(); as v) {
+                    <p>n&deg; {{ v.reference }} — {{ 'signature.version' | transloco }} {{ v.version }}</p>
+                }
+            </div>
+            <button type="button" class="sd-close" [attr.aria-label]="'common.close' | transloco" (click)="closed.emit()">
+                <iconify-icon icon="lucide:x" width="20"></iconify-icon>
+            </button>
+        </header>
+
+        <div class="sd-body">
+            @if (!view() && !errorKey()) {
+                <div class="sd-loading"><span class="spinner"></span></div>
+            }
+
+            @if (view(); as v) {
+                <section>
+                    <h3><span class="sd-step">1</span>{{ 'signature.read' | transloco }}</h3>
+                    <iframe class="sd-pdf" [src]="safeFileUrl()" [title]="'signature.title.' + kind() | transloco"></iframe>
+                    <a class="sd-btn sd-btn--outline" [href]="fileUrl()" target="_blank" rel="noopener">
+                        <iconify-icon icon="lucide:external-link" width="16"></iconify-icon>
+                        {{ 'signature.openDocument' | transloco }}
+                    </a>
+                    <a class="sd-link" [href]="fileUrl()" [attr.download]="v.reference + '.pdf'">
+                        {{ 'signature.download' | transloco }}
+                    </a>
+                </section>
+
+                @for (signature of v.signatures; track signature.role) {
+                    <section class="sd-other">
+                        <h3>
+                            <iconify-icon icon="lucide:badge-check" width="20"></iconify-icon>
+                            {{ 'signature.signedBy.' + signature.role | transloco: { name: signature.name } }}
+                        </h3>
+                        <p class="sd-muted">{{ signature.signedAt | localizedDate: 'full' }}</p>
+                        @for (consent of signature.consents; track consent.name) {
+                            <p class="sd-other-consent">
+                                <iconify-icon [icon]="consent.accepted ? 'lucide:check' : 'lucide:x'" width="16"></iconify-icon>
+                                <span>{{ consent.text }}</span>
+                            </p>
+                        }
+                    </section>
+                }
+
+                @if (v.canSign && !fatal()) {
+                    @if (v.consents.length) {
+                        <section>
+                            <h3><span class="sd-step">2</span>{{ 'signature.accept' | transloco }}</h3>
+                            @for (consent of v.consents; track consent.name) {
+                                <label class="sd-consent">
+                                    <input
+                                        type="checkbox"
+                                        [checked]="!!accepted()[consent.name]"
+                                        [attr.data-consent]="consent.name"
+                                        (change)="toggle(consent.name, $any($event.target).checked)"
+                                    />
+                                    <span>
+                                        <strong>{{ (consent.required ? 'signature.required' : 'signature.optional') | transloco }}</strong>
+                                        {{ consent.text }}
+                                    </span>
+                                </label>
+                            }
+                            @if (earlyStartDeclined()) {
+                                <p class="sd-info">{{ 'signature.earlyStartDeclined' | transloco }}</p>
+                            }
+                        </section>
+                    }
+
+                    <section>
+                        <h3><span class="sd-step">{{ v.consents.length ? 3 : 2 }}</span>{{ 'signature.sign' | transloco }}</h3>
+                        <div class="sd-tabs" role="group" [attr.aria-label]="'signature.sign' | transloco">
+                            <button type="button" [class.active]="method() === 'DRAWN'" [attr.aria-pressed]="method() === 'DRAWN'" (click)="method.set('DRAWN')">
+                                {{ 'signature.draw' | transloco }}
+                            </button>
+                            <button type="button" [class.active]="method() === 'TYPED'" [attr.aria-pressed]="method() === 'TYPED'" (click)="method.set('TYPED')">
+                                {{ 'signature.type' | transloco }}
+                            </button>
+                        </div>
+                        <div [hidden]="method() !== 'DRAWN'">
+                            <canvas #canvas class="sd-canvas" [attr.aria-label]="'signature.drawHint' | transloco"></canvas>
+                            <div class="sd-row">
+                                <p class="sd-muted">{{ 'signature.drawHint' | transloco }}</p>
+                                <button type="button" class="sd-link" [disabled]="!hasDrawing()" (click)="clearDrawing()">
+                                    {{ 'signature.clear' | transloco }}
+                                </button>
+                            </div>
+                        </div>
+                        @if (method() === 'TYPED') {
+                            <input
+                                type="text"
+                                class="sd-name"
+                                maxlength="100"
+                                autocomplete="name"
+                                [value]="typedName()"
+                                [attr.aria-label]="'signature.type' | transloco"
+                                (input)="typedName.set($any($event.target).value)"
+                            />
+                        }
+                    </section>
+
+                    <section>
+                        <h3><span class="sd-step">{{ v.consents.length ? 4 : 3 }}</span>{{ 'signature.confirm' | transloco }}</h3>
+                        @if (codeSentTo(); as email) {
+                            <label class="sd-code-label" for="sd-code">{{ 'signature.codeSent' | transloco: { email } }}</label>
+                            <input
+                                id="sd-code"
+                                type="text"
+                                class="sd-code"
+                                inputmode="numeric"
+                                autocomplete="one-time-code"
+                                placeholder="••••••"
+                                [value]="code()"
+                                (input)="onCodeInput($event)"
+                            />
+                            <button type="button" class="sd-link" [disabled]="resendIn() > 0 || sendingCode()" (click)="sendCode()">
+                                @if (resendIn() > 0) {
+                                    {{ 'signature.resendIn' | transloco: { seconds: resendIn() } }}
+                                } @else {
+                                    {{ 'signature.resend' | transloco }}
+                                }
+                            </button>
+                        } @else {
+                            <p class="sd-muted">{{ 'signature.codeIntro' | transloco: { email: v.maskedEmail } }}</p>
+                        }
+                    </section>
+                }
+            }
+
+            @if (errorKey(); as key) {
+                <p class="sd-error" role="alert">{{ key | transloco }}</p>
+            }
+        </div>
+
+        <footer class="sd-footer">
+            @if (fatal()) {
+                <button type="button" class="sd-btn sd-btn--primary" (click)="closed.emit()">{{ 'common.close' | transloco }}</button>
+            } @else if (view()) {
+                @if (!ready()) {
+                    <p class="sd-muted">{{ (consentsReady() ? 'signature.missingSignature' : 'signature.missingConsents') | transloco }}</p>
+                }
+                @if (codeSentTo()) {
+                    <button type="button" class="sd-btn sd-btn--primary" [disabled]="!ready() || code().length !== 6 || signing()" (click)="sign()">
+                        {{ (signing() ? 'signature.signing' : 'signature.signNow') | transloco }}
+                    </button>
+                } @else {
+                    <button type="button" class="sd-btn sd-btn--primary" [disabled]="!ready() || sendingCode()" (click)="sendCode()">
+                        {{ (sendingCode() ? 'signature.sendingCode' : 'signature.sendCode') | transloco }}
+                    </button>
+                }
+            }
+        </footer>
+    </div>
+</div>

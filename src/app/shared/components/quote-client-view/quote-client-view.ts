@@ -1,11 +1,10 @@
-import { Component, ChangeDetectionStrategy, OnDestroy, OnInit, effect, inject, input, output, signal } from '@angular/core';
+import { Component, ChangeDetectionStrategy, OnInit, inject, input, output, signal } from '@angular/core';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
-import { ChatService } from '../../../core/services/chat.service';
 import { QuoteService } from '../../../core/services/quote.service';
 import { FlashMessageService } from '../../../core/services/flash-message.service';
 import { QuotePreviewData, QuoteStatus, QuoteViewerData } from '../../interfaces/quote';
 import { QuotePreview } from '../quote-preview/quote-preview';
-import { YoutrustSignatureWidget } from '../youtrust-signature-widget/youtrust-signature-widget';
+import { SignatureDialog } from '../signature-dialog/signature-dialog';
 
 // Exportée : réutilisée telle quelle par quote-print-page (même mise en forme des données, que ce
 // soit pour l'aperçu client interactif ou la capture PDF non-interactive).
@@ -42,13 +41,12 @@ export function toPreviewData(quote: QuoteViewerData): QuotePreviewData {
   selector: 'quote-client-view',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [QuotePreview, YoutrustSignatureWidget, TranslocoModule],
+  imports: [QuotePreview, SignatureDialog, TranslocoModule],
   templateUrl: './quote-client-view.html',
   styleUrl: './quote-client-view.scss',
 })
-export class QuoteClientView implements OnInit, OnDestroy {
+export class QuoteClientView implements OnInit {
   private readonly quoteService = inject(QuoteService);
-  private readonly chatService = inject(ChatService);
   private readonly flash = inject(FlashMessageService);
   private readonly transloco = inject(TranslocoService);
 
@@ -62,63 +60,9 @@ export class QuoteClientView implements OnInit, OnDestroy {
   readonly canSign = signal(false);
   readonly statusNotice = signal<string | null>(null);
 
-  readonly signing = signal(false);
-  readonly signatureLink = signal<string | null>(null);
-  readonly isSandbox = signal(false);
+  readonly declining = signal(false);
+  readonly signatureOpen = signal(false);
   readonly processingPayment = signal(false);
-
-
-  private readonly awaitingPayment = signal(false);
-  private paymentSafetyTimeout: ReturnType<typeof setTimeout> | null = null;
-
-  constructor() {
-    effect(() => {
-      const message = this.chatService.updatedMessage();
-      if (!message || !this.awaitingPayment()) return;
-      if (message.quoteId !== this.quoteId() || message.quoteStatus !== 'PENDING_PAYMENT') return;
-      this.goToCheckout();
-    });
-
-    effect(() => {
-      this.chatService.reconnected();
-      if (!this.awaitingPayment()) return;
-      this.resyncAfterReconnect();
-    });
-  }
-
-  private resyncAfterReconnect(): void {
-    this.quoteService
-      .getForViewer(this.quoteId())
-      .then((quote) => {
-        if (quote.status !== 'PENDING_PAYMENT') return;
-        this.goToCheckout();
-      })
-      .catch(() => {});
-  }
-
-  ngOnDestroy(): void {
-    this.clearTimers();
-  }
-
-  /** La signature des 2 parties est confirmée (PENDING_PAYMENT) : direction la page de paiement.
-   * L'écran d'attente reste affiché jusqu'à ce que le navigateur quitte l'application. */
-  private goToCheckout(): void {
-    if (!this.awaitingPayment()) return;
-    this.awaitingPayment.set(false);
-    this.clearTimers();
-    this.quoteService.redirectToCheckout(this.quoteId()).catch(() => {
-      this.processingPayment.set(false);
-      this.flash.set({ type: 'error', key: 'quote.agreement.paymentError' });
-      this.closed.emit();
-    });
-  }
-
-  private clearTimers(): void {
-    if (this.paymentSafetyTimeout !== null) {
-      clearTimeout(this.paymentSafetyTimeout);
-      this.paymentSafetyTimeout = null;
-    }
-  }
 
   // Seul DECLINED a un message à afficher, différent selon qui consulte.
   private computeStatusNotice(status: QuoteStatus, isDemandAuthor: boolean): string | null {
@@ -141,44 +85,23 @@ export class QuoteClientView implements OnInit, OnDestroy {
       .finally(() => this.loading.set(false));
   }
 
-  onAccept(): void {
-    if (this.signing()) return;
-    this.signing.set(true);
-    this.quoteService
-      .requestClientSignature(this.quoteId())
-      .then(({ signatureLink, isSandbox, alreadySigned }) => {
-        if (!signatureLink) {
-          this.flash.set({
-            type: 'error',
-            key: alreadySigned ? 'quote.actions.alreadySignedPending' : 'errors.unknown',
-          });
-          return;
-        }
-        this.signatureLink.set(signatureLink);
-        this.isSandbox.set(isSandbox);
-      })
-      .catch(() => this.flash.set({ type: 'error', key: 'errors.unknown' }))
-      .finally(() => this.signing.set(false));
-  }
-
+  /** Le devis est signé par les deux parties : direction la page de paiement. L'écran d'attente reste
+   * affiché jusqu'à ce que le navigateur quitte l'application. */
   onClientSigned(): void {
-    this.signatureLink.set(null);
+    this.signatureOpen.set(false);
     this.previewVisible.set(false);
-    this.flash.set({ type: 'success', key: 'quote.agreement.signSuccess' });
     this.processingPayment.set(true);
-    this.awaitingPayment.set(true);
-
-    this.paymentSafetyTimeout = setTimeout(() => {
-      this.awaitingPayment.set(false);
+    this.flash.set({ type: 'success', key: 'quote.agreement.signSuccess' });
+    this.quoteService.redirectToCheckout(this.quoteId()).catch(() => {
       this.processingPayment.set(false);
       this.flash.set({ type: 'error', key: 'quote.agreement.paymentError' });
       this.closed.emit();
-    }, 30000);
+    });
   }
 
   onDecline(): void {
-    if (this.signing()) return;
-    this.signing.set(true);
+    if (this.declining()) return;
+    this.declining.set(true);
     this.quoteService
       .decline(this.quoteId())
       .then(() => {
@@ -186,6 +109,6 @@ export class QuoteClientView implements OnInit, OnDestroy {
         this.closed.emit();
       })
       .catch(() => this.flash.set({ type: 'error', key: 'errors.unknown' }))
-      .finally(() => this.signing.set(false));
+      .finally(() => this.declining.set(false));
   }
 }

@@ -1,5 +1,61 @@
 {
+  "signature": {
+    "title": {
+      "quote": "Signer le devis",
+      "completion-report": "Signer le procès-verbal",
+      "levee": "Signer la levée des réserves"
+    },
+    "version": "version",
+    "read": "Lisez le document",
+    "openDocument": "Ouvrir le document",
+    "download": "Télécharger le PDF",
+    "signedBy": {
+      "PRO": "Signé par l'artisan, {{ name }}",
+      "CLIENT": "Signé par le client, {{ name }}"
+    },
+    "accept": "Cochez ce que vous acceptez",
+    "required": "Obligatoire",
+    "optional": "Facultatif",
+    "earlyStartDeclined": "Sans cette demande, l'artisan ne pourra pas commencer les travaux avant la fin du délai de rétractation de 14 jours.",
+    "sign": "Signez",
+    "draw": "Dessiner",
+    "type": "Taper mon nom",
+    "drawHint": "Signez dans le cadre avec le doigt ou la souris.",
+    "clear": "Effacer",
+    "confirm": "Confirmez avec le code",
+    "codeIntro": "Nous vous enverrons un code à 6 chiffres à {{ email }}.",
+    "codeSent": "Saisissez le code à 6 chiffres envoyé à {{ email }}. Il est valable 10 minutes.",
+    "resend": "Renvoyer un code",
+    "resendIn": "Renvoyer un code dans {{ seconds }} s",
+    "sendCode": "Recevoir mon code",
+    "sendingCode": "Envoi du code…",
+    "signNow": "Signer le document",
+    "signing": "Signature en cours…",
+    "missingConsents": "Cochez les cases obligatoires pour continuer.",
+    "missingSignature": "Ajoutez votre signature pour continuer.",
+    "errors": {
+      "codeInvalid": "Ce code n'est pas le bon. Vérifiez l'e-mail et réessayez.",
+      "codeExpired": "Ce code a expiré. Demandez-en un nouveau.",
+      "codeLocked": "Trop d'essais avec ce code. Demandez-en un nouveau.",
+      "codeTooSoon": "Un code vient d'être envoyé. Saisissez-le, ou patientez avant d'en demander un autre.",
+      "codeLimit": "Vous avez demandé trop de codes. Réessayez dans une heure.",
+      "codeNotSent": "L'e-mail n'a pas pu être envoyé. Réessayez dans un instant.",
+      "documentChanged": "Ce document a été modifié. Rouvrez-le pour lire la nouvelle version avant de signer.",
+      "notYourTurn": "Ce document n'attend pas votre signature : il est déjà signé ou a été modifié.",
+      "notFound": "Ce document n'est pas disponible à la signature.",
+      "fileAltered": "Ce document ne peut pas être signé. Contactez Artisan Compétent.",
+      "imageInvalid": "La signature n'a pas pu être lue. Effacez-la et recommencez.",
+      "quoteExpired": "Ce devis a dépassé sa date de validité. Demandez une nouvelle version à l'artisan.",
+      "demandUnavailable": "Cette demande n'est plus disponible : ce devis ne peut plus être signé."
+    }
+  },
   "quote": {
+    "modify": {
+      "action": "Modifier le devis",
+      "warning": "Le client ne pourra plus signer la version déjà envoyée et en sera prévenu. Après vos modifications, vous devrez signer à nouveau, puis le client aussi.",
+      "error": "Ce devis ne peut plus être modifié : le client y a déjà répondu.",
+      "inProgress": "L'artisan modifie ce devis. Vous serez prévenu dès que la nouvelle version sera prête."
+    },
     "title": "Devis",
     "subtitle": "Établissez un devis clair, détaillé et professionnel.",
     "amountHT": "Montant HT (€)",
@@ -20,8 +76,7 @@
       "pendingClientResponse": "Ce devis est en attente de réponse du client, impossible d'en créer un nouveau pour l'instant.",
       "alreadyAccepted": "Ce devis a déjà été accepté par le client, la mission peut démarrer.",
       "alreadySent": "Ce devis a déjà été envoyé.",
-      "prefilledFromDeclined": "Ce brouillon reprend les informations du devis précédent, refusé — modifiez ce qui doit changer.",
-      "alreadySignedPending": "Votre signature a déjà été prise en compte, la mise à jour est en cours — réessayez dans quelques instants."
+      "prefilledFromDeclined": "Ce brouillon reprend les informations du devis précédent, refusé — modifiez ce qui doit changer."
     },
     "messageBubble": {
       "status": {
@@ -135,16 +190,13 @@
       "title": "Engagement du client",
       "mentionsTitle": "Mentions importantes :",
       "clientSignatureHint": "Ces mentions et leur acceptation relèvent du client : il les consultera et les signera électroniquement à l'ouverture de ce devis dans la conversation.",
-      "proFeesAccepted": "Je reconnais avoir pris connaissance des conditions relatives au droit de rétractation des clients, aux modalités de commencement anticipé des travaux ainsi qu'aux frais liés à l'utilisation de la plateforme Artisan Compétent, notamment les frais de signature électronique YouTrust, les frais de traitement des paiements Stripe et les frais de paiement Klarna. Je reconnais que ces frais sont à ma charge et que les tarifs indiqués sont susceptibles d'évoluer.",
-      "proFeesAcceptedSummary": "Le professionnel reconnaît avoir pris connaissance des conditions relatives au droit de rétractation des clients, aux modalités de commencement anticipé des travaux ainsi qu'aux frais liés à l'utilisation de la plateforme Artisan Compétent, notamment les frais de signature électronique YouTrust, les frais de traitement des paiements Stripe et les frais de paiement Klarna. Il reconnaît que ces frais sont à sa charge et que les tarifs indiqués sont susceptibles d'évoluer.",
-      "quoteAgreementAccepted": "Je confirme mon accord sur le présent devis, qui vaut également bon de commande. En le validant, j'autorise le professionnel à préparer et organiser le chantier conformément aux prestations prévues. Je reconnais qu'il m'appartient de vérifier, dès que possible, la validité des assurances, certifications et documents obligatoires de l'artisan, avant ou pendant le chantier.<br><br>Afin de faciliter le bon déroulement des travaux et d'éviter tout retard ou litige, il est recommandé d'effectuer ces vérifications le plus tôt possible. À compter de la remise du procès-verbal de fin de chantier, je dispose toutefois d'un délai maximal de 96 heures pour effectuer ou finaliser ces vérifications avant la validation automatique du chantier et la libération des fonds. Ce délai est notamment prévu pour tenir compte des interventions d'urgence réalisées de nuit, les week-ends ou les jours fériés.",
-      "earlyStartAccepted": "Je demande expressément que les travaux puissent débuter avant l'expiration du délai légal de rétractation. Je reconnais avoir été informé qu'en donnant cet accord, le professionnel peut engager les dépenses nécessaires au chantier, notamment pour l'achat des matériaux, fournitures ou la réservation d'éventuels équipements, conformément au devis accepté.<br><br>Je reconnais également avoir pris connaissance, préalablement à la signature du devis, et accepter sans réserve les Conditions Générales d'Utilisation (CGU), les Conditions Générales de Vente (CGV) ainsi que la Politique d'annulation de la plateforme Artisan Compétent. J'accepte que ces documents s'appliquent à la relation contractuelle me liant à l'artisan.",
+      "proFeesAcceptedSummary": "Le professionnel reconnaît avoir pris connaissance des conditions relatives au droit de rétractation des clients, aux modalités de commencement anticipé des travaux ainsi qu'aux frais liés à l'utilisation de la plateforme Artisan Compétent, notamment les frais de traitement des paiements Stripe et les frais de paiement Klarna. Il reconnaît que ces frais sont à sa charge et que les tarifs indiqués sont susceptibles d'évoluer.",
       "quoteAgreementAcceptedSummary": "Le client confirme son accord sur le présent devis, qui vaut également bon de commande. En le validant, il autorise le professionnel à préparer et organiser le chantier conformément aux prestations prévues. Il reconnaît qu'il lui appartient de vérifier, dès que possible, la validité des assurances, certifications et documents obligatoires de l'artisan, avant ou pendant le chantier.<br><br>Afin de faciliter le bon déroulement des travaux et d'éviter tout retard ou litige, il est recommandé d'effectuer ces vérifications le plus tôt possible. À compter de la remise du procès-verbal de fin de chantier, le client dispose toutefois d'un délai maximal de 96 heures pour effectuer ou finaliser ces vérifications avant la validation automatique du chantier et la libération des fonds. Ce délai est notamment prévu pour tenir compte des interventions d'urgence réalisées de nuit, les week-ends ou les jours fériés.",
-      "earlyStartAcceptedSummary": "Le client demande expressément que les travaux puissent débuter avant l'expiration du délai légal de rétractation. Il reconnaît avoir été informé qu'en donnant cet accord, le professionnel peut engager les dépenses nécessaires au chantier, notamment pour l'achat des matériaux, fournitures ou la réservation d'éventuels équipements, conformément au devis accepté.<br><br>Le client reconnaît également avoir pris connaissance, préalablement à la signature du devis, et accepter sans réserve les Conditions Générales d'Utilisation (CGU), les Conditions Générales de Vente (CGV) ainsi que la Politique d'annulation de la plateforme Artisan Compétent. Il accepte que ces documents s'appliquent à la relation contractuelle le liant à l'artisan.",
+      "termsAcceptedSummary": "Le client reconnaît avoir pris connaissance, préalablement à la signature du devis, et accepter sans réserve les Conditions Générales d'Utilisation (CGU), les Conditions Générales de Vente (CGV) ainsi que la Politique d'annulation de la plateforme Artisan Compétent. Il accepte que ces documents s'appliquent à la relation contractuelle le liant à l'artisan.",
+      "earlyStartAcceptedSummary": "<strong>Facultatif, au choix du client</strong> (son choix figure sur la page de signature) : Le client demande expressément que les travaux puissent débuter avant l'expiration du délai légal de rétractation. Il reconnaît avoir été informé qu'en donnant cet accord, le professionnel peut engager les dépenses nécessaires au chantier, notamment pour l'achat des matériaux, fournitures ou la réservation d'éventuels équipements, conformément au devis accepté.",
       "eidasNotice": "En signant ce document électroniquement, vous reconnaissez avoir lu et accepté les conditions générales de vente et le présent devis. Cette signature électronique a la même valeur juridique qu'une signature manuscrite conformément au règlement eIDAS n°910/2014.",
       "accept": "Accepter et signer le devis",
       "decline": "Refuser le devis",
-      "acceptSuccess": "Devis signé et accepté.",
       "declineSuccess": "Devis refusé.",
       "signSuccess": "Devis signé — direction la page de paiement.",
       "paymentProcessing": "Redirection vers le paiement...",
@@ -647,6 +699,7 @@
       "pv": "Procès-verbal"
     },
     "infos": {
+      "earlyStartRefused": "Le client n'a pas demandé de début anticipé : les travaux ne peuvent pas commencer avant la fin du délai de rétractation de 14 jours.",
       "description": "Description",
       "trade": "Métier",
       "client": "Client",
@@ -772,6 +825,8 @@
       },
       "consentText": "Je déclare avoir visité le chantier, formulé toutes mes réserves et compris les conséquences de ma signature (transfert de garde de l'ouvrage, démarrage des garanties légales, déblocage des fonds séquestrés), et j'autorise Artisan Compétent à débloquer les fonds.",
       "consentTextSummary": "Le client déclare avoir visité le chantier, formulé toutes ses réserves et compris les conséquences de sa signature (transfert de garde de l'ouvrage, démarrage des garanties légales, déblocage des fonds séquestrés), et autorise Artisan Compétent à débloquer les fonds.",
+      "consentTextReserves": "Je déclare avoir visité le chantier, formulé toutes mes réserves et compris les conséquences de ma signature (transfert de garde de l'ouvrage, démarrage des garanties légales). Mes réserves restent entières. Je comprends que les fonds restent retenus : ma signature n'autorise pas leur déblocage.",
+      "consentTextReservesSummary": "Le client déclare avoir visité le chantier, formulé toutes ses réserves et compris les conséquences de sa signature (transfert de garde de l'ouvrage, démarrage des garanties légales). Ses réserves restent entières. Les fonds restent retenus : sa signature n'autorise pas leur déblocage.",
       "consentRequired": "Vous devez confirmer avoir lu et compris ces conditions avant de continuer.",
       "reservations": {
         "location": "Localisation",
@@ -793,7 +848,7 @@
         "add": "Ajouter une réserve",
         "remove": "Retirer la réserve"
       },
-      "retainedAmount": "Retenue de garantie : {{ amount }} € (plafonnée à 5 % du montant TTC du devis), restituée après résolution des réserves.",
+      "fundsHeld": "Les fonds restent retenus : ils ne sont pas débloqués tant que les réserves n'ont pas été traitées et qu'Artisan Compétent n'a pas pris sa décision.",
       "reservationsIncomplete": "Veuillez renseigner au moins une réserve complète.",
       "reservationPhotoRequired": "Chaque réserve doit avoir au moins une photo.",
       "refusMotif": "Motif du refus",
@@ -801,6 +856,11 @@
       "refusIncomplete": "Veuillez renseigner un motif et au moins une photo.",
       "confirmDecision": "Confirmer ma décision",
       "signNow": "Signer maintenant",
+      "reopen": "Modifier le procès-verbal",
+      "reopenLevee": "Modifier la levée des réserves",
+      "reopenError": "Ce document ne peut plus être modifié : le client y a déjà répondu.",
+      "decisionToSign": "Votre décision est enregistrée : {{ decision }}. Il reste à la signer pour qu'elle soit prise en compte.",
+      "changeDecision": "Changer ma décision",
       "clientSignedNotice": "Le client a signé le procès-verbal — décision : {{ decision }}. Signez à votre tour pour finaliser.",
       "waitingForClientDecision": "En attente de la décision du client.",
       "finalizing": "Signature enregistrée",
@@ -823,12 +883,9 @@
         "until": "jusqu'au"
       },
       "mediationText": "En cas de litige, le consommateur peut recourir gratuitement au médiateur de la consommation CM2C, après réclamation écrite préalable — conformément à l'article L.616-1 du Code de la consommation.",
-      "proAcknowledgementText": "Je prends acte de la décision du client, je m'engage à lever les réserves dans les délais convenus, et je confirme l'exactitude des informations entreprise et assurances renseignées ci-dessus.",
       "proAcknowledgementTextSummary": "Le professionnel prend acte de la décision du client, s'engage à lever les réserves dans les délais convenus, et confirme l'exactitude des informations entreprise et assurances renseignées ci-dessus.",
-      "leveeProAckText": "Je déclare avoir réalisé les reprises nécessaires sur les réserves signalées, je confirme l'exactitude du statut de chacune d'elles tel que renseigné ci-dessus, et je prends acte que cette signature entraîne la libération de la retenue de garantie correspondante.",
-      "leveeClientAckText": "Je prends acte de l'état des réserves tel que déclaré par le professionnel ci-dessus, et j'autorise Artisan Compétent à procéder à la libération de la retenue de garantie correspondante.",
-      "leveeProAckTextSummary": "Le professionnel déclare avoir réalisé les reprises nécessaires sur les réserves signalées, confirme l'exactitude de leur statut tel que renseigné ci-dessus, et prend acte que cette signature entraîne la libération de la retenue de garantie correspondante.",
-      "leveeClientAckTextSummary": "Le client prend acte de l'état des réserves tel que déclaré par le professionnel, et autorise Artisan Compétent à procéder à la libération de la retenue de garantie correspondante."
+      "leveeProAckTextSummary": "Le professionnel déclare avoir réalisé les reprises nécessaires sur les réserves signalées et confirme l'exactitude de leur statut tel que renseigné ci-dessus. Il prend acte que les fonds restent retenus jusqu'à la décision d'Artisan Compétent.",
+      "leveeClientAckTextSummary": "Le client prend acte de l'état des réserves tel que déclaré par le professionnel. Il comprend que les fonds restent retenus jusqu'à la décision d'Artisan Compétent."
     }
   },
   "demand": {
@@ -4012,6 +4069,31 @@
         "viewMission": "Voir la mission"
       },
       "missions": {
+        "evidence": {
+          "title": "Dossier de preuve",
+          "load": "Voir le dossier de preuve",
+          "download": "Télécharger le dossier (PDF)",
+          "quote": "Devis",
+          "report": "Procès-verbal",
+          "levee": "Levée des réserves",
+          "empty": "Aucune signature interne pour ce document.",
+          "version": "Version",
+          "status": {
+            "AWAITING_DECISION": "En attente du client",
+            "AWAITING_FIRST": "En attente de la 1re signature",
+            "AWAITING_SECOND": "En attente de la 2e signature",
+            "COMPLETED": "Signé par les deux",
+            "TACITLY_ACCEPTED": "Accepté par silence (96 h)",
+            "DECLINED": "Refusé",
+            "SUPERSEDED": "Remplacé"
+          },
+          "stage": {
+            "FROZEN": "Document à signer",
+            "PARTIAL": "Après la 1re signature",
+            "FINAL": "Document final signé",
+            "TACIT": "Acceptation automatique"
+          }
+        },
         "allStatuses": "Tous les statuts",
         "status": {
           "IN_PROGRESS": "En cours",

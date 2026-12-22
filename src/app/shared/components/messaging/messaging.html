@@ -17,6 +17,7 @@
                 (loadMore)="loadMoreMessages()"
                 (createQuote)="openQuoteModal($event)"
                 (viewQuote)="openQuoteViewer($event)"
+                (modifyQuote)="quoteToModify.set($event)"
                 (reportDispute)="openReportDispute()"
             />
         } @else {
@@ -31,6 +32,21 @@
 
 @if (quoteViewerOpen(); as quoteId) {
     <quote-client-view [quoteId]="quoteId" (closed)="quoteViewerOpen.set(null)" />
+}
+
+@if (quoteToModify(); as demandId) {
+    <div class="dispute-overlay" (click)="quoteToModify.set(null)">
+        <div class="dispute-modal" role="dialog" aria-modal="true" (click)="$event.stopPropagation()">
+            <h3>{{ 'quote.modify.action' | transloco }}</h3>
+            <p>{{ 'quote.modify.warning' | transloco }}</p>
+            <div class="dispute-modal__actions">
+                <button type="button" (click)="quoteToModify.set(null)">{{ 'common.cancel' | transloco }}</button>
+                <button type="button" [disabled]="reopeningQuote()" (click)="modifyQuote(demandId)">
+                    {{ 'quote.modify.action' | transloco }}
+                </button>
+            </div>
+        </div>
+    </div>
 }
 
 @if (reportDisputeOpen()) {

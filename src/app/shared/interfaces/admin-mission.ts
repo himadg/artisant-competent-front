@@ -84,7 +84,7 @@ export interface AdminMissionDetails {
     individualProfile: { user: { firstName: string; lastName: string; email: string } } | null;
     professionalProfile: { companyName: string } | null;
   };
-  quote: { quoteNumber: string; professionalProfile: { companyName: string } };
+  quote: { id: string; quoteNumber: string; professionalProfile: { companyName: string } };
   quoteSignedPdfUrl: string | null;
   invoiceUrl: string | null;
   cmodProfile: { id: string; companyName: string } | null;

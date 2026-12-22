@@ -6,7 +6,6 @@ import {
   QuotePaymentState,
   QuoteViewerData,
   SaveQuoteDraftPayload,
-  SignatureLinkResult,
 } from '../../shared/interfaces/quote';
 import { LangService } from './lang.service';
 
@@ -31,11 +30,14 @@ export class QuoteService {
     return firstValueFrom(this.http.get<Quote | null>(`/demands/${demandId}/quote`));
   }
 
-  /** Valide le devis et crée la Signature Request YouTrust — renvoie le lien de signature du pro. */
-  send(demandId: string): Promise<SignatureLinkResult> {
-    return firstValueFrom(
-      this.http.post<SignatureLinkResult>(`/demands/${demandId}/quote/send`, { lang: this.langService.lang() }),
-    );
+  /** Valide le devis et fige son PDF : l'artisan peut ensuite le signer (cf. SignatureDialog). */
+  send(demandId: string): Promise<{ quoteId: string }> {
+    return firstValueFrom(this.http.post<{ quoteId: string }>(`/demands/${demandId}/quote/send`, {}));
+  }
+
+  /** Reprend un devis envoyé, tant que le client ne l'a pas signé : les deux devront signer la nouvelle version. */
+  reopen(demandId: string): Promise<Quote> {
+    return firstValueFrom(this.http.post<Quote>(`/demands/${demandId}/quote/reopen`, {}));
   }
 
   /** Lecture par un viewer qui n'est pas le pro propriétaire (client, cmod plus tard) — identifié
@@ -50,14 +52,7 @@ export class QuoteService {
     return firstValueFrom(this.http.get<{ url: string }>(`/quotes/${quoteId}/signed-pdf-url`));
   }
 
-  /** Demande/reprend le lien de signature du client. */
-  requestClientSignature(quoteId: string): Promise<SignatureLinkResult> {
-    return firstValueFrom(
-      this.http.post<SignatureLinkResult>(`/quotes/${quoteId}/sign`, { lang: this.langService.lang() }),
-    );
-  }
-
-  /** Refus du client — n'invoque jamais YouTrust (cf. discussion : décliner ne signe rien). */
+  /** Refus du client : ne signe rien. */
   decline(quoteId: string): Promise<Quote> {
     return firstValueFrom(this.http.post<Quote>(`/quotes/${quoteId}/decline`, {}));
   }

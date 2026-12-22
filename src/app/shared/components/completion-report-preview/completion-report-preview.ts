@@ -31,7 +31,8 @@ import {
 import { PreviewDocument } from '../../interfaces/preview-document';
 import { DocModal } from '../doc-modal/doc-modal';
 import { LocalizedDatePipe } from '../../pipes/localized-date.pipe';
-import { YoutrustSignatureWidget } from '../youtrust-signature-widget/youtrust-signature-widget';
+import { SignatureDialog } from '../signature-dialog/signature-dialog';
+import { SignatureKind } from '../../interfaces/signature';
 
 interface ReservationDraft {
   location: string;
@@ -62,7 +63,7 @@ function emptyWorkLineDraft(): WorkLineDraft {
   selector: 'completion-report-preview',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoModule, NgTemplateOutlet, YoutrustSignatureWidget, DocModal, LocalizedDatePipe],
+  imports: [TranslocoModule, NgTemplateOutlet, SignatureDialog, DocModal, LocalizedDatePipe],
   templateUrl: './completion-report-preview.html',
   styleUrl: './completion-report-preview.scss',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -102,59 +103,42 @@ export class CompletionReportPreview {
     return fileKey.endsWith('.pdf');
   }
 
-  formatRetainedAmount(cents: number): string {
-    return (cents / 100).toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  }
-
-  // Masque le formulaire entre la signature et la mise à jour réelle du statut (délai webhook),
-  // le temps que l'effet plus bas détecte le changement via le rechargement du parent.
+  // Masque le formulaire entre la signature et le rechargement du parent, qui apporte le nouveau statut.
   readonly awaitingStatusUpdate = signal(false);
   private lastKnownStatus: string | null | undefined = undefined;
 
-  // ── Signature (widget partagé entre les 2 cycles) ────────────────────────
-  readonly signatureLink = signal<string | null>(null);
-  readonly isSandbox = signal(false);
-  readonly signing = signal(false);
-
-  private async openSignWidget(reportId: string, levee: boolean): Promise<void> {
-    if (this.signing()) return;
-    this.signing.set(true);
-    try {
-      const result = levee
-        ? await this.service.signLevee(this.missionId(), reportId)
-        : await this.service.sign(this.missionId(), reportId);
-      if (!result.signatureLink) {
-        this.flash.set({ type: 'error', key: 'errors.unknown' });
-        return;
-      }
-      this.signatureLink.set(result.signatureLink);
-      this.isSandbox.set(result.isSandbox);
-    } catch {
-      this.flash.set({ type: 'error', key: 'errors.unknown' });
-    } finally {
-      this.signing.set(false);
-    }
-  }
-
-  signInitial(): void {
-    const report = this.data();
-    if (report) void this.openSignWidget(report.id, false);
-  }
-
-  signLevee(): void {
-    const report = this.data();
-    if (report) void this.openSignWidget(report.id, true);
-  }
+  // ── Signature (PV et levée) ──────────────────────────────────────────────
+  readonly signatureOpen = signal<Extract<SignatureKind, 'completion-report' | 'levee'> | null>(null);
 
   onSigned(): void {
-    this.signatureLink.set(null);
+    this.signatureOpen.set(null);
     this.awaitingStatusUpdate.set(true);
     this.changed.emit();
   }
 
-  onSignatureWidgetClosed(): void {
-    this.signatureLink.set(null);
+  // ── Reprise par l'artisan, tant que le client n'a pas répondu ────────────
+  readonly reopening = signal(false);
+
+  async reopen(): Promise<void> {
+    const report = this.data();
+    if (!report || this.reopening()) return;
+    this.reopening.set(true);
+    try {
+      if (report.status === 'LEVEE_SIGNED_BY_PRO') await this.service.reopenLevee(this.missionId(), report.id);
+      else {
+        await this.service.reopen(this.missionId());
+        this.section1Hydrated = false;
+      }
+    } catch {
+      this.flash.set({ type: 'error', key: 'mission.completionReport.reopenError' });
+    } finally {
+      this.reopening.set(false);
+      this.changed.emit();
+    }
   }
+
+  /** Le client revient sur une décision enregistrée mais pas encore contresignée. */
+  readonly changingDecision = signal(false);
 
   // ── Section 1 (pro) ───────────────────────────────────────────────────────
   readonly savingSection1 = signal(false);
@@ -334,9 +318,9 @@ export class CompletionReportPreview {
     this.startingNewReport.set(false);
     this.docToPreview.set(null);
     this.awaitingStatusUpdate.set(false);
-    this.signatureLink.set(null);
-    this.isSandbox.set(false);
-    this.signing.set(false);
+    this.signatureOpen.set(null);
+    this.reopening.set(false);
+    this.changingDecision.set(false);
     this.decisionChoice.set(null);
     this.consentChecked.set(false);
     this.reservationDrafts.set([emptyReservationDraft()]);
@@ -569,6 +553,8 @@ export class CompletionReportPreview {
   readonly submittingDecision = signal(false);
 
   selectDecision(choice: 'SANS_RESERVE' | 'AVEC_RESERVES' | 'REFUS'): void {
+    // Le texte à accepter n'est pas le même avec et sans réserve : la case est à recocher.
+    if (choice !== this.decisionChoice()) this.consentChecked.set(false);
     this.decisionChoice.set(choice);
   }
 
@@ -659,10 +645,13 @@ export class CompletionReportPreview {
           clientVisitedSite: true as const,
           clientStatedReservations: true as const,
           clientUnderstandsConsequences: true as const,
-          clientAuthorizesFundRelease: true as const,
         };
         if (choice === 'SANS_RESERVE') {
-          await this.service.recordDecision(this.missionId(), report.id, { decision: 'SANS_RESERVE', ...consentFlags });
+          await this.service.recordDecision(this.missionId(), report.id, {
+            decision: 'SANS_RESERVE',
+            ...consentFlags,
+            clientAuthorizesFundRelease: true,
+          });
         } else {
           const drafts = this.reservationDrafts().filter((r) => r.location.trim() && r.description.trim());
           if (drafts.length === 0) {
@@ -689,8 +678,9 @@ export class CompletionReportPreview {
           });
         }
       }
+      this.changingDecision.set(false);
       this.changed.emit();
-      await this.openSignWidget(report.id, false);
+      this.signatureOpen.set('completion-report');
     } catch {
       this.flash.set({ type: 'error', key: 'errors.unknown' });
     } finally {
@@ -776,7 +766,7 @@ export class CompletionReportPreview {
     try {
       await this.service.submitLevee(this.missionId(), report.id);
       this.changed.emit();
-      await this.openSignWidget(report.id, true);
+      this.signatureOpen.set('levee');
     } catch {
       this.flash.set({ type: 'error', key: 'mission.completionReport.leveeIncomplete' });
     } finally {

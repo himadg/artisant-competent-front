@@ -37,6 +37,12 @@
                                 }}
                             </button>
                         }
+                        @if (canModifyQuote() && !comingSoonEnabled) {
+                            <button type="button" (click)="modifyQuote.emit(conversation().demandId); closeActionsMenu()">
+                                <iconify-icon icon="lucide:file-pen"></iconify-icon>
+                                {{ 'quote.modify.action' | transloco }}
+                            </button>
+                        }
                         @if (conversation().missionId) {
                             <button type="button" (click)="reportDispute.emit(); closeActionsMenu()">
                                 <iconify-icon icon="lucide:flag"></iconify-icon>

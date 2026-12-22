@@ -85,12 +85,6 @@
   }
 }
 
-.cr-signature-row {
-  display: flex;
-  justify-content: space-between;
-  gap: 2rem;
-  white-space: nowrap;
-}
 
 .cr-recap {
   margin-bottom: 1.5rem;
@@ -410,23 +404,4 @@
   padding: 0.625rem 1.25rem;
   margin-top: 0.75rem;
   align-self: start;
-}
-
-.cr-anchor {
-  font-family: Arial, sans-serif;
-  white-space: nowrap;
-
-  &--checkbox {
-    font-size: 10px;
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 16px;
-  }
-
-  &--signature {
-    font-size: 10px;
-    flex: 1;
-    text-align: center;
-  }
 }

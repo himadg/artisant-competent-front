@@ -301,48 +301,34 @@ Playwright, cf. quote-print-page) — évite de dupliquer tout le document à ch
     <section class="mt-6">
         <h3 class="quote-preview-section-title">{{ 'quote.agreement.title' | transloco }}</h3>
         <div class="quote-preview-box flex flex-col gap-3">
-            @if (printMode()) {
-                <p class="relative pl-5 mb-5">
-                    <span class="text-white quote-anchor quote-anchor--field quote-anchor--checkbox">{{ '{{s1|checkbox|16|f|f|ProFeesAndWithdrawal}}' }}</span>
-                    <span [innerHTML]="'quote.agreement.proFeesAccepted' | transloco"></span>
-                </p>
-                <p class="relative pl-5">
-                    <span class="text-white quote-anchor quote-anchor--field quote-anchor--checkbox">{{ '{{s2|checkbox|16|f|f|QuoteAgreement}}' }}</span>
-                    <span [innerHTML]="'quote.agreement.quoteAgreementAccepted' | transloco"></span>
-                </p>
-                <p class="relative pl-5">
-                    <span class="text-white quote-anchor quote-anchor--field quote-anchor--checkbox">{{ '{{s2|checkbox|16|t|f|EarlyStart}}' }}</span>
-                    <span [innerHTML]="'quote.agreement.earlyStartAccepted' | transloco"></span>
-                </p>
-            } @else {
-                <p class="flex items-start gap-2 mb-5">
-                    <span [innerHTML]="'quote.agreement.proFeesAcceptedSummary' | transloco"></span>
-                    @if (viewerRole() === 'pro') {
-                        <button
-                            type="button"
-                            class="withdrawal-help-btn"
-                            [attr.aria-label]="'legal.withdrawalRight.title' | transloco"
-                            (click)="openWithdrawalInfo('pro')"
-                        >
-                            <iconify-icon icon="lucide:circle-help" width="16"></iconify-icon>
-                        </button>
-                    }
-                </p>
-                <p [innerHTML]="'quote.agreement.quoteAgreementAcceptedSummary' | transloco"></p>
-                <p class="flex items-start gap-2">
-                    <span [innerHTML]="'quote.agreement.earlyStartAcceptedSummary' | transloco"></span>
-                    @if (viewerRole() === 'client') {
-                        <button
-                            type="button"
-                            class="withdrawal-help-btn"
-                            [attr.aria-label]="'legal.withdrawalRight.title' | transloco"
-                            (click)="openWithdrawalInfo('client')"
-                        >
-                            <iconify-icon icon="lucide:circle-help" width="16"></iconify-icon>
-                        </button>
-                    }
-                </p>
-            }
+            <p class="flex items-start gap-2 mb-5">
+                <span [innerHTML]="'quote.agreement.proFeesAcceptedSummary' | transloco"></span>
+                @if (!printMode() && viewerRole() === 'pro') {
+                    <button
+                        type="button"
+                        class="withdrawal-help-btn"
+                        [attr.aria-label]="'legal.withdrawalRight.title' | transloco"
+                        (click)="openWithdrawalInfo('pro')"
+                    >
+                        <iconify-icon icon="lucide:circle-help" width="16"></iconify-icon>
+                    </button>
+                }
+            </p>
+            <p [innerHTML]="'quote.agreement.quoteAgreementAcceptedSummary' | transloco"></p>
+            <p [innerHTML]="'quote.agreement.termsAcceptedSummary' | transloco"></p>
+            <p class="flex items-start gap-2">
+                <span [innerHTML]="'quote.agreement.earlyStartAcceptedSummary' | transloco"></span>
+                @if (!printMode() && viewerRole() === 'client') {
+                    <button
+                        type="button"
+                        class="withdrawal-help-btn"
+                        [attr.aria-label]="'legal.withdrawalRight.title' | transloco"
+                        (click)="openWithdrawalInfo('client')"
+                    >
+                        <iconify-icon icon="lucide:circle-help" width="16"></iconify-icon>
+                    </button>
+                }
+            </p>
         </div>
     </section>
 
@@ -363,8 +349,7 @@ Playwright, cf. quote-print-page) — évite de dupliquer tout le document à ch
     </section>
 
     <!-- Action finale, après lecture complète du devis (y compris le prix) — jamais avant, comme
-    toute signature électronique (cf. YouTrust qui impose de tout scroller avant de signer). Les 2
-    cases d'engagement sont désormais vérifiées dans le widget YouTrust lui-même, pas ici. -->
+    toute signature électronique. Les cases à cocher sont dans la fenêtre de signature, pas ici. -->
     @if (interactive()) {
         <div class="flex flex-col sm:flex-row gap-3 mt-6">
             <button type="button" class="quote-agreement-btn quote-agreement-btn--accept" (click)="accept.emit()">
@@ -378,22 +363,6 @@ Playwright, cf. quote-print-page) — évite de dupliquer tout le document à ch
 
     <div class="quote-eidas-block">
         <p class="mt-6 text-xs italic text-gray-500">{{ 'quote.agreement.eidasNotice' | transloco }}</p>
-
-        @if (printMode()) {
-            <!-- s1 = pro (1er signataire créé), s2 = client (2e) — ordre indépendant de la position ici : client à gauche,
-                pro à droite, comme le bloc d'identité en haut du devis (client en 1re colonne, professionnel en 2e). -->
-            <div class="mt-16 grid grid-cols-2 text-center">
-                <div>
-                    <p class="text-xs text-gray-500">{{ 'quote.preview.clientSignature' | transloco }}</p>
-                    <p class="text-xs font-semibold text-gray-700">{{ 'quote.preview.clientBonPourAccord' | transloco }}</p>
-                </div>
-                <p class="text-xs text-gray-500">{{ 'quote.preview.professionalSignature' | transloco }}</p>
-            </div>
-            <div class="quote-anchor-signature-row">
-                <p class="text-white quote-anchor quote-anchor--signature">{{ '{{s2|signature|150|65|detailed|dd/MM/yyyy HH:mm|t|f}}' }}</p>
-                <p class="text-white quote-anchor quote-anchor--signature">{{ '{{s1|signature|150|65|detailed|dd/MM/yyyy HH:mm|t|f}}' }}</p>
-            </div>
-        }
     </div>
 
     <!-- Jamais en printMode : propre à l'aperçu consulté dans l'app (pas une mention du document

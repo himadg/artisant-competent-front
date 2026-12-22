@@ -8,17 +8,17 @@
         [interactive]="canSign()"
         [statusNotice]="statusNotice()"
         (closed)="closed.emit()"
-        (accept)="onAccept()"
+        (accept)="signatureOpen.set(true)"
         (decline)="onDecline()"
     />
 }
 
-@if (signatureLink(); as link) {
-    <youtrust-signature-widget
-        [signatureLink]="link"
-        [isSandbox]="isSandbox()"
-        (success)="onClientSigned()"
-        (closed)="signatureLink.set(null)"
+@if (signatureOpen()) {
+    <signature-dialog
+        kind="quote"
+        [targetId]="quoteId()"
+        (signed)="onClientSigned()"
+        (closed)="signatureOpen.set(false)"
     />
 }
 

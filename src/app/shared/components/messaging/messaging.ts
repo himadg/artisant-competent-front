@@ -8,6 +8,7 @@ import { ChatService } from '../../../core/services/chat.service';
 import { QuoteModal } from '../quote-modal/quote-modal';
 import { QuoteClientView } from '../quote-client-view/quote-client-view';
 import { AppConfigService } from '../../../core/services/app-config.service';
+import { QuoteService } from '../../../core/services/quote.service';
 import { MissionService } from '../../../core/services/mission.service';
 import { FlashMessageService } from '../../../core/services/flash-message.service';
 
@@ -25,6 +26,7 @@ export class Messaging {
   private readonly chatService = inject(ChatService);
   private readonly configService = inject(AppConfigService);
   private readonly missionService = inject(MissionService);
+  private readonly quoteService = inject(QuoteService);
   private readonly flashMessage = inject(FlashMessageService);
 
   readonly comingSoonEnabled = this.configService.get('comingSoonEnabled') === 'true';
@@ -48,6 +50,9 @@ export class Messaging {
   readonly quoteModalOpen = signal<string | null>(null);
   // `null` = fermé, sinon l'id du devis précis à afficher en lecture seule (client, cmod plus tard).
   readonly quoteViewerOpen = signal<string | null>(null);
+  // Demande dont l'artisan veut reprendre le devis envoyé, en attente de sa confirmation.
+  readonly quoteToModify = signal<string | null>(null);
+  readonly reopeningQuote = signal(false);
   // Signalement d'un litige depuis le chat — n'a de sens que si la conversation a une mission liée
   // (devis payé), condition déjà vérifiée côté template (conversation-view) avant d'émettre.
   readonly reportDisputeOpen = signal(false);
@@ -185,6 +190,19 @@ export class Messaging {
   openQuoteViewer(quoteId: string): void {
     if (this.comingSoonEnabled) return;
     this.quoteViewerOpen.set(quoteId);
+  }
+
+  modifyQuote(demandId: string): void {
+    if (this.reopeningQuote()) return;
+    this.reopeningQuote.set(true);
+    this.quoteService
+      .reopen(demandId)
+      .then(() => this.quoteModalOpen.set(demandId))
+      .catch(() => this.flashMessage.set({ type: 'error', key: 'quote.modify.error' }))
+      .finally(() => {
+        this.reopeningQuote.set(false);
+        this.quoteToModify.set(null);
+      });
   }
 
   openReportDispute(): void {

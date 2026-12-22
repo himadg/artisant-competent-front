@@ -716,12 +716,12 @@
         <quote-preview [data]="preview" (closed)="showPreview.set(false)" />
     }
 
-    @if (signatureLink(); as link) {
-        <youtrust-signature-widget
-            [signatureLink]="link"
-            [isSandbox]="isSandbox()"
-            (success)="onProSigned()"
-            (closed)="signatureLink.set(null)"
+    @if (quoteToSign(); as quoteId) {
+        <signature-dialog
+            kind="quote"
+            [targetId]="quoteId"
+            (signed)="onProSigned()"
+            (closed)="quoteToSign.set(null)"
         />
     }
 </div>

@@ -9,6 +9,7 @@ import { MissionStatus } from '../../../../../shared/interfaces/mission';
 import { PreviewDocument } from '../../../../../shared/interfaces/preview-document';
 import { LocalizedDatePipe } from '../../../../../shared/pipes/localized-date.pipe';
 import { DocModal } from '../../../../../shared/components/doc-modal/doc-modal';
+import { SignatureEvidencePanel } from './signature-evidence-panel/signature-evidence-panel';
 import { ListPagination } from '../../shared/list-pagination/list-pagination';
 import { FILL_HEIGHT_HOST_STYLE } from '../../shared/fill-height.style';
 import { LIST_DETAIL_PANES_STYLE } from '../../shared/list-detail-panes.style';
@@ -21,7 +22,7 @@ type AdminMissionTab = 'infos' | 'documents' | 'entryState' | 'followUp' | 'comp
   selector: 'admin-missions-section',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, FormsModule, TranslocoModule, LocalizedDatePipe, DocModal, ListPagination],
+  imports: [CommonModule, FormsModule, TranslocoModule, LocalizedDatePipe, DocModal, ListPagination, SignatureEvidencePanel],
   templateUrl: './admin-missions-section.html',
   styles: [FILL_HEIGHT_HOST_STYLE, LIST_DETAIL_PANES_STYLE],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]

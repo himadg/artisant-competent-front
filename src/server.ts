@@ -56,10 +56,6 @@ function buildContentSecurityPolicy(): string {
     'https://challenges.cloudflare.com',
     // Requêtes effectuées par les composants Stripe Connect embarqués.
     'https://*.stripe.com',
-    // SDK YouTrust (widget de signature embarqué) : le domaine nu ET ses sous-domaines — un wildcard
-    // *.yousign.app seul ne couvre jamais le domaine nu lui-même (yousign.app), utilisé en réalité.
-    'https://yousign.app',
-    'https://*.yousign.app',
     apiUrl,
     apiWsUrl,
   ].filter(Boolean);
@@ -70,17 +66,16 @@ function buildContentSecurityPolicy(): string {
 
   return [
     "default-src 'self'",
-    `script-src 'self' ${scriptHashes} https://www.googletagmanager.com https://www.google-analytics.com https://challenges.cloudflare.com https://connect-js.stripe.com https://cdn.yousign.tech`,
+    `script-src 'self' ${scriptHashes} https://www.googletagmanager.com https://www.google-analytics.com https://challenges.cloudflare.com https://connect-js.stripe.com`,
     "style-src 'self' 'unsafe-inline'",
     // blob: pour les previews locales (photo sélectionnée, pas encore uploadée) via URL.createObjectURL.
     "img-src 'self' data: blob: https://*.backblazeb2.com",
     "font-src 'self' data:",
     `connect-src ${connectSrc.join(' ')}`,
     // Backblaze : aperçu PDF affiché en iframe (doc-modal) depuis une URL signée du bucket.
-    // yousign.app (domaine nu, réellement utilisé) + son wildcard : iframe de signature embarquée.
     // blob: : même aperçu PDF en iframe mais pour un fichier local pas encore uploadé/rechargé
-    // depuis le serveur (ex. document remis du PV juste ajouté), via URL.createObjectURL.
-    'frame-src https://challenges.cloudflare.com https://www.googletagmanager.com https://*.backblazeb2.com https://*.stripe.com https://yousign.app https://*.yousign.app blob:',
+    // depuis le serveur (ex. document remis du PV juste ajouté) et pour le PDF à signer.
+    'frame-src https://challenges.cloudflare.com https://www.googletagmanager.com https://*.backblazeb2.com https://*.stripe.com blob:',
     // Angular utilise des Web Workers via blob: en interne (dev + certains outils internes).
     "worker-src 'self' blob:",
     // blob: pour la prévisualisation caméra (MediaRecorder) ; Backblaze pour les vidéos déjà uploadées.

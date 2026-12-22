@@ -1,5 +1,61 @@
 {
+  "signature": {
+    "title": {
+      "quote": "Sign the quote",
+      "completion-report": "Sign the completion report",
+      "levee": "Sign the resolution of reservations"
+    },
+    "version": "version",
+    "read": "Read the document",
+    "openDocument": "Open the document",
+    "download": "Download the PDF",
+    "signedBy": {
+      "PRO": "Signed by the tradesperson, {{ name }}",
+      "CLIENT": "Signed by the client, {{ name }}"
+    },
+    "accept": "Tick what you accept",
+    "required": "Required",
+    "optional": "Optional",
+    "earlyStartDeclined": "Without this request, the tradesperson cannot start work before the 14-day withdrawal period ends.",
+    "sign": "Sign",
+    "draw": "Draw",
+    "type": "Type my name",
+    "drawHint": "Sign in the box with your finger or mouse.",
+    "clear": "Clear",
+    "confirm": "Confirm with the code",
+    "codeIntro": "We will send a 6-digit code to {{ email }}.",
+    "codeSent": "Enter the 6-digit code sent to {{ email }}. It is valid for 10 minutes.",
+    "resend": "Send a new code",
+    "resendIn": "Send a new code in {{ seconds }} s",
+    "sendCode": "Get my code",
+    "sendingCode": "Sending the code…",
+    "signNow": "Sign the document",
+    "signing": "Signing…",
+    "missingConsents": "Tick the required boxes to continue.",
+    "missingSignature": "Add your signature to continue.",
+    "errors": {
+      "codeInvalid": "That code is not right. Check the email and try again.",
+      "codeExpired": "This code has expired. Request a new one.",
+      "codeLocked": "Too many attempts with this code. Request a new one.",
+      "codeTooSoon": "A code has just been sent. Enter it, or wait before requesting another.",
+      "codeLimit": "You have requested too many codes. Try again in an hour.",
+      "codeNotSent": "The email could not be sent. Try again in a moment.",
+      "documentChanged": "This document has been changed. Reopen it to read the new version before signing.",
+      "notYourTurn": "This document is not waiting for your signature: it is already signed or has been changed.",
+      "notFound": "This document is not available for signature.",
+      "fileAltered": "This document cannot be signed. Contact Artisan Compétent.",
+      "imageInvalid": "The signature could not be read. Clear it and try again.",
+      "quoteExpired": "This quote is past its validity date. Ask the tradesperson for a new version.",
+      "demandUnavailable": "This request is no longer available: this quote can no longer be signed."
+    }
+  },
   "quote": {
+    "modify": {
+      "action": "Edit the quote",
+      "warning": "The client will no longer be able to sign the version already sent, and will be told. After your changes, you will need to sign again, and so will the client.",
+      "error": "This quote can no longer be edited: the client has already responded.",
+      "inProgress": "The tradesperson is editing this quote. You will be notified when the new version is ready."
+    },
     "title": "Quote",
     "subtitle": "Draw up a clear, detailed and professional quote.",
     "amountHT": "Amount excl. VAT (€)",
@@ -20,8 +76,7 @@
       "pendingClientResponse": "This quote is awaiting the client's response, you cannot create a new one yet.",
       "alreadyAccepted": "This quote has already been accepted by the client, the project can start.",
       "alreadySent": "This quote has already been sent.",
-      "prefilledFromDeclined": "This draft reuses the information from the previous, declined quote — edit whatever needs to change.",
-      "alreadySignedPending": "Your signature has already been recorded, the update is in progress — please try again in a moment."
+      "prefilledFromDeclined": "This draft reuses the information from the previous, declined quote — edit whatever needs to change."
     },
     "messageBubble": {
       "status": {
@@ -135,16 +190,13 @@
       "title": "Client's commitment",
       "mentionsTitle": "Important notices:",
       "clientSignatureHint": "These notices and their acceptance are the client's responsibility: they will review and electronically sign them when opening this quote in the conversation.",
-      "proFeesAccepted": "I acknowledge having read the conditions relating to the clients' right of withdrawal, the arrangements for the early commencement of work, and the fees related to the use of the Artisan Compétent platform, in particular YouTrust electronic signature fees, Stripe payment processing fees and Klarna payment fees. I acknowledge that these fees are my responsibility and that the rates indicated are subject to change.",
-      "proFeesAcceptedSummary": "The professional acknowledges having read the conditions relating to the clients' right of withdrawal, the arrangements for the early commencement of work, and the fees related to the use of the Artisan Compétent platform, in particular YouTrust electronic signature fees, Stripe payment processing fees and Klarna payment fees. They acknowledge that these fees are their responsibility and that the rates indicated are subject to change.",
-      "quoteAgreementAccepted": "I confirm my agreement to this quote, which also constitutes a purchase order. By validating it, I authorise the professional to prepare and organise the project in accordance with the planned services. I acknowledge that it is my responsibility to check, as soon as possible, the validity of the tradesperson's insurance, certifications and required documents, before or during the project.<br><br>To help the work run smoothly and avoid any delay or dispute, it is recommended to carry out these checks as early as possible. From the handover of the project completion report, I nonetheless have a maximum period of 96 hours to carry out or finalise these checks before the automatic validation of the project and the release of funds. This period notably accounts for emergency call-outs carried out at night, on weekends or on public holidays.",
-      "earlyStartAccepted": "I expressly request that the work may begin before the legal withdrawal period expires. I acknowledge having been informed that, by giving this agreement, the professional may incur the expenses necessary for the project, in particular for the purchase of materials, supplies or the booking of any equipment, in accordance with the accepted quote.<br><br>I also acknowledge having read, prior to signing the quote, and accept without reservation the Terms of Use, the Terms of Sale and the Cancellation Policy of the Artisan Compétent platform. I accept that these documents apply to the contractual relationship binding me to the tradesperson.",
+      "proFeesAcceptedSummary": "The professional acknowledges having read the conditions relating to the clients' right of withdrawal, the arrangements for the early commencement of work, and the fees related to the use of the Artisan Compétent platform, in particular Stripe payment processing fees and Klarna payment fees. They acknowledge that these fees are their responsibility and that the rates indicated are subject to change.",
       "quoteAgreementAcceptedSummary": "The client confirms their agreement to this quote, which also constitutes a purchase order. By validating it, they authorise the professional to prepare and organise the project in accordance with the planned services. They acknowledge that it is their responsibility to check, as soon as possible, the validity of the tradesperson's insurance, certifications and required documents, before or during the project.<br><br>To help the work run smoothly and avoid any delay or dispute, it is recommended to carry out these checks as early as possible. From the handover of the project completion report, the client nonetheless has a maximum period of 96 hours to carry out or finalise these checks before the automatic validation of the project and the release of funds. This period notably accounts for emergency call-outs carried out at night, on weekends or on public holidays.",
-      "earlyStartAcceptedSummary": "The client expressly requests that the work may begin before the legal withdrawal period expires. They acknowledge having been informed that, by giving this agreement, the professional may incur the expenses necessary for the project, in particular for the purchase of materials, supplies or the booking of any equipment, in accordance with the accepted quote.<br><br>The client also acknowledges having read, prior to signing the quote, and accepts without reservation the Terms of Use, the Terms of Sale and the Cancellation Policy of the Artisan Compétent platform. They accept that these documents apply to the contractual relationship binding them to the tradesperson.",
+      "termsAcceptedSummary": "The client acknowledges having read, prior to signing the quote, and accepts without reservation the Terms of Use, the Terms of Sale and the Cancellation Policy of the Artisan Compétent platform. They accept that these documents apply to the contractual relationship binding them to the tradesperson.",
+      "earlyStartAcceptedSummary": "<strong>Optional, at the client's choice</strong> (their choice appears on the signature page): The client expressly requests that the work may begin before the legal withdrawal period expires. They acknowledge having been informed that, by giving this agreement, the professional may incur the expenses necessary for the project, in particular for the purchase of materials, supplies or the booking of any equipment, in accordance with the accepted quote.",
       "eidasNotice": "By signing this document electronically, you acknowledge having read and accepted the terms of sale and this quote. This electronic signature has the same legal value as a handwritten signature in accordance with eIDAS Regulation No. 910/2014.",
       "accept": "Accept and sign the quote",
       "decline": "Decline the quote",
-      "acceptSuccess": "Quote signed and accepted.",
       "declineSuccess": "Quote declined.",
       "signSuccess": "Quote signed — taking you to the payment page.",
       "paymentProcessing": "Redirecting to payment...",
@@ -647,6 +699,7 @@
       "pv": "Completion report"
     },
     "infos": {
+      "earlyStartRefused": "The client did not request an early start: work cannot begin before the 14-day withdrawal period ends.",
       "description": "Description",
       "trade": "Trade",
       "client": "Client",
@@ -772,6 +825,8 @@
       },
       "consentText": "I declare that I have visited the site, raised all my reservations, and understood the consequences of my signature (transfer of custody of the work, start of the legal guarantees, release of the escrowed funds), and I authorize Artisan Compétent to release the funds.",
       "consentTextSummary": "The client declares having visited the site, raised all reservations, and understood the consequences of their signature (transfer of custody of the work, start of the legal guarantees, release of the escrowed funds), and authorizes Artisan Compétent to release the funds.",
+      "consentTextReserves": "I declare that I have visited the site, raised all my reservations, and understood the consequences of my signature (transfer of custody of the work, start of the legal guarantees). My reservations stand in full. I understand that the funds remain held: my signature does not authorize their release.",
+      "consentTextReservesSummary": "The client declares that they have visited the site, raised all their reservations, and understood the consequences of their signature (transfer of custody of the work, start of the legal guarantees). Their reservations stand in full. The funds remain held: their signature does not authorize their release.",
       "consentRequired": "You must confirm that you have read and understood these conditions before continuing.",
       "reservations": {
         "location": "Location",
@@ -793,7 +848,7 @@
         "add": "Add a reservation",
         "remove": "Remove reservation"
       },
-      "retainedAmount": "Retained guarantee amount: {{ amount }} € (capped at 5% of the quote's VAT-inclusive total), returned once the reservations are resolved.",
+      "fundsHeld": "The funds remain held: they are not released until the reservations have been dealt with and Artisan Compétent has made its decision.",
       "reservationsIncomplete": "Please fill in at least one complete reservation.",
       "reservationPhotoRequired": "Each reservation must have at least one photo.",
       "refusMotif": "Reason for refusal",
@@ -801,6 +856,11 @@
       "refusIncomplete": "Please provide a reason and at least one photo.",
       "confirmDecision": "Confirm my decision",
       "signNow": "Sign now",
+      "reopen": "Edit the report",
+      "reopenLevee": "Edit the resolution",
+      "reopenError": "This document can no longer be edited: the client has already responded.",
+      "decisionToSign": "Your decision is saved: {{ decision }}. You still need to sign it for it to count.",
+      "changeDecision": "Change my decision",
       "clientSignedNotice": "The client has signed the completion report — decision: {{ decision }}. Sign in turn to finalize it.",
       "waitingForClientDecision": "Waiting for the client's decision.",
       "finalizing": "Signature recorded",
@@ -823,12 +883,9 @@
         "until": "until"
       },
       "mediationText": "In the event of a dispute, the consumer may have free recourse to the CM2C consumer mediator, after a prior written complaint — in accordance with Article L.616-1 of the French Consumer Code.",
-      "proAcknowledgementText": "I acknowledge the client's decision, I commit to resolving the reservations within the agreed timeframe, and I confirm the accuracy of the company and insurance information provided above.",
       "proAcknowledgementTextSummary": "The professional acknowledges the client's decision, commits to resolving the reservations within the agreed timeframe, and confirms the accuracy of the company and insurance information provided above.",
-      "leveeProAckText": "I declare that I have carried out the necessary repairs on the reported reservations, I confirm the accuracy of the status of each of them as recorded above, and I acknowledge that this signature triggers the release of the corresponding retained guarantee amount.",
-      "leveeClientAckText": "I acknowledge the status of the reservations as declared by the professional above, and I authorize Artisan Compétent to proceed with releasing the corresponding retained guarantee amount.",
-      "leveeProAckTextSummary": "The professional declares having carried out the necessary repairs on the reported reservations, confirms their status as recorded above, and acknowledges that this signature triggers the release of the corresponding retained guarantee amount.",
-      "leveeClientAckTextSummary": "The client acknowledges the status of the reservations as declared by the professional, and authorizes Artisan Compétent to proceed with releasing the corresponding retained guarantee amount."
+      "leveeProAckTextSummary": "The professional declares that they have carried out the necessary repairs on the reported reservations and confirms the accuracy of their status as recorded above. They acknowledge that the funds remain held until Artisan Compétent makes its decision.",
+      "leveeClientAckTextSummary": "The client acknowledges the status of the reservations as declared by the professional. They understand that the funds remain held until Artisan Compétent makes its decision."
     }
   },
   "demand": {
@@ -3982,6 +4039,31 @@
         "viewMission": "View mission"
       },
       "missions": {
+        "evidence": {
+          "title": "Evidence file",
+          "load": "View the evidence file",
+          "download": "Download the file (PDF)",
+          "quote": "Quote",
+          "report": "Completion report",
+          "levee": "Resolution of reservations",
+          "empty": "No internal signature for this document.",
+          "version": "Version",
+          "status": {
+            "AWAITING_DECISION": "Awaiting the client",
+            "AWAITING_FIRST": "Awaiting 1st signature",
+            "AWAITING_SECOND": "Awaiting 2nd signature",
+            "COMPLETED": "Signed by both",
+            "TACITLY_ACCEPTED": "Accepted by silence (96 h)",
+            "DECLINED": "Declined",
+            "SUPERSEDED": "Replaced"
+          },
+          "stage": {
+            "FROZEN": "Document to sign",
+            "PARTIAL": "After 1st signature",
+            "FINAL": "Final signed document",
+            "TACIT": "Automatic acceptance"
+          }
+        },
         "allStatuses": "All statuses",
         "status": {
           "IN_PROGRESS": "In progress",
