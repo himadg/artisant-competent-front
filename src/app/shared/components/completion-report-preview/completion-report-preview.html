@@ -580,6 +580,17 @@
                         @for (reservation of report.reservations; track reservation.id) {
                             <div class="cr-reservation-levee">
                                 <p>{{ reservation.location }} — {{ reservation.description }}</p>
+                                @if (reservation.beforePhotos.length) {
+                                    <div class="cr-photo-grid">
+                                        @for (photo of reservation.beforePhotos; track photo.key) {
+                                            <div class="cr-photo-tile">
+                                                <button type="button" class="cr-photo-open" (click)="openImage(photo.url)">
+                                                    <img [src]="photo.url" alt="" />
+                                                </button>
+                                            </div>
+                                        }
+                                    </div>
+                                }
                                 <textarea
                                     [value]="getLeveeDraft(reservation.id).note"
                                     (input)="updateLeveeNote(reservation.id, $any($event.target).value)"
@@ -771,7 +782,13 @@
         <h2 class="cr-section-title">{{ 'mission.completionReport.sections.workPerformed' | transloco }}</h2>
         <ul class="list-disc pl-5">
             @for (line of d.workPerformedLines; track $index) {
-                <li>{{ line.description }}</li>
+                <li>
+                    {{ line.description }}
+                    <ng-container
+                        [ngTemplateOutlet]="printPhotos"
+                        [ngTemplateOutletContext]="{ $implicit: line.photos ?? [], label: '' }"
+                    />
+                </li>
             }
         </ul>
     </section>
@@ -810,7 +827,13 @@
                                         | transloco
                                 }}
                             </td>
-                            <td>{{ reservation.description }}</td>
+                            <td>
+                                {{ reservation.description }}
+                                <ng-container
+                                    [ngTemplateOutlet]="printPhotos"
+                                    [ngTemplateOutletContext]="{ $implicit: reservation.beforePhotos, label: '' }"
+                                />
+                            </td>
                         </tr>
                     }
                 </tbody>
@@ -829,14 +852,26 @@
                 <tbody>
                     @for (reservation of d.reservations; track reservation.id) {
                         <tr>
-                            <td>{{ reservation.location }}</td>
+                            <td>
+                                {{ reservation.location }} — {{ reservation.description }}
+                                <ng-container
+                                    [ngTemplateOutlet]="printPhotos"
+                                    [ngTemplateOutletContext]="{ $implicit: reservation.beforePhotos, label: 'mission.completionReport.reservations.photosBefore' }"
+                                />
+                            </td>
                             <td>
                                 {{
                                     'mission.completionReport.reservations.leveeStatusLabel.' +
                                         reservation.leveeStatus | transloco
                                 }}
                             </td>
-                            <td>{{ reservation.leveeNote }}</td>
+                            <td>
+                                {{ reservation.leveeNote }}
+                                <ng-container
+                                    [ngTemplateOutlet]="printPhotos"
+                                    [ngTemplateOutletContext]="{ $implicit: reservation.afterPhotos, label: 'mission.completionReport.reservations.photosAfter' }"
+                                />
+                            </td>
                         </tr>
                     }
                 </tbody>
@@ -845,6 +880,10 @@
 
         @if (d.decision === 'REFUS') {
             <p>{{ 'mission.completionReport.refusMotif' | transloco }} : {{ d.refusMotif }}</p>
+            <ng-container
+                [ngTemplateOutlet]="printPhotos"
+                [ngTemplateOutletContext]="{ $implicit: d.refusPhotos, label: '' }"
+            />
         }
 
         @if (d.decision === 'AVEC_RESERVES') {
@@ -919,3 +958,17 @@
 @if (docToPreview()) {
     <doc-modal [document]="docToPreview()" (closeModal)="docToPreview.set(null)" />
 }
+
+<!-- Photos du document signé : l'autre partie doit les voir avant de signer. -->
+<ng-template #printPhotos let-photos let-label="label">
+    @if (photos.length) {
+        @if (label) {
+            <p class="cr-print-photos-label">{{ label | transloco }}</p>
+        }
+        <div class="cr-print-photos">
+            @for (photo of photos; track photo.key) {
+                <img [src]="photo.url" alt="" />
+            }
+        </div>
+    }
+</ng-template>

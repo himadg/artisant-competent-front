@@ -315,6 +315,25 @@
   }
 }
 
+.cr-print-photos-label {
+  margin-top: 0.5rem;
+  font-size: 0.75rem;
+}
+
+.cr-print-photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+
+  img {
+    max-width: 9rem;
+    max-height: 9rem;
+    object-fit: contain;
+    break-inside: avoid;
+  }
+}
+
 .cr-document-tile {
   display: flex;
   flex-direction: column;

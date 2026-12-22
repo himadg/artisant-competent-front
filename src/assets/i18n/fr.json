@@ -845,6 +845,8 @@
           "NON_LEVEE": "Non levée",
           "PARTIELLE": "Partielle"
         },
+        "photosBefore": "Photos de la réserve :",
+        "photosAfter": "Photos après reprise :",
         "add": "Ajouter une réserve",
         "remove": "Retirer la réserve"
       },

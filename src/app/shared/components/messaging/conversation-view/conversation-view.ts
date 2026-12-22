@@ -183,6 +183,11 @@ export class ConversationView {
     this.sendAttachment.emit(file);
   }
 
+  /** Un devis modifié est annoncé par plusieurs messages (le plus récent en premier) : un seul bouton payer. */
+  isLatestOfQuote(message: ConversationMessage): boolean {
+    return this.messages().find((m) => m.quoteId === message.quoteId)?.id === message.id;
+  }
+
   openQuoteMessage(message: ConversationMessage): void {
     if (this.comingSoonEnabled || !message.quoteId) return;
     if (message.quoteStatus === 'PENDING_PAYMENT' || message.quoteStatus === 'PAID') {

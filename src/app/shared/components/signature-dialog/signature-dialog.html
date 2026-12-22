@@ -36,7 +36,7 @@
                             <iconify-icon icon="lucide:badge-check" width="20"></iconify-icon>
                             {{ 'signature.signedBy.' + signature.role | transloco: { name: signature.name } }}
                         </h3>
-                        <p class="sd-muted">{{ signature.signedAt | localizedDate: 'full' }}</p>
+                        <p class="sd-muted">{{ signature.signedAt | localizedDate: 'dateTime' }}</p>
                         @for (consent of signature.consents; track consent.name) {
                             <p class="sd-other-consent">
                                 <iconify-icon [icon]="consent.accepted ? 'lucide:check' : 'lucide:x'" width="16"></iconify-icon>
@@ -129,11 +129,11 @@
                     </section>
                 }
             }
-
-            @if (errorKey(); as key) {
-                <p class="sd-error" role="alert">{{ key | transloco }}</p>
-            }
         </div>
+
+        @if (errorKey(); as key) {
+            <p class="sd-error" role="alert">{{ key | transloco }}</p>
+        }
 
         <footer class="sd-footer">
             @if (fatal()) {

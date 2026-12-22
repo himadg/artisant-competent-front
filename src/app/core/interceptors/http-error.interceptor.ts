@@ -23,6 +23,9 @@ export const httpErrorInterceptor: HttpInterceptorFn = (req, next) => {
       // l'appelant (formulaires d'inscription, etc...)
       if (error.status === 409) return throwError(() => error);
 
+      // La fenêtre de signature affiche elle-même un message précis (code faux, expiré, document modifié…).
+      if (req.url.includes('/signatures/')) return throwError(() => error);
+
       const key = STATUS_KEY_MAP[error.status] ?? (error.status === 0 ? 'errors.network' : 'errors.unknown');
       flash.set({ type: 'error', key });
 

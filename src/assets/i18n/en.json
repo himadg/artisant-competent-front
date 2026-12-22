@@ -845,6 +845,8 @@
           "NON_LEVEE": "Not resolved",
           "PARTIELLE": "Partially resolved"
         },
+        "photosBefore": "Photos of the reservation:",
+        "photosAfter": "Photos after the repair:",
         "add": "Add a reservation",
         "remove": "Remove reservation"
       },
