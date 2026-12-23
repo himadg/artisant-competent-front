@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { TranslocoModule } from '@jsverse/transloco';
 import { AdminApiService } from '../../../../../core/services/admin-api.service';
-import { AdminProfessionalListItem } from '../../../../../shared/interfaces/admin-professional';
+import { AdminProfessionalListItem, AdminProfessionalListStatus } from '../../../../../shared/interfaces/admin-professional';
 import { PreviewDocument } from '../../../../../shared/interfaces/preview-document';
 import { BanUserPayload } from '../../../../../shared/interfaces/ban';
 import { FlashMessageService } from '../../../../../core/services/flash-message.service';
@@ -29,6 +30,9 @@ export class AdminProsSection implements OnInit {
   private readonly adminApi = inject(AdminApiService);
   private readonly flashMessage = inject(FlashMessageService);
 
+  /** Onglet de la page Pros servi par cette section (`data.status` de la route). */
+  readonly status: AdminProfessionalListStatus = inject(ActivatedRoute).snapshot.data['status'] ?? 'ACTIVE';
+
   readonly items = signal<AdminProfessionalListItem[]>([]);
   readonly total = signal(0);
   readonly page = signal(1);
@@ -49,7 +53,7 @@ export class AdminProsSection implements OnInit {
 
   load() {
     this.loading.set(true);
-    this.adminApi.listProfessionals({ page: this.page(), pageSize: this.pageSize, search: this.search() || undefined }).subscribe({
+    this.adminApi.listProfessionals({ page: this.page(), pageSize: this.pageSize, search: this.search() || undefined, status: this.status }).subscribe({
       next: (result) => {
         this.items.set(result.items);
         this.total.set(result.total);

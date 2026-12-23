@@ -10,7 +10,7 @@ import {
   untracked,
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { MissionService } from '../../../core/services/mission.service';
@@ -43,7 +43,8 @@ function toDateInputValue(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
-type MissionTab = 'infos' | 'entryState' | 'suivi' | 'documents' | 'pv';
+const MISSION_TABS = ['infos', 'entryState', 'suivi', 'documents', 'pv'] as const;
+type MissionTab = (typeof MISSION_TABS)[number];
 
 @Component({
   selector: 'mission-detail',
@@ -67,6 +68,7 @@ type MissionTab = 'infos' | 'entryState' | 'suivi' | 'documents' | 'pv';
 })
 export class MissionDetailComponent {
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly missionService = inject(MissionService);
   private readonly completionReportService = inject(CompletionReportService);
   private readonly entryStateService = inject(MissionEntryStateService);
@@ -80,9 +82,13 @@ export class MissionDetailComponent {
 
   readonly today = toDateInputValue(new Date());
 
-  readonly activeTab = signal<MissionTab>('infos');
+  private readonly queryParamMap = toSignal(this.route.queryParamMap);
+  readonly activeTab = computed<MissionTab>(() => {
+    const tab = this.queryParamMap()?.get('tab') as MissionTab | null;
+    return tab && MISSION_TABS.includes(tab) ? tab : 'infos';
+  });
   setTab(tab: MissionTab): void {
-    this.activeTab.set(tab);
+    void this.router.navigate([], { relativeTo: this.route, queryParams: { tab }, queryParamsHandling: 'merge', replaceUrl: true });
   }
 
   /** Recharge aussi dès qu'une notification temps réel arrive, le webhook de signature n'étant
@@ -125,7 +131,6 @@ export class MissionDetailComponent {
   }
 
   private resetLocalState(): void {
-    this.activeTab.set('infos');
     this.previewReportId.set(null);
     this.docToPreview.set(null);
     this.addingEntry.set(false);

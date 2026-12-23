@@ -1,4 +1,5 @@
-import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectionStrategy, Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -15,7 +16,8 @@ import { LIST_DETAIL_PANES_STYLE } from '../../shared/list-detail-panes.style';
 
 const PAGE_SIZE = 20;
 
-type AdminMissionTab = 'infos' | 'documents' | 'entryState' | 'followUp' | 'completionReports';
+const ADMIN_MISSION_TABS = ['infos', 'documents', 'entryState', 'followUp', 'completionReports'] as const;
+type AdminMissionTab = (typeof ADMIN_MISSION_TABS)[number];
 
 @Component({
   selector: 'admin-missions-section',
@@ -30,6 +32,7 @@ export class AdminMissionsSection implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly adminApi = inject(AdminApiService);
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly items = signal<AdminMissionListItem[]>([]);
   readonly total = signal(0);
@@ -48,9 +51,12 @@ export class AdminMissionsSection implements OnInit {
 
   ngOnInit() {
     this.load();
-    this.route.queryParamMap.subscribe((params) => {
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      // L'URL fait foi pour l'onglet (`infos` par défaut) ; seul un changement d'id recharge le détail.
+      const tab = params.get('tab') as AdminMissionTab | null;
+      this.activeTab.set(tab && ADMIN_MISSION_TABS.includes(tab) ? tab : 'infos');
       const id = params.get('id');
-      if (id) this.loadDetail(id);
+      if (id && id !== this.selectedId()) this.loadDetail(id);
     });
   }
 
@@ -108,7 +114,6 @@ export class AdminMissionsSection implements OnInit {
 
   private loadDetail(id: string) {
     this.selectedId.set(id);
-    this.activeTab.set('infos');
     this.loadingDetail.set(true);
     this.mobileShowDetail.set(true);
     this.adminApi.getMissionDetails(id).subscribe({
@@ -125,7 +130,7 @@ export class AdminMissionsSection implements OnInit {
   }
 
   selectTab(tab: AdminMissionTab) {
-    this.activeTab.set(tab);
+    this.router.navigate([], { relativeTo: this.route, queryParams: { tab }, queryParamsHandling: 'merge', replaceUrl: true });
   }
 
   goToLitige(reportId: string) {

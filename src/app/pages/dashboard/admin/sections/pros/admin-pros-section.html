@@ -1,7 +1,7 @@
 <div class="grid flex-1 grid-cols-1 grid-rows-[1fr] gap-6 min-h-0 md:grid-cols-3">
     <div class="admin-list-pane flex overflow-hidden flex-col min-h-0 bg-white md:rounded-lg border border-gray-200 shadow-sm md:col-span-1" [class.pane-hidden]="mobileShowDetail()">
         <div class="p-4 bg-gray-50 border-b border-gray-200 shrink-0">
-            <h2 class="mb-2 font-semibold text-gray-700">{{ 'dashboard.admin.nav.pros' | transloco }} ({{ total() }})</h2>
+            <h2 class="mb-2 font-semibold text-gray-700">{{ 'dashboard.admin.pros.tabs.' + status | transloco }} ({{ total() }})</h2>
             <input
                 type="text"
                 [ngModel]="search()"
@@ -26,6 +26,9 @@
                             <p class="font-medium text-gray-900">{{ user.firstName }} {{ user.lastName }}</p>
                             <span class="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-700 whitespace-nowrap">{{ 'dashboard.admin.userStatus.' + user.status | transloco }}</span>
                         </div>
+                        @if (user.status === 'REJECTED' && user.rejectionReason) {
+                            <p class="mt-1 text-xs text-red-700">{{ 'proRejection.reasons.' + user.rejectionReason | transloco }} · {{ user.rejectedAt | localizedDate:'compact' }}</p>
+                        }
                         @if (user.professionalProfile; as pro) {
                             <p class="mt-1 text-xs text-gray-400">
                                 {{ pro.companyName }}
@@ -48,6 +51,24 @@
 
             <admin-pro-detail-view [user]="user" (openDocument)="modalDocument.set($event)" />
 
+            @if (user.status === 'REJECTED') {
+                <section class="p-4 mt-6 bg-red-50 rounded-lg border border-red-200 text-sm text-red-800">
+                    <p class="font-medium">{{ 'dashboard.admin.pros.rejection.title' | transloco }}</p>
+                    @if (user.rejectionReason) {
+                        <p class="mt-1">{{ 'dashboard.pro.status.rejectedReason' | transloco }} <strong>{{ 'proRejection.reasons.' + user.rejectionReason | transloco }}</strong></p>
+                    }
+                    @if (user.rejectionDetails) {
+                        <p class="mt-1 whitespace-pre-wrap">{{ user.rejectionDetails }}</p>
+                    }
+                    <p class="mt-1 text-xs text-red-600">
+                        {{ 'dashboard.admin.pros.rejection.on' | transloco }} {{ user.rejectedAt | localizedDate:'full' }}
+                        @if (user.rejectedByAdmin; as admin) { · {{ 'dashboard.admin.pros.rejection.by' | transloco: { name: admin.firstName + ' ' + admin.lastName } }} }
+                    </p>
+                    <p class="mt-2 text-xs">{{ 'dashboard.admin.pros.rejection.hint' | transloco }}</p>
+                </section>
+            }
+
+            @if (user.status === 'ACTIVE' || user.status === 'BANNED') {
             <section class="pt-6 mt-6 border-t">
                 @if (user.status === 'BANNED') {
                     <div class="p-4 bg-red-50 rounded-lg border border-red-200">
@@ -67,6 +88,7 @@
                     </button>
                 }
             </section>
+            }
         } @else {
             <div class="flex flex-col justify-center items-center space-y-4 h-full text-gray-400">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="w-16 h-16 opacity-50">

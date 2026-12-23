@@ -144,7 +144,8 @@
         </div>
 
         <label
-            class="flex gap-2 items-start p-1 text-xs rounded border border-transparent cursor-pointer"
+            class="flex gap-2 items-start p-1 text-xs rounded border-transparent cursor-pointer"
+            [class.border]="showError('terms') || (form.controls.terms.invalid && form.touched)"
             [class.border-red-500]="showError('terms') || (form.controls.terms.invalid && form.touched)"
         >
             <input type="checkbox" formControlName="terms" class="mt-0.5" />
