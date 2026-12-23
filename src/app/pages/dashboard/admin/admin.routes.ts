@@ -5,16 +5,36 @@ export const adminDashboardRoutes: Routes = [
     path: '',
     loadComponent: () => import('./shell/admin-dashboard-shell').then((m) => m.AdminDashboardShell),
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'pending-pros' },
-      {
-        path: 'pending-pros',
-        title: 'dashboard.admin.nav.pendingPros',
-        loadComponent: () => import('./sections/pending-pros/admin-pending-pros-section').then((m) => m.AdminPendingProsSection),
-      },
+      { path: '', pathMatch: 'full', redirectTo: 'pros' },
       {
         path: 'pros',
         title: 'dashboard.admin.nav.pros',
-        loadComponent: () => import('./sections/pros/admin-pros-section').then((m) => m.AdminProsSection),
+        loadComponent: () => import('./sections/pros-tabs/admin-pros-tabs').then((m) => m.AdminProsTabs),
+        children: [
+          { path: '', pathMatch: 'full', redirectTo: 'incomplete' },
+          {
+            path: 'incomplete',
+            title: 'dashboard.admin.pros.tabs.INCOMPLETE',
+            loadComponent: () => import('./sections/incomplete-pros/admin-incomplete-pros-section').then((m) => m.AdminIncompleteProsSection),
+          },
+          {
+            path: 'pending',
+            title: 'dashboard.admin.pros.tabs.PENDING_VALIDATION',
+            loadComponent: () => import('./sections/pending-pros/admin-pending-pros-section').then((m) => m.AdminPendingProsSection),
+          },
+          {
+            path: 'active',
+            title: 'dashboard.admin.pros.tabs.ACTIVE',
+            data: { status: 'ACTIVE' },
+            loadComponent: () => import('./sections/pros/admin-pros-section').then((m) => m.AdminProsSection),
+          },
+          {
+            path: 'rejected',
+            title: 'dashboard.admin.pros.tabs.REJECTED',
+            data: { status: 'REJECTED' },
+            loadComponent: () => import('./sections/pros/admin-pros-section').then((m) => m.AdminProsSection),
+          },
+        ],
       },
       {
         path: 'individuals',
@@ -39,7 +59,7 @@ export const adminDashboardRoutes: Routes = [
       // Filet de sécurité : la redirection globale `/dashboard` -> `/dashboard/profile` (app.routes.ts)
       // suppose une route `profile`, qui n'existe pas côté admin — sans ce catch-all, l'admin
       // atterrit sur le fallback générique au lieu de son dashboard.
-      { path: '**', redirectTo: 'pending-pros' },
+      { path: '**', redirectTo: 'pros' },
     ],
   },
 ];

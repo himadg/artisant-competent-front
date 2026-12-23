@@ -53,14 +53,18 @@ export class ProfessionalDashboardStateService {
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
 
+  /** Dossier refusé : la rubrique Paiements est verrouillée jusqu'au renvoi du dossier. */
+  readonly paymentsLocked = computed(() => this.data()?.status === 'REJECTED');
+
   readonly stripeSetupNeeded = computed(() => {
     const profile = this.data()?.professionalProfile;
-    return !!profile && !profile.stripeDetailsSubmitted;
+    return !this.paymentsLocked() && !!profile && !profile.stripeDetailsSubmitted;
   });
 
   readonly stripeActionNeeded = computed(() => {
     const profile = this.data()?.professionalProfile;
     return (
+      !this.paymentsLocked() &&
       !!profile &&
       profile.stripeDetailsSubmitted === true &&
       (!profile.stripeTransfersEnabled || !profile.stripePayoutsEnabled)

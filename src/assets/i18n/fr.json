@@ -1,4 +1,12 @@
 {
+  "proRejection": {
+    "reasons": {
+      "MISSING_INFO": "Informations manquantes",
+      "INVALID_INFO": "Informations erronées",
+      "MISSING_DOCUMENT": "Document manquant",
+      "INVALID_DOCUMENT": "Document erroné"
+    }
+  },
   "quote": {
     "title": "Devis",
     "subtitle": "Établissez un devis clair, détaillé et professionnel.",
@@ -3985,11 +3993,33 @@
       "noResults": "Aucun résultat",
       "searchPlaceholder": "Rechercher…",
       "nav": {
-        "pendingPros": "Pros en attente",
         "pros": "Pros",
         "individuals": "Particuliers",
         "demands": "Demandes",
         "missions": "Missions"
+      },
+      "pros": {
+        "tabs": {
+          "INCOMPLETE": "Incomplets",
+          "PENDING_VALIDATION": "En attente",
+          "ACTIVE": "Validés",
+          "REJECTED": "Refusés"
+        },
+        "rejection": {
+          "title": "Dossier refusé",
+          "on": "Refusé le",
+          "by": "par {{name}}",
+          "hint": "Le prestataire peut corriger son profil et renvoyer son dossier : il réapparaîtra alors dans l'onglet « En attente »."
+        }
+      },
+      "incomplete": {
+        "missingCount": "{{count}} manquant(s)",
+        "missingFields": "Informations manquantes",
+        "reminders": "Relances automatiques",
+        "remindersSent": "Relances envoyées",
+        "lastReminder": "Dernière relance",
+        "noReminderYet": "Aucune relance envoyée pour l'instant",
+        "remindersSchedule": "Le prestataire est relancé automatiquement par email à J+3, J+7, J+14 et J+30 après son inscription, tant que son profil n'est pas complet."
       },
       "pagination": {
         "previous": "Précédent",
@@ -4099,22 +4129,16 @@
       "dayOnCall": "Astreinte",
       "rejectModal": {
         "title": "Refuser le dossier de {{name}}",
-        "warning": "Cette action est irréversible : le compte, ses informations et ses documents seront supprimés. La personne recevra un email avec le motif et pourra se réinscrire.",
+        "warning": "Le compte passera en « refusé » : la personne recevra un email avec le motif, pourra corriger son profil depuis son tableau de bord et renvoyer son dossier.",
         "reasonLabel": "Motif du refus",
         "reasonPlaceholder": "Sélectionnez un motif",
-        "reasons": {
-          "MISSING_INFO": "Informations manquantes",
-          "INVALID_INFO": "Informations erronées",
-          "MISSING_DOCUMENT": "Document manquant",
-          "INVALID_DOCUMENT": "Document erroné"
-        },
         "detailsLabel": "Précisions (facultatif)",
-        "detailsPlaceholder": "Ex. : le verso de la pièce d'identité est illisible. Ce texte sera inclus dans l'email envoyé.",
+        "detailsPlaceholder": "Ex. : l'attestation RC Pro est illisible. Ce texte sera inclus dans l'email envoyé et affiché dans le tableau de bord du prestataire.",
         "cancel": "Annuler",
-        "submit": "Refuser et supprimer le compte",
+        "submit": "Refuser le dossier",
         "submitting": "Refus en cours…",
-        "success": "Dossier refusé : le compte a été supprimé et l'email de refus envoyé.",
-        "mailFailed": "Le compte a été supprimé, mais l'email de refus n'a pas pu être envoyé à {{email}}. Prévenez la personne manuellement.",
+        "success": "Dossier refusé : l'email de refus a été envoyé.",
+        "mailFailed": "Le dossier a été refusé, mais l'email de refus n'a pas pu être envoyé à {{email}}. Prévenez la personne manuellement.",
         "error": "Le refus a échoué. Veuillez réessayer."
       },
       "userStatus": {
@@ -4269,7 +4293,14 @@
         "pendingTitle": "Profil en cours de vérification",
         "pendingBody": "Votre profil est actuellement en cours d'examen par notre équipe. Il sera visible par les clients une fois validé.",
         "rejectedTitle": "Inscription refusée",
-        "rejectedBody": "Votre profil n'a pas pu être validé. Veuillez vérifier vos documents ou contacter le support."
+        "rejectedBody": "Corrigez ou complétez votre profil, puis renvoyez votre dossier pour qu'il soit de nouveau examiné par notre équipe.",
+        "rejectedReason": "Motif :",
+        "resubmit": "Renvoyer mon dossier",
+        "resubmitting": "Envoi en cours…",
+        "resubmitNeedsComplete": "Votre profil doit être complet pour pouvoir renvoyer votre dossier.",
+        "resubmitSuccess": "Votre dossier a bien été renvoyé : il est de nouveau en attente de validation.",
+        "resubmitIncomplete": "Votre profil n'est pas complet : complétez-le avant de renvoyer votre dossier.",
+        "resubmitError": "Le renvoi de votre dossier a échoué. Veuillez réessayer."
       },
       "docs": {
         "idFront": "Pièce d'identité (recto)",

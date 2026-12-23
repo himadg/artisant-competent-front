@@ -7,7 +7,8 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { FlashMessageService } from '../../../../../core/services/flash-message.service';
 import { SiretService } from '../../../../../core/services/siret.service';
-import { MissingProfileField, ProfessionalStatus, UserApiService } from '../../../../../core/services/user-api.service';
+import { ProfessionalStatus, UserApiService } from '../../../../../core/services/user-api.service';
+import { MissingProfileField } from '../../../../../shared/interfaces/professional-profile';
 import { formatFirstName, formatLastName, normalizeName, normalizePhone } from '../../../../../core/utils/common-utils';
 import { NAME_REGEXP, SIRET_REGEXP } from '../../../../../core/utils/regexp';
 import {
@@ -92,6 +93,25 @@ export class ProfessionalProfileHome implements OnInit {
 
   readonly profileComplete = computed(() => this.status()?.profileComplete ?? false);
   readonly missing = computed(() => new Set<MissingProfileField>(this.status()?.missingFields ?? []));
+  readonly resubmitting = signal(false);
+
+  /** Dossier refusé, profil corrigé : renvoi en validation (le back revérifie que le profil est complet). */
+  async resubmit(): Promise<void> {
+    const d = this.data();
+    if (!d || this.resubmitting()) return;
+    this.resubmitting.set(true);
+    try {
+      await firstValueFrom(this.userApi.resubmitProfessional(d.id));
+      this.flash.set({ type: 'success', key: 'dashboard.pro.status.resubmitSuccess' });
+      this.state.reload();
+    } catch (err) {
+      const incomplete = (err as { error?: { code?: string } })?.error?.code === 'PROFILE_INCOMPLETE';
+      this.flash.set({ type: 'error', key: incomplete ? 'dashboard.pro.status.resubmitIncomplete' : 'dashboard.pro.status.resubmitError' });
+      this.refreshStatus();
+    } finally {
+      this.resubmitting.set(false);
+    }
+  }
   /** « Ajouter un profil » : tant que rien de l'entreprise n'a été renseigné, on propose d'abord le bouton. */
   readonly companyStarted = signal(false);
 
@@ -192,7 +212,7 @@ export class ProfessionalProfileHome implements OnInit {
   ngOnInit(): void {
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const tab = params.get('tab') as ProTab | null;
-      if (tab && ['personal', 'company', 'documents', 'reviews'].includes(tab)) this.tab.set(tab);
+      this.tab.set(tab && ['personal', 'company', 'documents', 'reviews'].includes(tab) ? tab : 'personal');
     });
     this.userApi.getAllTrades().subscribe((t) => this.allTrades.set(t));
     this.refreshStatus();

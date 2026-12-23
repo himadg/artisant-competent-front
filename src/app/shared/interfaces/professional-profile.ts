@@ -1,5 +1,10 @@
 import { Address } from './address';
 
+/** Champs du profil pro qui peuvent manquer (miroir de `MISSING_PROFILE_FIELDS` côté back). */
+export type MissingProfileField =
+  | 'photo' | 'birthDate' | 'gender' | 'personalAddress' | 'companyName' | 'siret'
+  | 'companyStatus' | 'workAddress' | 'description' | 'trade' | 'openingHours' | 'document';
+
 export interface OpeningHoursInterval {
   start: string;
   end: string;

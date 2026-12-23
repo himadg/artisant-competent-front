@@ -4,7 +4,7 @@ import { Observable } from 'rxjs';
 import { PendingUser, RejectProfessionalPayload, RejectProfessionalResult } from '../../shared/interfaces/user';
 import { CmodCandidate, MissionConflictReport } from '../../shared/interfaces/mission-conflict';
 import { ListQueryParams, PaginatedResult } from '../../shared/interfaces/admin-list';
-import { AdminProfessionalListItem } from '../../shared/interfaces/admin-professional';
+import { AdminIncompleteProfessional, AdminProfessionalListItem, AdminProfessionalListStatus } from '../../shared/interfaces/admin-professional';
 import { AdminIndividualListItem } from '../../shared/interfaces/admin-individual';
 import { AdminDemandDetails, AdminDemandListItem, AdminDemandStatus } from '../../shared/interfaces/admin-demand';
 import { AdminMissionDetails, AdminMissionListItem } from '../../shared/interfaces/admin-mission';
@@ -68,8 +68,12 @@ export class AdminApiService {
     return this.http.get<{ messages: ConflictConversationMessage[] }>(`/admin/mission-conflicts/${reportId}/conversation`);
   }
 
-  listProfessionals(params: ListQueryParams): Observable<PaginatedResult<AdminProfessionalListItem>> {
+  listProfessionals(params: ListQueryParams & { status: AdminProfessionalListStatus }): Observable<PaginatedResult<AdminProfessionalListItem>> {
     return this.http.get<PaginatedResult<AdminProfessionalListItem>>('/admin/professionals', { params: toHttpParams(params) });
+  }
+
+  listIncompleteProfessionals(params: ListQueryParams): Observable<PaginatedResult<AdminIncompleteProfessional>> {
+    return this.http.get<PaginatedResult<AdminIncompleteProfessional>>('/admin/professionals/incomplete', { params: toHttpParams(params) });
   }
 
   listIndividuals(params: ListQueryParams): Observable<PaginatedResult<AdminIndividualListItem>> {

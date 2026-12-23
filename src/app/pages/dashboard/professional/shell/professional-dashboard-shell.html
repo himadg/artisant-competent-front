@@ -5,26 +5,7 @@
 } @else if (error()) {
     <p class="pro-error">{{ error()! | transloco }}</p>
 } @else if (data(); as pro) {
-    @if (pro.status === 'REJECTED') {
-        <button
-            (click)="authService.logout()"
-            class="absolute top-4 right-4 px-4 py-2 rounded-lg text-[var(--primary-beige)] bg-grad-water-green"
-        >
-            {{ 'auth.logout' | transloco }}
-        </button>
-
-        <div class="flex justify-center m-16 w-auto">
-            <div class="w-[100lvw] p-4 text-red-800 bg-red-50 rounded-lg border border-red-200">
-                <h4 class="flex gap-2 items-center font-bold">
-                    <iconify-icon icon="lucide:x-circle" class="w-5 h-5"></iconify-icon>
-                    {{ 'dashboard.pro.status.rejectedTitle' | transloco }}
-                </h4>
-                <p class="mt-1 text-sm">
-                    {{ 'dashboard.pro.status.rejectedBody' | transloco }}
-                </p>
-            </div>
-        </div>
-    } @else if (pro.status === 'ACTIVE' || pro.status === 'PENDING_VALIDATION') {
+    @if (pro.status === 'ACTIVE' || pro.status === 'PENDING_VALIDATION' || pro.status === 'REJECTED') {
         <div class="h-dvh pro-layout">
             <div
                 class="mobile-notification-bell"
@@ -69,7 +50,7 @@
             <!-- ═══════════════ SIDEBAR (desktop/tablet) ═══════════════ -->
             <aside class="pro-sidebar">
                 <nav class="pro-nav" [attr.aria-label]="'common.sidebarNavigation' | transloco">
-                    <button class="nav-item" routerLink="/dashboard/profile" routerLinkActive="active">
+                    <button class="nav-item" routerLink="/dashboard/profile" queryParamsHandling="preserve" routerLinkActive="active">
                         <iconify-icon icon="lucide:user"></iconify-icon>
                         {{ 'dashboard.pro.nav.profile' | transloco }}
                     </button>
@@ -120,7 +101,7 @@
             </aside>
 
             <!-- ═══════════════ CONTENU PRINCIPAL ═══════════════ -->
-            <main class="pro-main w-full max-md:p-0">
+            <main class="pro-main w-full max-md:p-0" [class.pro-main--page-scroll]="isLongPage() && !moreMenuContentDisplayed()">
                 <div
                     class="pro-content w-full h-full md:w-[32rem] lg:w-[52rem] xl:w-[64rem] md:py-8"
                     [class.pro-content--page-scroll]="isLongPage() && !moreMenuContentDisplayed()"
@@ -286,7 +267,7 @@
 
                     <!-- Contenu de la section active -->
                     <div class="w-[100%] rounded-lg border border-solid pro-section-content">
-                        @if (pro.status === 'PENDING_VALIDATION' && isLockedSection()) {
+                        @if ((pro.status !== 'ACTIVE' && isLockedSection()) || (paymentsLocked() && isPaymentsSection())) {
                             <p class="p-8 text-center opacity-70">{{ 'dashboard.profileHome.locked' | transloco }}</p>
                         } @else {
                             <router-outlet />
@@ -300,6 +281,7 @@
                 <button
                     class="bottom-nav-item"
                     routerLink="/dashboard/profile"
+                    queryParamsHandling="preserve"
                     routerLinkActive="active"
                     (click)="moreMenuContentDisplayed.set(false)"
                 >

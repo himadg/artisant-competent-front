@@ -1,5 +1,5 @@
 import { Address } from './address';
-import { Role } from './user';
+import { ProRejectionReason, Role } from './user';
 
 export interface Trade { id: string; name: string; }
 
@@ -60,6 +60,9 @@ export interface ProfessionalDashboardData {
   birthDate: string;
   createdAt: string;
   status: 'PENDING_VALIDATION' | 'ACTIVE' | 'REJECTED';
+  rejectedAt: string | null;
+  rejectionReason: ProRejectionReason | null;
+  rejectionDetails: string | null;
   role: Role;
   address: Address;
   professionalProfile: ProfessionalProfile;

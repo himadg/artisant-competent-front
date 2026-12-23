@@ -1,4 +1,12 @@
 {
+  "proRejection": {
+    "reasons": {
+      "MISSING_INFO": "Missing information",
+      "INVALID_INFO": "Incorrect information",
+      "MISSING_DOCUMENT": "Missing document",
+      "INVALID_DOCUMENT": "Incorrect document"
+    }
+  },
   "quote": {
     "title": "Quote",
     "subtitle": "Draw up a clear, detailed and professional quote.",
@@ -3955,11 +3963,33 @@
       "noResults": "No results",
       "searchPlaceholder": "Search…",
       "nav": {
-        "pendingPros": "Pending pros",
         "pros": "Pros",
         "individuals": "Individuals",
         "demands": "Requests",
         "missions": "Missions"
+      },
+      "pros": {
+        "tabs": {
+          "INCOMPLETE": "Incomplete",
+          "PENDING_VALIDATION": "Pending",
+          "ACTIVE": "Approved",
+          "REJECTED": "Rejected"
+        },
+        "rejection": {
+          "title": "Application rejected",
+          "on": "Rejected on",
+          "by": "by {{name}}",
+          "hint": "The professional can correct their profile and resubmit their application: it will then reappear in the “Pending” tab."
+        }
+      },
+      "incomplete": {
+        "missingCount": "{{count}} missing",
+        "missingFields": "Missing information",
+        "reminders": "Automatic reminders",
+        "remindersSent": "Reminders sent",
+        "lastReminder": "Last reminder",
+        "noReminderYet": "No reminder sent yet",
+        "remindersSchedule": "The professional automatically receives a reminder email on day 3, 7, 14 and 30 after signing up, as long as their profile is incomplete."
       },
       "pagination": {
         "previous": "Previous",
@@ -4069,22 +4099,16 @@
       "dayOnCall": "On call",
       "rejectModal": {
         "title": "Reject {{name}}'s application",
-        "warning": "This action cannot be undone: the account, its information and its documents will be deleted. The person will receive an email with the reason and will be able to register again.",
+        "warning": "The account will be marked as rejected: the person will receive an email with the reason, will be able to correct their profile from their dashboard and resubmit their application.",
         "reasonLabel": "Reason for rejection",
         "reasonPlaceholder": "Select a reason",
-        "reasons": {
-          "MISSING_INFO": "Missing information",
-          "INVALID_INFO": "Incorrect information",
-          "MISSING_DOCUMENT": "Missing document",
-          "INVALID_DOCUMENT": "Incorrect document"
-        },
         "detailsLabel": "Details (optional)",
-        "detailsPlaceholder": "E.g. the back of the ID document is unreadable. This text will be included in the email sent.",
+        "detailsPlaceholder": "E.g. the RC Pro certificate is unreadable. This text will be included in the email sent and shown in the professional's dashboard.",
         "cancel": "Cancel",
-        "submit": "Reject and delete the account",
+        "submit": "Reject the application",
         "submitting": "Rejecting…",
-        "success": "Application rejected: the account has been deleted and the rejection email sent.",
-        "mailFailed": "The account has been deleted, but the rejection email could not be sent to {{email}}. Please notify the person manually.",
+        "success": "Application rejected: the rejection email has been sent.",
+        "mailFailed": "The application has been rejected, but the rejection email could not be sent to {{email}}. Please notify the person manually.",
         "error": "The rejection failed. Please try again."
       },
       "userStatus": {
@@ -4239,7 +4263,14 @@
         "pendingTitle": "Profile under review",
         "pendingBody": "Your profile is currently being reviewed by our team. It will be visible to clients once approved.",
         "rejectedTitle": "Registration rejected",
-        "rejectedBody": "Your profile could not be approved. Please check your documents or contact support."
+        "rejectedBody": "Correct or complete your profile, then resubmit your application so that our team can review it again.",
+        "rejectedReason": "Reason:",
+        "resubmit": "Resubmit my application",
+        "resubmitting": "Sending…",
+        "resubmitNeedsComplete": "Your profile must be complete before you can resubmit your application.",
+        "resubmitSuccess": "Your application has been resubmitted and is awaiting approval again.",
+        "resubmitIncomplete": "Your profile is incomplete: complete it before resubmitting your application.",
+        "resubmitError": "Resubmitting your application failed. Please try again."
       },
       "docs": {
         "idFront": "ID card (front)",
