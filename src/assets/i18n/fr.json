@@ -4003,7 +4003,9 @@
           "INCOMPLETE": "Incomplets",
           "PENDING_VALIDATION": "En attente",
           "ACTIVE": "Validés",
-          "REJECTED": "Refusés"
+          "REJECTED": "Refusés",
+          "BANNED": "Bannis",
+          "DELETED": "Supprimés"
         },
         "rejection": {
           "title": "Dossier refusé",
@@ -4038,6 +4040,8 @@
         "client": "Client",
         "author": "Auteur de la demande",
         "recipients": "Destinataires",
+        "publishedOn": "Publiée le",
+        "trade": "Métier",
         "photos": "Photos",
         "viewMission": "Voir la mission"
       },
@@ -4082,6 +4086,7 @@
       "managerPhone": "Téléphone gérant",
       "professionalEmail": "Email professionnel",
       "notProvided": "Non renseigné",
+      "dataDeleted": "Information supprimée",
       "companyAddress": "Adresse de l'entreprise",
       "experience": "Expérience",
       "years": "ans",
@@ -4146,7 +4151,8 @@
         "PENDING_VALIDATION": "En attente",
         "ACTIVE": "Actif",
         "REJECTED": "Refusé",
-        "BANNED": "Banni"
+        "BANNED": "Banni",
+        "DELETED": "Supprimé"
       },
       "banModal": {
         "title": "Bannir {{name}}",
@@ -4167,12 +4173,27 @@
         "mailFailed": "Le compte a été banni, mais l'email n'a pas pu être envoyé à {{email}}. Prévenez la personne manuellement.",
         "error": "Le bannissement a échoué. Veuillez réessayer.",
         "ban": "Bannir",
-        "unban": "Lever le ban",
-        "unbanSuccess": "Ban levé.",
-        "unbanError": "La levée du ban a échoué. Veuillez réessayer.",
+        "unban": "Lever le bannissement",
+        "unbanSuccess": "Bannissement levé.",
+        "unbanError": "La levée du bannissement a échoué. Veuillez réessayer.",
         "bannedNotice": "Ce compte est banni",
         "bannedUntil": "Jusqu'au",
         "bannedPermanent": "Permanent"
+      },
+      "deleteModal": {
+        "title": "Supprimer {{name}}",
+        "warning": "Action irréversible. Les documents personnels (pièce d'identité, RIB) seront supprimés immédiatement. Les devis et PV restent conservés pour l'obligation légale de 10 ans.",
+        "reasonLabel": "Motif",
+        "reasonPlaceholder": "Expliquez la raison de la suppression.",
+        "confirmationLabel": "Pour confirmer, tapez le nom de l'entreprise : {{name}}",
+        "confirmationPlaceholder": "Nom de l'entreprise",
+        "confirmationMismatch": "Le texte saisi ne correspond pas au nom de l'entreprise.",
+        "cancel": "Annuler",
+        "submit": "Supprimer",
+        "submitting": "Suppression en cours…",
+        "success": "Compte supprimé.",
+        "mailFailed": "Le compte a été supprimé, mais l'email n'a pas pu être envoyé à {{email}}. Prévenez la personne manuellement.",
+        "error": "La suppression a échoué. Veuillez réessayer."
       },
       "conflicts": {
         "title": "Litiges",

@@ -1,8 +1,8 @@
 import { MissingProfileField } from './professional-profile';
 import { ProRejectionReason } from './user';
 
-/** Onglets « Validés » / « Refusés » de la page Pros (filtre `status` de `GET /admin/professionals`). */
-export type AdminProfessionalListStatus = 'ACTIVE' | 'REJECTED';
+/** Onglets « Validés » / « Refusés » / « Bannis » / « Supprimés » de la page Pros (filtre `status` de `GET /admin/professionals`). */
+export type AdminProfessionalListStatus = 'ACTIVE' | 'REJECTED' | 'BANNED' | 'DELETED';
 
 export interface AdminProfessionalListItem {
   id: string;

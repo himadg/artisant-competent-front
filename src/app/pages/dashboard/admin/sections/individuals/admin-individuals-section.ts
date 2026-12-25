@@ -20,6 +20,7 @@ const PAGE_SIZE = 20;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, FormsModule, TranslocoModule, LocalizedDatePipe, ListPagination, BanModal],
   templateUrl: './admin-individuals-section.html',
+  styleUrl: './admin-individuals-section.scss',
   styles: [FILL_HEIGHT_HOST_STYLE, LIST_DETAIL_PANES_STYLE],
 })
 export class AdminIndividualsSection implements OnInit {

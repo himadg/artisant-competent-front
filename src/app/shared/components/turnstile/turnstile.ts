@@ -11,6 +11,7 @@ declare const turnstile: {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: '<div class="mt-4" #widgetEl></div>',
+  styleUrl: './turnstile.scss',
 })
 export class TurnstileComponent implements AfterViewInit, OnDestroy {
   readonly siteKey = input.required<string>();

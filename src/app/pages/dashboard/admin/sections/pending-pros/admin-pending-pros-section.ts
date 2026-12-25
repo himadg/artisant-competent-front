@@ -17,6 +17,7 @@ import { LIST_DETAIL_PANES_STYLE } from '../../shared/list-detail-panes.style';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, TranslocoModule, DocModal, ProDetailView, RejectProModal],
   templateUrl: './admin-pending-pros-section.html',
+  styleUrl: './admin-pending-pros-section.scss',
   styles: [FILL_HEIGHT_HOST_STYLE, LIST_DETAIL_PANES_STYLE],
 })
 export class AdminPendingProsSection implements OnInit {

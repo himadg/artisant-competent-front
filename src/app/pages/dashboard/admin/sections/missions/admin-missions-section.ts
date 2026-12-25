@@ -25,6 +25,7 @@ type AdminMissionTab = (typeof ADMIN_MISSION_TABS)[number];
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, FormsModule, TranslocoModule, LocalizedDatePipe, DocModal, ListPagination],
   templateUrl: './admin-missions-section.html',
+  styleUrl: './admin-missions-section.scss',
   styles: [FILL_HEIGHT_HOST_STYLE, LIST_DETAIL_PANES_STYLE],
   schemas: [CUSTOM_ELEMENTS_SCHEMA]
 })

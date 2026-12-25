@@ -65,6 +65,7 @@ const mediatorAllOrNone: ValidatorFn = (g: AbstractControl): ValidationErrors | 
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [DatePipe, FormsModule, ReactiveFormsModule, TranslocoModule, AddressFields],
   templateUrl: './professional-profile-home.html',
+  styleUrl: './professional-profile-home.scss',
 })
 export class ProfessionalProfileHome implements OnInit {
   private readonly state = inject(ProfessionalDashboardStateService);

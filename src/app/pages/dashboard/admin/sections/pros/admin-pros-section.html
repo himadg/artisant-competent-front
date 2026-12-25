@@ -51,6 +51,13 @@
 
             <admin-pro-detail-view [user]="user" (openDocument)="modalDocument.set($event)" />
 
+            @if (user.status === 'DELETED') {
+                <section class="p-4 mt-6 bg-gray-100 rounded-lg border border-gray-300">
+                    <p class="text-sm font-medium text-gray-800">{{ 'dashboard.admin.userStatus.DELETED' | transloco }}</p>
+                    <p class="mt-1 text-sm text-gray-700">{{ user.deletionReason }}</p>
+                </section>
+            }
+
             @if (user.status === 'REJECTED') {
                 <section class="p-4 mt-6 bg-red-50 rounded-lg border border-red-200 text-sm text-red-800">
                     <p class="font-medium">{{ 'dashboard.admin.pros.rejection.title' | transloco }}</p>
@@ -69,25 +76,36 @@
             }
 
             @if (user.status === 'ACTIVE' || user.status === 'BANNED') {
-            <section class="pt-6 mt-6 border-t">
-                @if (user.status === 'BANNED') {
-                    <div class="p-4 bg-red-50 rounded-lg border border-red-200">
-                        <p class="text-sm font-medium text-red-800">{{ 'dashboard.admin.banModal.bannedNotice' | transloco }}</p>
-                        <p class="mt-1 text-sm text-red-700">{{ user.banReason }}</p>
-                        <p class="mt-1 text-xs text-red-600">
-                            {{ (user.bannedUntil ? 'dashboard.admin.banModal.bannedUntil' : 'dashboard.admin.banModal.bannedPermanent') | transloco }}
-                            @if (user.bannedUntil) { {{ user.bannedUntil | localizedDate:'full' }} }
-                        </p>
-                        <button type="button" class="px-4 py-2 mt-3 text-sm font-medium text-white bg-gray-900 rounded-lg transition-colors hover:bg-gray-800" (click)="unbanUser(user.id)">
-                            {{ 'dashboard.admin.banModal.unban' | transloco }}
-                        </button>
-                    </div>
-                } @else if (user.status === 'ACTIVE') {
-                    <button type="button" class="px-4 py-2 text-sm font-medium text-red-700 bg-red-100 rounded-lg transition-colors hover:bg-red-200" (click)="openBanModal(user)">
-                        {{ 'dashboard.admin.banModal.ban' | transloco }}
-                    </button>
-                }
-            </section>
+                <section class="pt-6 mt-6 border-t">
+                    @if (user.status === 'BANNED') {
+                        <div class="p-4 bg-red-50 rounded-lg border border-red-200">
+                            <p class="text-sm font-medium text-red-800">{{ 'dashboard.admin.banModal.bannedNotice' | transloco }}</p>
+                            <p class="mt-1 text-sm text-red-700">{{ user.banReason }}</p>
+                            <p class="mt-1 text-xs text-red-600">
+                                {{ (user.bannedUntil ? 'dashboard.admin.banModal.bannedUntil' : 'dashboard.admin.banModal.bannedPermanent') | transloco }}
+                                @if (user.bannedUntil) { {{ user.bannedUntil | localizedDate:'full' }} }
+                            </p>
+                            <button type="button" class="px-4 py-2 mt-3 text-sm font-medium text-white bg-gray-900 rounded-lg transition-colors hover:bg-gray-800" (click)="unbanUser(user.id)">
+                                {{ 'dashboard.admin.banModal.unban' | transloco }}
+                            </button>
+                        </div>
+                        <div class="pt-6 mt-6 border-t">
+                            <button type="button" class="px-4 py-2 text-sm font-medium text-white bg-red-700 rounded-lg transition-colors hover:bg-red-800" (click)="openDeleteModal(user)">
+                                {{ 'dashboard.admin.deleteModal.submit' | transloco }}
+                            </button>
+                        </div>
+                    } @else if (user.status === 'ACTIVE') {
+                        <div class="space-x-4">
+                            <button type="button" class="px-4 py-2 text-sm font-medium text-red-700 bg-red-100 rounded-lg transition-colors hover:bg-red-200" (click)="openBanModal(user)">
+                                {{ 'dashboard.admin.banModal.ban' | transloco }}
+                            </button>
+
+                            <button type="button" class="px-4 py-2 text-sm font-medium text-white bg-red-700 rounded-lg transition-colors hover:bg-red-800" (click)="openDeleteModal(user)">
+                                {{ 'dashboard.admin.deleteModal.submit' | transloco }}
+                            </button>
+                        </div>
+                    }
+                </section>
             }
         } @else {
             <div class="flex flex-col justify-center items-center space-y-4 h-full text-gray-400">
@@ -107,4 +125,8 @@
 
 @if (banTarget(); as target) {
     <ban-modal [displayName]="target.displayName" [submitting]="banning()" (cancelled)="cancelBan()" (confirmed)="confirmBan($event)" />
+}
+
+@if (deleteTarget(); as target) {
+    <delete-pro-modal [companyName]="target.companyName" [submitting]="deleting()" (cancelled)="cancelDelete()" (confirmed)="confirmDelete($event)" />
 }

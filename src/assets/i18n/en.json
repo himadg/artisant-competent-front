@@ -3973,7 +3973,9 @@
           "INCOMPLETE": "Incomplete",
           "PENDING_VALIDATION": "Pending",
           "ACTIVE": "Approved",
-          "REJECTED": "Rejected"
+          "REJECTED": "Rejected",
+          "BANNED": "Banned",
+          "DELETED": "Deleted"
         },
         "rejection": {
           "title": "Application rejected",
@@ -4008,6 +4010,8 @@
         "client": "Client",
         "author": "Request author",
         "recipients": "Recipients",
+        "publishedOn": "Published on",
+        "trade": "Trade",
         "photos": "Photos",
         "viewMission": "View mission"
       },
@@ -4052,6 +4056,7 @@
       "managerPhone": "Manager phone",
       "professionalEmail": "Professional email",
       "notProvided": "Not provided",
+      "dataDeleted": "Information deleted",
       "companyAddress": "Company address",
       "experience": "Experience",
       "years": "years",
@@ -4116,7 +4121,8 @@
         "PENDING_VALIDATION": "Pending",
         "ACTIVE": "Active",
         "REJECTED": "Rejected",
-        "BANNED": "Banned"
+        "BANNED": "Banned",
+        "DELETED": "Deleted"
       },
       "banModal": {
         "title": "Ban {{name}}",
@@ -4143,6 +4149,21 @@
         "bannedNotice": "This account is banned",
         "bannedUntil": "Until",
         "bannedPermanent": "Permanent"
+      },
+      "deleteModal": {
+        "title": "Delete {{name}}",
+        "warning": "This action is irreversible. Personal documents (ID, bank details) will be deleted immediately. Quotes and completion reports are kept for the 10-year legal retention period.",
+        "reasonLabel": "Reason",
+        "reasonPlaceholder": "Explain the reason for the deletion.",
+        "confirmationLabel": "To confirm, type the company name: {{name}}",
+        "confirmationPlaceholder": "Company name",
+        "confirmationMismatch": "The text entered does not match the company name.",
+        "cancel": "Cancel",
+        "submit": "Delete",
+        "submitting": "Deleting…",
+        "success": "Account deleted.",
+        "mailFailed": "The account was deleted, but the email could not be sent to {{email}}. Notify the person manually.",
+        "error": "Deletion failed. Please try again."
       },
       "conflicts": {
         "title": "Disputes",

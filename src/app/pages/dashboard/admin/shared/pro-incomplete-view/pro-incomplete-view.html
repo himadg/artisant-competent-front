@@ -15,7 +15,9 @@
             </div>
             <div>
                 <dt class="text-gray-500">{{ 'dashboard.admin.managerPhone' | transloco }}</dt>
-                <dd class="font-medium text-gray-900">{{ p.phone || ('dashboard.admin.notProvided' | transloco) }}</dd>
+                <dd class="font-medium text-gray-900">
+                    @if (p.phone) { {{ p.phone }} } @else { <span class="italic text-gray-400">{{ 'dashboard.admin.notProvided' | transloco }}</span> }
+                </dd>
             </div>
         </dl>
     </section>
@@ -25,7 +27,9 @@
         <dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
             <div>
                 <dt class="text-gray-500">{{ 'dashboard.admin.companyName' | transloco }}</dt>
-                <dd class="font-medium text-gray-900">{{ p.companyName || ('dashboard.admin.notProvided' | transloco) }}</dd>
+                <dd class="font-medium text-gray-900">
+                    @if (p.companyName) { {{ p.companyName }} } @else { <span class="italic text-gray-400">{{ 'dashboard.admin.notProvided' | transloco }}</span> }
+                </dd>
             </div>
             <div>
                 <dt class="text-gray-500">{{ 'dashboard.admin.trades' | transloco }}</dt>

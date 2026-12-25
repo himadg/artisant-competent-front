@@ -12,6 +12,7 @@ import { PreviewDocument } from '../../../../../shared/interfaces/preview-docume
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, TranslocoModule, LocalizedDatePipe],
   templateUrl: './pro-detail-view.html',
+  styleUrl: './pro-detail-view.scss',
 })
 export class ProDetailView {
   /** La pièce d'identité n'est plus demandée aux prestataires : on ne l'affiche plus. */
