@@ -310,7 +310,7 @@
                         @for (doc of diplomas(); track doc.id) {
                             <li class="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm">
                                 <span>
-                                    <strong>{{ doc.documentName }}</strong>
+                                    <strong><diploma-label [diploma]="doc" /></strong>
                                     · {{ 'dashboard.pro.expiresOn' | transloco }} {{ doc.expiryDate | date: 'dd/MM/yyyy' }}
                                 </span>
                                 <span class="flex gap-3">
@@ -322,26 +322,35 @@
                     </ul>
                 }
 
-                <fieldset class="space-y-2 rounded-lg border p-3">
-                    <legend class="px-1 text-sm font-medium">{{ 'dashboard.profileHome.documents.rcPro' | transloco }} *</legend>
-                    <p class="text-xs opacity-70">{{ 'dashboard.profileHome.documents.rcProHint' | transloco }}</p>
-                    <label class="flex flex-col gap-1 text-sm">{{ 'dashboard.profileHome.documents.expiry' | transloco }}
-                        <input type="date" name="rcExpiry" [(ngModel)]="rcPro.expiry" class="w-full min-w-0 rounded border px-3 py-2" />
-                    </label>
-                    <input #rcInput type="file" id="rcpro-input" accept="application/pdf,image/jpeg,image/png,image/webp" (change)="onDocSelected($event, rcPro)" class="text-sm" />
-                    <button type="button" id="save-rcpro" class="rounded-lg border px-3 py-2 text-sm disabled:opacity-60" [disabled]="savingDoc()" (click)="saveDocument('rcPro', rcInput)">
+                <fieldset class="flex flex-col space-y-2 rounded-lg border p-3">
+                    <legend class="px-1 text-sm font-medium">{{ 'dashboard.profileHome.documents.insurance' | transloco }} *</legend>
+                    <p class="text-xs opacity-70">{{ 'dashboard.profileHome.documents.insuranceHint' | transloco }}</p>
+                    <div class="grid gap-2 sm:grid-cols-2">
+                        <label class="flex flex-col gap-1 text-sm">{{ 'dashboard.profileHome.documents.insuranceType' | transloco }}
+                            <select name="insuranceType" [(ngModel)]="insurance.type" class="w-full h-full min-w-0 rounded border px-3 py-2">
+                                <option value="">--</option>
+                                <option value="RC_PRO">{{ 'dashboard.profileHome.documents.types.RC_PRO' | transloco }}</option>
+                                <option value="DECENNIAL">{{ 'dashboard.profileHome.documents.types.DECENNIAL' | transloco }}</option>
+                            </select>
+                        </label>
+                        <label class="flex flex-col gap-1 text-sm">{{ 'dashboard.profileHome.documents.expiry' | transloco }}
+                            <input type="date" name="insuranceExpiry" [(ngModel)]="insurance.expiry" class="w-full min-w-0 rounded border px-3 py-2" />
+                        </label>
+                    </div>
+                    <input #insuranceInput type="file" id="insurance-input" accept="application/pdf,image/jpeg,image/png,image/webp" (change)="onDocSelected($event, insurance)" class="text-sm" />
+                    <button type="button" id="save-insurance" class="w-fit rounded-lg border px-3 py-2 text-sm disabled:opacity-60" [disabled]="savingDoc()" (click)="saveDocument('insurance', insuranceInput)">
                         {{ 'dashboard.profileHome.company.sendDocument' | transloco }}
                     </button>
                 </fieldset>
 
-                <fieldset class="space-y-2 rounded-lg border p-3">
+                <fieldset class="flex flex-col space-y-2 rounded-lg border p-3">
                     <legend class="px-1 text-sm font-medium">{{ 'dashboard.profileHome.documents.other' | transloco }}</legend>
                     <div class="grid gap-2 sm:grid-cols-2">
                         <input name="otherName" [(ngModel)]="other.name" class="w-full min-w-0 rounded border px-3 py-2" placeholder="{{ 'dashboard.profileHome.company.documentName' | transloco }}" />
                         <input type="date" name="otherExpiry" [(ngModel)]="other.expiry" class="w-full min-w-0 rounded border px-3 py-2" />
                     </div>
                     <input #otherInput type="file" id="other-input" accept="application/pdf,image/jpeg,image/png,image/webp" (change)="onDocSelected($event, other)" class="text-sm" />
-                    <button type="button" id="save-other" class="rounded-lg border px-3 py-2 text-sm disabled:opacity-60" [disabled]="savingDoc()" (click)="saveDocument('other', otherInput)">
+                    <button type="button" id="save-other" class="w-fit rounded-lg border px-3 py-2 text-sm disabled:opacity-60" [disabled]="savingDoc()" (click)="saveDocument('other', otherInput)">
                         {{ 'dashboard.profileHome.company.sendDocument' | transloco }}
                     </button>
                 </fieldset>

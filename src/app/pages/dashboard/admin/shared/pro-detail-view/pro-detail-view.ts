@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, input, output } from '@angular/core
 import { CommonModule } from '@angular/common';
 import { TranslocoModule } from '@jsverse/transloco';
 import { LocalizedDatePipe } from '../../../../../shared/pipes/localized-date.pipe';
+import { DiplomaLabel } from '../../../../../shared/components/diploma-label/diploma-label';
 import { PreviewDocument } from '../../../../../shared/interfaces/preview-document';
 
 // Forme renvoyée par AdminApiService.getUserDetails — réutilisée telle quelle pour pending-pros
@@ -10,7 +11,7 @@ import { PreviewDocument } from '../../../../../shared/interfaces/preview-docume
   selector: 'admin-pro-detail-view',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [CommonModule, TranslocoModule, LocalizedDatePipe],
+  imports: [CommonModule, TranslocoModule, LocalizedDatePipe, DiplomaLabel],
   templateUrl: './pro-detail-view.html',
   styleUrl: './pro-detail-view.scss',
 })

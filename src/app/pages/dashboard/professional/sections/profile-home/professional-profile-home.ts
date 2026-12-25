@@ -8,7 +8,7 @@ import { firstValueFrom } from 'rxjs';
 import { FlashMessageService } from '../../../../../core/services/flash-message.service';
 import { SiretService } from '../../../../../core/services/siret.service';
 import { ProfessionalStatus, UserApiService } from '../../../../../core/services/user-api.service';
-import { MissingProfileField } from '../../../../../shared/interfaces/professional-profile';
+import { InsuranceType, MissingProfileField } from '../../../../../shared/interfaces/professional-profile';
 import { formatFirstName, formatLastName, normalizeName, normalizePhone } from '../../../../../core/utils/common-utils';
 import { NAME_REGEXP, SIRET_REGEXP } from '../../../../../core/utils/regexp';
 import {
@@ -27,6 +27,7 @@ import {
 } from '../../../../../core/utils/validators';
 import { ALLOWED_DOCUMENT_TYPES, ALLOWED_IMAGE_TYPES, isFileTypeAllowed } from '../../../../../core/utils/file-types';
 import { AddressFields, addressGroupControls } from '../../../../../shared/components/address-fields/address-fields';
+import { DiplomaLabel } from '../../../../../shared/components/diploma-label/diploma-label';
 import { ProfessionalDashboardStateService, ProTab } from '../../professional-dashboard-state.service';
 
 const WEEK_DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const;
@@ -54,16 +55,16 @@ const mediatorAllOrNone: ValidatorFn = (g: AbstractControl): ValidationErrors | 
   return values.some(Boolean) && !values.every(Boolean) ? { mediatorIncomplete: true } : null;
 };
 
-/**
- * Contenu de « Infos personnelles » : les onglets Données personnelles, Entreprise, Documents et Avis
- * (affichés par le shell). Données personnelles et Entreprise sont chacun un seul formulaire validé,
- * enregistré d'un seul coup par le bouton « Enregistrer » en bas de l'onglet.
- */
+const DOCUMENT_ERROR_KEYS: Record<string, string> = {
+  INSURANCE_EXPIRED: 'dashboard.profileHome.errors.insuranceExpired',
+  DUPLICATE_INSURANCE: 'dashboard.profileHome.errors.duplicateInsurance',
+};
+
 @Component({
   selector: 'professional-profile-home',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, FormsModule, ReactiveFormsModule, TranslocoModule, AddressFields],
+  imports: [DatePipe, FormsModule, ReactiveFormsModule, TranslocoModule, AddressFields, DiplomaLabel],
   templateUrl: './professional-profile-home.html',
   styleUrl: './professional-profile-home.scss',
 })
@@ -174,8 +175,7 @@ export class ProfessionalProfileHome implements OnInit {
   readonly hoursTouched = signal(false);
   readonly descriptionLength = signal(0);
   supplierInput = '';
-  /** Deux envois distincts : l'attestation RC Pro (obligatoire) et les documents facultatifs. */
-  readonly rcPro = { name: '', expiry: '', file: null as File | null };
+  readonly insurance = { type: '' as InsuranceType | '', name: '', expiry: '', file: null as File | null };
   readonly other = { name: '', expiry: '', file: null as File | null };
   readonly savingDoc = signal(false);
 
@@ -443,8 +443,8 @@ export class ProfessionalProfileHome implements OnInit {
     if (matched) {
       errorSignal.set('dashboard.profileHome.fieldErrors.formInvalid');
       this.scrollToFirstError();
-    } else if (code === 'RC_PRO_EXPIRED') {
-      errorSignal.set('dashboard.profileHome.errors.rcProExpired');
+    } else if (code === 'INSURANCE_EXPIRED') {
+      errorSignal.set('dashboard.profileHome.errors.insuranceExpired');
     } else {
       this.flash.set({ type: 'error', key: 'dashboard.profileHome.errors.generic' });
     }
@@ -651,7 +651,7 @@ export class ProfessionalProfileHome implements OnInit {
     return (this.data() as any)?.professionalProfile?.logoUrl ?? null;
   }
 
-  diplomas(): { id: string; documentName: string; expiryDate: string; url: string | null; isRcPro?: boolean }[] {
+  diplomas(): { id: string; documentName: string; expiryDate: string; url: string | null; isRcPro?: boolean; isDecennial?: boolean }[] {
     return (this.data() as any)?.professionalProfile?.diplomas ?? [];
   }
 
@@ -668,11 +668,18 @@ export class ProfessionalProfileHome implements OnInit {
     target.file = file;
   }
 
-  async saveDocument(kind: 'rcPro' | 'other', input: HTMLInputElement): Promise<void> {
+  async saveDocument(kind: 'insurance' | 'other', input: HTMLInputElement): Promise<void> {
+    if (this.savingDoc()) return;
+
     const d = this.data();
-    const doc = kind === 'rcPro' ? this.rcPro : this.other;
-    const name = kind === 'rcPro' ? 'Attestation RC Pro' : doc.name.trim();
-    if (!d || !doc.file || !name || !doc.expiry) {
+    const isInsurance = kind === 'insurance';
+    const doc = isInsurance ? this.insurance : this.other;
+    if (isInsurance && !this.insurance.type) {
+      this.companyError.set('dashboard.profileHome.errors.insuranceType');
+      return;
+    }
+    const name = isInsurance ? '' : doc.name.trim();
+    if (!d || !doc.file || (!isInsurance && !name) || !doc.expiry) {
       this.companyError.set('dashboard.profileHome.errors.document');
       return;
     }
@@ -683,20 +690,30 @@ export class ProfessionalProfileHome implements OnInit {
     this.companyError.set(null);
     const form = new FormData();
     form.append('diplomas', doc.file);
-    form.append('diplomasMeta', JSON.stringify([{ documentName: name, expiryDate: doc.expiry, isRcPro: kind === 'rcPro' }]));
+    form.append(
+      'diplomasMeta',
+      JSON.stringify([
+        {
+          documentName: name,
+          expiryDate: doc.expiry,
+          isRcPro: isInsurance && this.insurance.type === 'RC_PRO',
+          isDecennial: isInsurance && this.insurance.type === 'DECENNIAL',
+        },
+      ]),
+    );
     this.savingDoc.set(true);
     try {
       await firstValueFrom(this.userApi.saveProfessionalFiles(d.id, form));
       doc.file = null;
       doc.name = '';
       doc.expiry = '';
+      if (isInsurance) this.insurance.type = '';
       input.value = '';
       this.flash.set({ type: 'success', key: 'dashboard.profileHome.saved' });
       this.state.reload();
       this.refreshStatus();
     } catch (err) {
-      const expired = (err as { error?: { code?: string } })?.error?.code === 'RC_PRO_EXPIRED';
-      this.companyError.set(expired ? 'dashboard.profileHome.errors.rcProExpired' : 'dashboard.profileHome.errors.document');
+      this.companyError.set(DOCUMENT_ERROR_KEYS[(err as { error?: { code?: string } })?.error?.code ?? ''] ?? 'dashboard.profileHome.errors.document');
     } finally {
       this.savingDoc.set(false);
     }

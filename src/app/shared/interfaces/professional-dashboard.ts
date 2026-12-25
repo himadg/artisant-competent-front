@@ -22,7 +22,7 @@ export interface ProfessionalProfile {
   idFrontUrl: string | null;
   idBackKey: string;
   idBackUrl: string | null;
-  diplomas: { id: string; documentName: string; expiryDate: string; fileKey: string; url: string | null }[];
+  diplomas: { id: string; documentName: string; expiryDate: string; fileKey: string; url: string | null; isRcPro: boolean; isDecennial: boolean }[];
   // RIB désactivé (plus demandé aux pros)
   // ribKey: string;
   // ribUrl: string | null;
