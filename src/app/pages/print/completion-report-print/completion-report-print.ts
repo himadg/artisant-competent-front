@@ -15,6 +15,7 @@ import { CompletionReportPreview } from '../../../shared/components/completion-r
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CompletionReportPreview],
   templateUrl: './completion-report-print.html',
+  styleUrl: './completion-report-print.scss',
 })
 export class CompletionReportPrintPage implements OnInit {
   private readonly route = inject(ActivatedRoute);

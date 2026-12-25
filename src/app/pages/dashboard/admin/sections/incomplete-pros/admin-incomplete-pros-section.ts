@@ -16,6 +16,7 @@ const PAGE_SIZE = 20;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, TranslocoModule, ProIncompleteView, ListPagination],
   templateUrl: './admin-incomplete-pros-section.html',
+  styleUrl: './admin-incomplete-pros-section.scss',
   styles: [FILL_HEIGHT_HOST_STYLE, LIST_DETAIL_PANES_STYLE],
 })
 export class AdminIncompleteProsSection implements OnInit {

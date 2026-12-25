@@ -19,6 +19,7 @@ import { LIST_DETAIL_PANES_STYLE } from '../../shared/list-detail-panes.style';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, RouterModule, TranslocoModule, LocalizedDatePipe, DocModal, ConflictConversationView],
   templateUrl: './admin-conflicts-section.html',
+  styleUrl: './admin-conflicts-section.scss',
   styles: [FILL_HEIGHT_HOST_STYLE, LIST_DETAIL_PANES_STYLE],
 })
 export class AdminConflictsSection implements OnInit {

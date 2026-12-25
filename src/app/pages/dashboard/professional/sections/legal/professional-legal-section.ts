@@ -7,5 +7,6 @@ import { LegalModal } from '../../../../../shared/components/legal-modal/legal-m
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [LegalModal],
   templateUrl: './professional-legal-section.html',
+  styleUrl: './professional-legal-section.scss',
 })
 export class ProfessionalLegalSection {}

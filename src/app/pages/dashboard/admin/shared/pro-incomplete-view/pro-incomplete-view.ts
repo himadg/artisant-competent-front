@@ -12,6 +12,7 @@ const MAX_PROFILE_REMINDERS = 4;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslocoModule, LocalizedDatePipe],
   templateUrl: './pro-incomplete-view.html',
+  styleUrl: './pro-incomplete-view.scss',
 })
 export class ProIncompleteView {
   readonly maxReminders = MAX_PROFILE_REMINDERS;

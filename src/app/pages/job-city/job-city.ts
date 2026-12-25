@@ -5,7 +5,8 @@ import { Subscription } from 'rxjs';
 @Component({
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: ''
+  template: '',
+  styleUrl: './job-city.scss',
 })
 export class JobCityPage implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);

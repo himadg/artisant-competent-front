@@ -40,6 +40,7 @@ export function toPreRegistrationError(err: { status?: number; error?: { code?: 
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, TranslocoModule, TurnstileComponent, LegalModal, RouterLink],
   templateUrl: './professional-short.html',
+  styleUrl: './professional-short.scss',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class RegisterProfessionalShort implements OnDestroy {

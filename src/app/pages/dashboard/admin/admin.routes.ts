@@ -34,6 +34,18 @@ export const adminDashboardRoutes: Routes = [
             data: { status: 'REJECTED' },
             loadComponent: () => import('./sections/pros/admin-pros-section').then((m) => m.AdminProsSection),
           },
+          {
+            path: 'banned',
+            title: 'dashboard.admin.pros.tabs.BANNED',
+            data: { status: 'BANNED' },
+            loadComponent: () => import('./sections/pros/admin-pros-section').then((m) => m.AdminProsSection),
+          },
+          {
+            path: 'deleted',
+            title: 'dashboard.admin.pros.tabs.DELETED',
+            data: { status: 'DELETED' },
+            loadComponent: () => import('./sections/pros/admin-pros-section').then((m) => m.AdminProsSection),
+          },
         ],
       },
       {

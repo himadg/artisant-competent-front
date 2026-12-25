@@ -12,6 +12,7 @@ const BAN_REASON_MAX_LENGTH = 1000;
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [ReactiveFormsModule, TranslocoModule],
   templateUrl: './ban-modal.html',
+  styleUrl: './ban-modal.scss',
 })
 export class BanModal {
   readonly displayName = input.required<string>();
