@@ -3890,7 +3890,9 @@
         "document": "Add the file and its expiry date (and a name for other documents).",
         "identity": "First name, last name, email and phone are required.",
         "documentExpired": "This expiry date has already passed.",
-        "rcProExpired": "This liability certificate has expired."
+        "insuranceExpired": "This insurance certificate has expired.",
+        "duplicateInsurance": "You have already uploaded a certificate of this type with the same expiry date. Delete it first if you want to replace it.",
+        "insuranceType": "Choose the insurance type (RC Pro or décennale)."
       },
       "missing": {
         "photo": "photo",
@@ -3904,15 +3906,20 @@
         "description": "description",
         "trade": "trade",
         "openingHours": "opening hours",
-        "document": "liability certificate"
+        "document": "RC Pro or ten-year insurance certificate"
       },
       "locked": "This section will be available once your account is validated.",
       "professionalEmail": "Professional email",
       "documents": {
-        "rcPro": "Professional liability certificate",
-        "rcProHint": "Required. Enter its expiry date.",
+        "insurance": "Professional liability (RC Pro) or ten-year (décennale) insurance",
+        "insuranceHint": "Required: either one is enough. Enter its expiry date.",
+        "insuranceType": "Insurance type",
+        "types": {
+          "RC_PRO": "Professional liability certificate (RC Pro)",
+          "DECENNIAL": "Ten-year insurance certificate (décennale)"
+        },
         "expiry": "Expiry date",
-        "other": "Other documents (ten-year insurance, diplomas) — optional",
+        "other": "Other documents (diplomas…) — optional",
         "view": "View",
         "delete": "Delete",
         "confirmDelete": "Delete this document?",

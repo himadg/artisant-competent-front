@@ -3920,7 +3920,9 @@
         "document": "Ajoutez le fichier et sa date de fin de validité (et un nom pour les autres documents).",
         "identity": "Prénom, nom, email et téléphone sont obligatoires.",
         "documentExpired": "Cette date de fin de validité est déjà passée.",
-        "rcProExpired": "Cette attestation RC Pro est expirée."
+        "insuranceExpired": "Cette attestation d'assurance est expirée.",
+        "duplicateInsurance": "Vous avez déjà envoyé une attestation de ce type avec la même date de fin de validité. Supprimez-la d'abord si vous souhaitez la remplacer.",
+        "insuranceType": "Choisissez le type d'assurance (RC Pro ou décennale)."
       },
       "missing": {
         "photo": "photo",
@@ -3934,15 +3936,20 @@
         "description": "description",
         "trade": "métier",
         "openingHours": "horaires",
-        "document": "attestation RC Pro"
+        "document": "attestation RC Pro ou décennale"
       },
       "locked": "Cette rubrique sera disponible une fois votre compte validé.",
       "professionalEmail": "Email professionnel",
       "documents": {
-        "rcPro": "Attestation RC Pro",
-        "rcProHint": "Obligatoire. Indiquez sa date de fin de validité.",
+        "insurance": "Assurance RC Pro ou Décennale",
+        "insuranceHint": "Obligatoire : l'une des deux suffit. Indiquez sa date de fin de validité.",
+        "insuranceType": "Type d'assurance",
+        "types": {
+          "RC_PRO": "Attestation RC Pro",
+          "DECENNIAL": "Attestation décennale"
+        },
         "expiry": "Date de fin de validité",
-        "other": "Autres documents (décennale, diplômes) — facultatif",
+        "other": "Autres documents (diplômes…) — facultatif",
         "view": "Voir",
         "delete": "Supprimer",
         "confirmDelete": "Supprimer ce document ?",
