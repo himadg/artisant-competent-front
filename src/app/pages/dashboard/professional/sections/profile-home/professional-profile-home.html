@@ -1,10 +1,13 @@
 @if (data(); as d) {
-    <div class="mx-auto w-full max-w-3xl space-y-4 px-2 pb-10">
+    <div class="mx-auto w-full max-w-3xl space-y-4 px-2">
         @if (d.status === 'REJECTED') {
             <section class="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800" role="alert">
                 <p class="font-semibold">{{ 'dashboard.pro.status.rejectedTitle' | transloco }}</p>
                 @if (d.rejectionReason) {
-                    <p class="mt-1">{{ 'dashboard.pro.status.rejectedReason' | transloco }} <strong>{{ 'proRejection.reasons.' + d.rejectionReason | transloco }}</strong></p>
+                    <p class="mt-1">
+                        {{ 'dashboard.pro.status.rejectedReason' | transloco }}
+                        <strong>{{ 'proRejection.reasons.' + d.rejectionReason | transloco }}</strong>
+                    </p>
                 }
                 @if (d.rejectionDetails) {
                     <p class="mt-1 whitespace-pre-wrap">{{ d.rejectionDetails }}</p>
@@ -16,7 +19,10 @@
                     [disabled]="!profileComplete() || resubmitting()"
                     (click)="resubmit()"
                 >
-                    {{ (resubmitting() ? 'dashboard.pro.status.resubmitting' : 'dashboard.pro.status.resubmit') | transloco }}
+                    {{
+                        (resubmitting() ? 'dashboard.pro.status.resubmitting' : 'dashboard.pro.status.resubmit')
+                            | transloco
+                    }}
                 </button>
                 @if (!profileComplete()) {
                     <p class="mt-2 text-xs">{{ 'dashboard.pro.status.resubmitNeedsComplete' | transloco }}</p>
@@ -34,14 +40,19 @@
         @if (status(); as s) {
             <!-- La validation et les paiements sont déjà signalés en haut de page : on ne liste ici que le profil. -->
             @if (!s.profileComplete) {
-                <section class="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm" data-test="visibility-banner">
+                <section
+                    class="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm"
+                    data-test="visibility-banner"
+                >
                     <p class="font-semibold">{{ 'dashboard.profileHome.banner.title' | transloco }}</p>
                     <ul class="mt-2 list-disc space-y-1 pl-5">
                         <li>
                             {{ 'dashboard.profileHome.banner.profile' | transloco }}
                             <span class="opacity-70">
                                 ({{ 'dashboard.profileHome.banner.missing' | transloco }}
-                                @for (f of s.missingFields; track f; let last = $last) { {{ 'dashboard.profileHome.missing.' + f | transloco }}{{ last ? '' : ', ' }} }
+                                @for (f of s.missingFields; track f; let last = $last) {
+                                    {{ 'dashboard.profileHome.missing.' + f | transloco }}{{ last ? '' : ', ' }}
+                                }
                                 )
                             </span>
                         </li>
@@ -50,65 +61,180 @@
             }
         }
 
+        @if (tab() === 'personal' || tab() === 'company') {
+            <section class="flex flex-col items-center gap-2 text-center" data-test="profile-help">
+                <p class="text-sm font-bold">{{ 'professional.requiredFieldsNotice' | transloco }}</p>
+                <button
+                    type="button"
+                    class="flex items-center rounded-lg bg-grad-water-green px-4 py-2 text-sm text-[var(--primary-beige)] hover:opacity-80"
+                    (click)="helpImages.set(GOOD_PRACTICES_IMAGES)"
+                >
+                    <iconify-icon icon="lucide:clipboard-check" class="mr-1"></iconify-icon>
+                    {{ 'professional.goodPracticesBtn' | transloco }}
+                </button>
+                <button
+                    type="button"
+                    class="flex items-center text-sm underline text-[var(--secondary-water-green)] hover:opacity-80"
+                    (click)="goodPracticesVideoOpen.set(true)"
+                >
+                    <iconify-icon icon="lucide:play-circle" class="mr-1"></iconify-icon>
+                    {{ 'professional.goodPracticesVideoBtn' | transloco }}
+                </button>
+            </section>
+        }
+
         @if (tab() === 'personal') {
-            <form [formGroup]="personalForm" (ngSubmit)="savePersonal()" novalidate class="space-y-4" aria-labelledby="tab-personal">
+            <form
+                [formGroup]="personalForm"
+                (ngSubmit)="savePersonal()"
+                novalidate
+                class="space-y-4"
+                aria-labelledby="tab-personal"
+            >
                 <div class="flex items-center gap-4">
-                    <div class="h-24 w-24 shrink-0 overflow-hidden rounded-full border bg-white/50 flex items-center justify-center text-xs text-center">
+                    <div
+                        class="h-24 w-24 shrink-0 overflow-hidden rounded-full border bg-white/50 flex items-center justify-center text-xs text-center"
+                    >
                         @if (photoUrl(); as url) {
                             <img [src]="url" alt="" class="h-full w-full object-cover" />
                         } @else {
                             <span class="px-2 opacity-60">{{ 'dashboard.profileHome.noPhoto' | transloco }}</span>
                         }
                     </div>
-                    <label class="cursor-pointer rounded-lg border px-3 py-2 text-sm" [class.opacity-50]="uploadingPhoto()">
-                        {{ (photoUrl() ? 'dashboard.profileHome.changePhoto' : 'dashboard.profileHome.addPhoto') | transloco }} *
-                        <input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" id="photo-input" [disabled]="uploadingPhoto()" (change)="onPhotoSelected($event)" />
+                    <label
+                        class="cursor-pointer rounded-lg border px-3 py-2 text-sm"
+                        [class.opacity-50]="uploadingPhoto()"
+                    >
+                        {{
+                            (photoUrl() ? 'dashboard.profileHome.changePhoto' : 'dashboard.profileHome.addPhoto')
+                                | transloco
+                        }}
+                        *
+                        <input
+                            type="file"
+                            accept="image/jpeg,image/png,image/webp"
+                            class="sr-only"
+                            id="photo-input"
+                            [disabled]="uploadingPhoto()"
+                            (change)="onPhotoSelected($event)"
+                        />
                     </label>
                 </div>
 
                 <div class="grid gap-3 sm:grid-cols-2">
-                    <label class="flex flex-col gap-1 text-sm">{{ 'register.fields.firstName' | transloco }} *
-                        <input type="text" formControlName="firstName" autocomplete="given-name" (input)="filterName('firstName')" class="w-full min-w-0 rounded border px-3 py-2" [class.border-red-500]="invalid(personalForm, 'firstName')" />
-                        @if (err(personalForm, 'firstName'); as k) { <span class="text-xs text-red-500" role="alert">{{ k | transloco }}</span> }
+                    <label class="flex flex-col gap-1 text-sm"
+                        >{{ 'register.fields.firstName' | transloco }} *
+                        <input
+                            type="text"
+                            formControlName="firstName"
+                            autocomplete="given-name"
+                            (input)="filterName('firstName')"
+                            class="w-full min-w-0 rounded border px-3 py-2"
+                            [class.border-red-500]="invalid(personalForm, 'firstName')"
+                        />
+                        @if (err(personalForm, 'firstName'); as k) {
+                            <span class="text-xs text-red-500" role="alert">{{ k | transloco }}</span>
+                        }
                     </label>
-                    <label class="flex flex-col gap-1 text-sm">{{ 'register.fields.lastName' | transloco }} *
-                        <input type="text" formControlName="lastName" autocomplete="family-name" (input)="filterName('lastName')" class="w-full min-w-0 rounded border px-3 py-2" [class.border-red-500]="invalid(personalForm, 'lastName')" />
-                        @if (err(personalForm, 'lastName'); as k) { <span class="text-xs text-red-500" role="alert">{{ k | transloco }}</span> }
+                    <label class="flex flex-col gap-1 text-sm"
+                        >{{ 'register.fields.lastName' | transloco }} *
+                        <input
+                            type="text"
+                            formControlName="lastName"
+                            autocomplete="family-name"
+                            (input)="filterName('lastName')"
+                            class="w-full min-w-0 rounded border px-3 py-2"
+                            [class.border-red-500]="invalid(personalForm, 'lastName')"
+                        />
+                        @if (err(personalForm, 'lastName'); as k) {
+                            <span class="text-xs text-red-500" role="alert">{{ k | transloco }}</span>
+                        }
                     </label>
-                    <label class="flex flex-col gap-1 text-sm">{{ 'register.fields.email' | transloco }} *
-                        <input type="email" formControlName="email" autocomplete="email" class="w-full min-w-0 rounded border px-3 py-2" [class.border-red-500]="invalid(personalForm, 'email')" />
-                        @if (err(personalForm, 'email'); as k) { <span class="text-xs text-red-500" role="alert">{{ k | transloco }}</span> }
+                    <label class="flex flex-col gap-1 text-sm"
+                        >{{ 'register.fields.email' | transloco }} *
+                        <input
+                            type="email"
+                            formControlName="email"
+                            autocomplete="email"
+                            class="w-full min-w-0 rounded border px-3 py-2"
+                            [class.border-red-500]="invalid(personalForm, 'email')"
+                        />
+                        @if (err(personalForm, 'email'); as k) {
+                            <span class="text-xs text-red-500" role="alert">{{ k | transloco }}</span>
+                        }
                     </label>
-                    <label class="flex flex-col gap-1 text-sm">{{ 'register.fields.phone' | transloco }} *
-                        <input type="tel" formControlName="managerPhone" autocomplete="tel" class="w-full min-w-0 rounded border px-3 py-2" [class.border-red-500]="invalid(personalForm, 'managerPhone')" />
-                        @if (err(personalForm, 'managerPhone'); as k) { <span class="text-xs text-red-500" role="alert">{{ k | transloco }}</span> }
-                    </label>
-                    <label class="flex flex-col gap-1 text-sm">{{ 'dashboard.profileHome.professionalEmail' | transloco }}
-                        <input type="email" formControlName="professionalEmail" class="w-full min-w-0 rounded border px-3 py-2" [class.border-red-500]="invalid(personalForm, 'professionalEmail')" />
-                        @if (err(personalForm, 'professionalEmail'); as k) { <span class="text-xs text-red-500" role="alert">{{ k | transloco }}</span> }
+                    <label class="flex flex-col gap-1 text-sm"
+                        >{{ 'register.fields.phone' | transloco }} *
+                        <input
+                            type="tel"
+                            formControlName="managerPhone"
+                            autocomplete="tel"
+                            class="w-full min-w-0 rounded border px-3 py-2"
+                            [class.border-red-500]="invalid(personalForm, 'managerPhone')"
+                        />
+                        @if (err(personalForm, 'managerPhone'); as k) {
+                            <span class="text-xs text-red-500" role="alert">{{ k | transloco }}</span>
+                        }
                     </label>
                 </div>
 
                 <div class="grid gap-3 sm:grid-cols-2">
-                    <label class="flex flex-col gap-1 text-sm">{{ 'register.gender.select' | transloco }} *
-                        <select formControlName="gender" class="w-full min-w-0 rounded border px-3 py-2" [class.border-red-500]="invalid(personalForm, 'gender')">
+                    <label class="flex flex-col gap-1 text-sm"
+                        >{{ 'register.gender.select' | transloco }} *
+                        <select
+                            formControlName="gender"
+                            class="w-full min-w-0 rounded border px-3 py-2"
+                            [class.border-red-500]="invalid(personalForm, 'gender')"
+                        >
                             <option value="">—</option>
                             <option value="female">{{ 'register.gender.female' | transloco }}</option>
                             <option value="male">{{ 'register.gender.male' | transloco }}</option>
                         </select>
-                        @if (err(personalForm, 'gender'); as k) { <span class="text-xs text-red-500" role="alert">{{ k | transloco }}</span> }
+                        @if (err(personalForm, 'gender'); as k) {
+                            <span class="text-xs text-red-500" role="alert">{{ k | transloco }}</span>
+                        }
                     </label>
-                    <label class="flex flex-col gap-1 text-sm">{{ 'register.birthDate' | transloco }} *
-                        <input type="date" formControlName="birthDate" [max]="maxBirthDate" class="w-full min-w-0 rounded border px-3 py-2" [class.border-red-500]="invalid(personalForm, 'birthDate')" />
-                        @if (err(personalForm, 'birthDate'); as k) { <span class="text-xs text-red-500" role="alert">{{ k | transloco }}</span> }
+                    <label class="flex flex-col gap-1 text-sm"
+                        >{{ 'register.birthDate' | transloco }} *
+                        <input
+                            type="date"
+                            formControlName="birthDate"
+                            [max]="maxBirthDate"
+                            class="w-full min-w-0 rounded border px-3 py-2"
+                            [class.border-red-500]="invalid(personalForm, 'birthDate')"
+                        />
+                        @if (err(personalForm, 'birthDate'); as k) {
+                            <span class="text-xs text-red-500" role="alert">{{ k | transloco }}</span>
+                        }
                     </label>
                 </div>
 
-                <address-fields class="block" [group]="$any(personalForm.controls.address)" legend="dashboard.profileHome.personalAddress" prefix="p" />
-                @if (addressInvalid(personalForm, 'address')) { <p class="text-xs text-red-500" role="alert">{{ 'dashboard.profileHome.fieldErrors.addressIncomplete' | transloco }}</p> }
+                <address-fields
+                    class="block"
+                    [group]="$any(personalForm.controls.address)"
+                    legend="dashboard.profileHome.personalAddress"
+                    prefix="p"
+                >
+                    <button type="button" class="inline-flex items-center gap-2 rounded-lg bg-grad-water-green px-4 py-2 text-sm text-[var(--primary-beige)] hover:opacity-80 w-fit" (click)="helpImages.set(WORK_ADDRESS_GUIDE_IMAGES)">
+                        <iconify-icon icon="lucide:map-pin" class="shrink-0"></iconify-icon>
+                        {{ 'professional.workAddress.guideBtn' | transloco }}
+                    </button>
+                </address-fields>
+                @if (addressInvalid(personalForm, 'address')) {
+                    <p class="text-xs text-red-500" role="alert">
+                        {{ 'dashboard.profileHome.fieldErrors.addressIncomplete' | transloco }}
+                    </p>
+                }
 
-                @if (personalError(); as e) { <p class="text-sm text-red-600" role="alert">{{ e | transloco }}</p> }
-                <button type="submit" id="save-personal" class="rounded-lg bg-grad-water-green px-4 py-2 text-[var(--primary-beige)] disabled:opacity-60" [disabled]="savingPersonal()">
+                @if (personalError(); as e) {
+                    <p class="text-sm text-red-600" role="alert">{{ e | transloco }}</p>
+                }
+                <button
+                    type="submit"
+                    id="save-personal"
+                    class="rounded-lg bg-grad-water-green px-4 py-2 text-[var(--primary-beige)] disabled:opacity-60"
+                    [disabled]="savingPersonal()"
+                >
                     {{ 'dashboard.profileHome.save' | transloco }}
                 </button>
             </form>
@@ -117,158 +243,434 @@
                 @if (!companyStarted() && !profileComplete()) {
                     <div class="rounded-lg border border-dashed p-6 text-center space-y-3" data-test="company-empty">
                         <p>{{ 'dashboard.profileHome.company.empty' | transloco }}</p>
-                        <button type="button" id="add-company-profile" class="rounded-lg bg-grad-water-green px-4 py-2 text-[var(--primary-beige)]" (click)="companyStarted.set(true)">
+                        <button
+                            type="button"
+                            id="add-company-profile"
+                            class="rounded-lg bg-grad-water-green px-4 py-2 text-[var(--primary-beige)]"
+                            (click)="companyStarted.set(true)"
+                        >
                             {{ 'dashboard.profileHome.company.add' | transloco }}
                         </button>
                     </div>
                 } @else {
                     <form [formGroup]="companyForm" (ngSubmit)="saveCompany()" novalidate class="space-y-4">
+                        <div class="flex items-center gap-4">
+                            @if (logoUrl(); as url) {
+                                <img [src]="url" alt="" class="h-16 w-16 rounded-full border object-cover" />
+                            }
+                            <label class="cursor-pointer rounded-lg border px-3 py-2 text-sm">
+                                {{ 'dashboard.profileHome.company.logo' | transloco }}
+                                <input
+                                    type="file"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    class="sr-only"
+                                    (change)="onPhotoSelected($event, 'logo')"
+                                />
+                            </label>
+                        </div>
                         <div class="grid gap-3 sm:grid-cols-2">
-                            <label class="flex flex-col gap-1 text-sm">SIRET *
-                                <input formControlName="siret" inputmode="numeric" maxlength="17" (input)="onSiretInput()" (blur)="onSiretBlur()" class="w-full min-w-0 rounded border px-3 py-2" [class.border-red-500]="invalid(companyForm, 'siret')" />
+                            <label class="flex flex-col gap-1 text-sm"
+                                >SIRET *
+                                <input
+                                    formControlName="siret"
+                                    inputmode="numeric"
+                                    maxlength="17"
+                                    (input)="onSiretInput()"
+                                    (blur)="onSiretBlur()"
+                                    class="w-full min-w-0 rounded border px-3 py-2"
+                                    [class.border-red-500]="invalid(companyForm, 'siret')"
+                                />
                                 @if (siretStatus() === 'loading') {
-                                    <span class="text-xs text-gray-400">{{ 'professional.siret.checking' | transloco }}</span>
+                                    <span class="text-xs text-gray-400">{{
+                                        'professional.siret.checking' | transloco
+                                    }}</span>
                                 } @else if (err(companyForm, 'siret'); as k) {
                                     <span class="text-xs text-red-500" role="alert">{{ k | transloco }}</span>
                                 }
                             </label>
-                            <label class="flex flex-col gap-1 text-sm">{{ 'register.proShort.companyName' | transloco }} *
-                                <input formControlName="companyName" (blur)="onCompanyNameBlur()" class="w-full min-w-0 rounded border px-3 py-2" [class.border-red-500]="invalid(companyForm, 'companyName')" />
-                                @if (err(companyForm, 'companyName'); as k) { <span class="text-xs text-red-500" role="alert">{{ k | transloco }}</span> }
+                            <label class="flex flex-col gap-1 text-sm"
+                                >{{ 'register.proShort.companyName' | transloco }} *
+                                <input
+                                    formControlName="companyName"
+                                    (blur)="onCompanyNameBlur()"
+                                    class="w-full min-w-0 rounded border px-3 py-2"
+                                    [class.border-red-500]="invalid(companyForm, 'companyName')"
+                                />
+                                @if (err(companyForm, 'companyName'); as k) {
+                                    <span class="text-xs text-red-500" role="alert">{{ k | transloco }}</span>
+                                }
                             </label>
-                            <label class="flex flex-col gap-1 text-sm">{{ 'dashboard.profileHome.company.status' | transloco }} *
-                                <select formControlName="companyStatus" class="w-full min-w-0 rounded border px-3 py-2" [class.border-red-500]="invalid(companyForm, 'companyStatus')">
+                            <label class="flex flex-col gap-1 text-sm"
+                                >{{ 'dashboard.profileHome.company.status' | transloco }} *
+                                <select
+                                    formControlName="companyStatus"
+                                    class="w-full min-w-0 rounded border px-3 py-2"
+                                    [class.border-red-500]="invalid(companyForm, 'companyStatus')"
+                                >
                                     <option value="">—</option>
-                                    <option value="COMPANY">{{ 'dashboard.profileHome.company.statusCompany' | transloco }}</option>
-                                    <option value="INDIVIDUAL">{{ 'dashboard.profileHome.company.statusIndividual' | transloco }}</option>
+                                    <option value="COMPANY">
+                                        {{ 'dashboard.profileHome.company.statusCompany' | transloco }}
+                                    </option>
+                                    <option value="INDIVIDUAL">
+                                        {{ 'dashboard.profileHome.company.statusIndividual' | transloco }}
+                                    </option>
                                 </select>
-                                @if (err(companyForm, 'companyStatus'); as k) { <span class="text-xs text-red-500" role="alert">{{ k | transloco }}</span> }
+                                @if (err(companyForm, 'companyStatus'); as k) {
+                                    <span class="text-xs text-red-500" role="alert">{{ k | transloco }}</span>
+                                }
+                            </label>
+                            <label class="flex flex-col gap-1 text-sm"
+                                >{{ 'dashboard.profileHome.professionalEmail' | transloco }}
+                                <input
+                                    type="email"
+                                    formControlName="professionalEmail"
+                                    class="w-full min-w-0 rounded border px-3 py-2"
+                                    [class.border-red-500]="invalid(companyForm, 'professionalEmail')"
+                                />
+                                <span class="text-xs text-gray-500">{{
+                                    'professional.fields.professionalEmailHint' | transloco
+                                }}</span>
+                                @if (err(companyForm, 'professionalEmail'); as k) {
+                                    <span class="text-xs text-red-500" role="alert">{{ k | transloco }}</span>
+                                }
                             </label>
                         </div>
 
-                        <label class="flex flex-col gap-1 text-sm">{{ 'dashboard.profileHome.company.description' | transloco }} *
-                            <textarea formControlName="description" rows="4" [attr.maxlength]="descriptionMax" class="w-full min-w-0 rounded border px-3 py-2" [class.border-red-500]="invalid(companyForm, 'description')"></textarea>
+                        <div class="flex flex-col gap-1 text-sm">
+                            <label for="company-description">{{ 'dashboard.profileHome.company.description' | transloco }} *</label>
+                            <button type="button" class="inline-flex items-center gap-2 rounded-lg bg-grad-water-green px-4 py-2 text-sm text-[var(--primary-beige)] hover:opacity-80 w-fit" (click)="helpImages.set(DESCRIPTION_GUIDE_IMAGES)">
+                                <iconify-icon icon="lucide:lightbulb" class="shrink-0"></iconify-icon>
+                                {{ 'professional.description.guideBtn' | transloco }}
+                            </button>
+                            <textarea
+                                formControlName="description"
+                                id="company-description"
+                                rows="4"
+                                [attr.maxlength]="descriptionMax"
+                                class="w-full min-w-0 rounded border px-3 py-2"
+                                [class.border-red-500]="invalid(companyForm, 'description')"
+                            ></textarea>
                             <span class="flex justify-between gap-2 text-xs">
-                                <span class="text-red-500">@if (err(companyForm, 'description'); as k) { {{ k | transloco }} }</span>
-                                <span class="text-gray-400" data-test="description-counter">({{ descriptionLength() }}/{{ descriptionMax }})</span>
+                                <span class="text-red-500">
+                                    @if (err(companyForm, 'description'); as k) {
+                                        {{ k | transloco }}
+                                    }
+                                </span>
+                                <span class="text-gray-400" data-test="description-counter"
+                                    >({{ descriptionLength() }}/{{ descriptionMax }})</span
+                                >
                             </span>
-                        </label>
+                        </div>
 
                         <fieldset>
-                            <legend class="mb-1 text-sm font-medium">{{ 'register.fields.trades' | transloco }} *</legend>
-                            <div class="flex flex-wrap gap-2 rounded" [class.border]="invalid(companyForm, 'tradeIds')" [class.border-red-500]="invalid(companyForm, 'tradeIds')">
+                            <legend class="mb-1 text-sm font-medium">
+                                {{ 'register.fields.trades' | transloco }} *
+                            </legend>
+                            <p class="mb-2 text-xs text-gray-500">{{ 'professional.fields.tradesHint' | transloco }}</p>
+                            <div
+                                class="flex flex-wrap gap-2 rounded"
+                                [class.border]="invalid(companyForm, 'tradeIds')"
+                                [class.border-red-500]="invalid(companyForm, 'tradeIds')"
+                            >
                                 @for (t of allTrades(); track t.id) {
-                                    <label class="cursor-pointer rounded-full border px-3 py-1 text-sm" [class.bg-grad-water-green]="isTradeSelected(t.id)" [class.text-[var(--primary-beige)]]="isTradeSelected(t.id)">
-                                        <input type="checkbox" class="sr-only" [checked]="isTradeSelected(t.id)" (change)="toggleTrade(t.id)" />
+                                    <label
+                                        class="cursor-pointer rounded-full border px-3 py-1 text-sm"
+                                        [class.!border-[var(--color)]]="isTradeSelected(t.id)"
+                                        [class.bg-grad-water-green]="isTradeSelected(t.id)"
+                                        [class.text-[var(--primary-beige)]]="isTradeSelected(t.id)"
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            class="sr-only"
+                                            [checked]="isTradeSelected(t.id)"
+                                            (change)="toggleTrade(t.id)"
+                                        />
                                         {{ 'jobs.list.' + t.name + '.name' | transloco }}
                                     </label>
                                 }
                             </div>
-                            @if (err(companyForm, 'tradeIds'); as k) { <span class="text-xs text-red-500" role="alert">{{ k | transloco }}</span> }
+                            @if (err(companyForm, 'tradeIds'); as k) {
+                                <span class="text-xs text-red-500" role="alert">{{ k | transloco }}</span>
+                            }
                         </fieldset>
 
-                        <address-fields [group]="$any(companyForm.controls.workAddress)" legend="dashboard.profileHome.company.workAddress" prefix="w" />
-                        @if (addressInvalid(companyForm, 'workAddress')) { <p class="text-xs text-red-500" role="alert">{{ 'dashboard.profileHome.fieldErrors.addressIncomplete' | transloco }}</p> }
+                        <address-fields
+                            class="block"
+                            [group]="$any(companyForm.controls.workAddress)"
+                            legend="dashboard.profileHome.company.workAddress"
+                            prefix="w"
+                        >
+                            <button type="button" class="inline-flex items-center gap-2 rounded-lg bg-grad-water-green px-4 py-2 text-sm text-[var(--primary-beige)] hover:opacity-80 w-fit" (click)="helpImages.set(WORK_ADDRESS_GUIDE_IMAGES)">
+                                <iconify-icon icon="lucide:map-pin" class="shrink-0"></iconify-icon>
+                                {{ 'professional.workAddress.guideBtn' | transloco }}
+                            </button>
+                        </address-fields>
+                        @if (addressInvalid(companyForm, 'workAddress')) {
+                            <p class="text-xs text-red-500" role="alert">
+                                {{ 'dashboard.profileHome.fieldErrors.addressIncomplete' | transloco }}
+                            </p>
+                        }
 
                         <div class="grid gap-3 sm:grid-cols-2">
-                            <label class="flex flex-col gap-1 text-sm">{{ 'dashboard.profileHome.company.years' | transloco }}
-                                <input type="number" min="0" max="100" formControlName="yearsExperience" class="w-full min-w-0 rounded border px-3 py-2" [class.border-red-500]="invalid(companyForm, 'yearsExperience')" />
-                                @if (err(companyForm, 'yearsExperience'); as k) { <span class="text-xs text-red-500" role="alert">{{ k | transloco }}</span> }
+                            <label class="flex flex-col gap-1 text-sm"
+                                >{{ 'dashboard.profileHome.company.years' | transloco }}
+                                <input
+                                    type="number"
+                                    min="0"
+                                    max="100"
+                                    formControlName="yearsExperience"
+                                    class="w-full min-w-0 rounded border px-3 py-2"
+                                    [class.border-red-500]="invalid(companyForm, 'yearsExperience')"
+                                />
+                                @if (err(companyForm, 'yearsExperience'); as k) {
+                                    <span class="text-xs text-red-500" role="alert">{{ k | transloco }}</span>
+                                }
                             </label>
-                            <label class="flex items-center gap-2 text-sm">
-                                <input type="checkbox" formControlName="onCall" />
-                                {{ 'dashboard.profileHome.company.onCall' | transloco }}
-                            </label>
+                            @if (showCmodGuide()) {
+                                <button type="button" class="inline-flex items-center gap-2 rounded-lg bg-grad-water-green px-4 py-2 text-sm text-[var(--primary-beige)] hover:opacity-80 w-fit self-end" (click)="helpImages.set(CMOD_GUIDE_IMAGES)">
+                                    <iconify-icon icon="lucide:award" class="shrink-0"></iconify-icon>
+                                    {{ 'professional.cmod.guideBtn' | transloco }}
+                                </button>
+                            }
                         </div>
+                        <label class="flex items-center gap-2 text-sm">
+                            <input type="checkbox" formControlName="onCall" />
+                            {{ 'dashboard.profileHome.company.onCall' | transloco }}
+                        </label>
 
                         @if (!companyForm.controls.onCall.value) {
-                            <fieldset class="space-y-2">
-                                <legend class="mb-1 text-sm font-medium" [class.text-red-500]="hours.errors?.['atLeastOneOpen'] && hoursTouched()">{{ 'dashboard.profileHome.company.hours' | transloco }} *</legend>
+                            <fieldset class="space-y-2 rounded-lg border p-3">
+                                <legend
+                                    class="px-1 text-sm font-medium"
+                                    [class.text-red-500]="hours.errors?.['atLeastOneOpen'] && hoursTouched()"
+                                >
+                                    {{ 'dashboard.profileHome.company.hours' | transloco }} *
+                                </legend>
+                                <button type="button" class="inline-flex items-center gap-2 rounded-lg bg-grad-water-green px-4 py-2 text-sm text-[var(--primary-beige)] hover:opacity-80 w-fit" (click)="helpImages.set(HOURS_GUIDE_IMAGES)">
+                                    <iconify-icon icon="lucide:book-open" class="shrink-0"></iconify-icon>
+                                    {{ 'professional.openingHours.guideBtn' | transloco }}
+                                </button>
                                 @for (g of hours.controls; track g.value.day) {
-                                    <div class="space-y-2 rounded-lg border p-3" [class.border-red-500]="g.invalid && hoursTouched()" [formGroup]="g">
-                                        <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
-                                            <span class="text-sm font-medium">{{ 'supplier.days.' + g.value.day | transloco }}</span>
+                                    <div
+                                        class="space-y-2 p-3"
+                                        [class.border-red-500]="g.invalid && hoursTouched()"
+                                        [formGroup]="g"
+                                    >
+                                        <div class="flex flex-wrap items-center gap-x-4 gap-y-1">
+                                            <span class="text-sm font-medium">{{
+                                                'supplier.days.' + g.value.day | transloco
+                                            }}</span>
                                             <div class="flex gap-4">
                                                 <label class="inline-flex cursor-pointer items-center gap-1.5 text-sm">
-                                                    <input type="checkbox" formControlName="closed" (change)="onDayFlagChange(g, 'closed')" />
+                                                    <input
+                                                        type="checkbox"
+                                                        formControlName="closed"
+                                                        (change)="onDayFlagChange(g, 'closed')"
+                                                    />
                                                     {{ 'professional.hours.closed' | transloco }}
                                                 </label>
                                                 <label class="inline-flex cursor-pointer items-center gap-1.5 text-sm">
-                                                    <input type="checkbox" formControlName="onCallDay" (change)="onDayFlagChange(g, 'onCallDay')" />
+                                                    <input
+                                                        type="checkbox"
+                                                        formControlName="onCallDay"
+                                                        (change)="onDayFlagChange(g, 'onCallDay')"
+                                                    />
                                                     {{ 'professional.hours.onCallDay' | transloco }}
                                                 </label>
                                             </div>
                                         </div>
                                         @if (!g.value.closed && !g.value.onCallDay) {
                                             <div class="flex flex-wrap items-center gap-1">
-                                                <select formControlName="openHour" class="rounded border px-2 py-1.5 text-sm" [class.border-red-500]="g.invalid && hoursTouched()" (change)="onTimeChange(g)">
+                                                <select
+                                                    formControlName="openHour"
+                                                    class="rounded border px-2 py-1.5 text-sm"
+                                                    [class.border-red-500]="g.invalid && hoursTouched()"
+                                                    (change)="onTimeChange(g)"
+                                                >
                                                     <option value="">--</option>
-                                                    @for (h of hoursOptions; track h) { <option [value]="h">{{ h }}</option> }
+                                                    @for (h of hoursOptions; track h) {
+                                                        <option [value]="h">{{ h }}</option>
+                                                    }
                                                 </select>
                                                 <span class="text-sm">h</span>
-                                                <select formControlName="openMinute" class="rounded border px-2 py-1.5 text-sm" [class.border-red-500]="g.invalid && hoursTouched()" (change)="onTimeChange(g)">
+                                                <select
+                                                    formControlName="openMinute"
+                                                    class="rounded border px-2 py-1.5 text-sm"
+                                                    [class.border-red-500]="g.invalid && hoursTouched()"
+                                                    (change)="onTimeChange(g)"
+                                                >
                                                     <option value="">--</option>
-                                                    @for (m of minutesOptions; track m) { <option [value]="m">{{ m }}</option> }
+                                                    @for (m of minutesOptions; track m) {
+                                                        <option [value]="m">{{ m }}</option>
+                                                    }
                                                 </select>
                                                 <span class="mx-1 text-sm">–</span>
-                                                <select formControlName="closeHour" class="rounded border px-2 py-1.5 text-sm" [class.border-red-500]="g.invalid && hoursTouched()" (change)="onTimeChange(g)">
+                                                <select
+                                                    formControlName="closeHour"
+                                                    class="rounded border px-2 py-1.5 text-sm"
+                                                    [class.border-red-500]="g.invalid && hoursTouched()"
+                                                    (change)="onTimeChange(g)"
+                                                >
                                                     <option value="">--</option>
-                                                    @for (h of hoursOptions; track h) { <option [value]="h" [disabled]="closeHourDisabled(g, h)">{{ h }}</option> }
+                                                    @for (h of hoursOptions; track h) {
+                                                        <option [value]="h" [disabled]="closeHourDisabled(g, h)">
+                                                            {{ h }}
+                                                        </option>
+                                                    }
                                                 </select>
                                                 <span class="text-sm">h</span>
-                                                <select formControlName="closeMinute" class="rounded border px-2 py-1.5 text-sm" [class.border-red-500]="g.invalid && hoursTouched()" (change)="onTimeChange(g)">
+                                                <select
+                                                    formControlName="closeMinute"
+                                                    class="rounded border px-2 py-1.5 text-sm"
+                                                    [class.border-red-500]="g.invalid && hoursTouched()"
+                                                    (change)="onTimeChange(g)"
+                                                >
                                                     <option value="">--</option>
-                                                    @for (m of minutesOptions; track m) { <option [value]="m" [disabled]="closeMinuteDisabled(g, m)">{{ m }}</option> }
+                                                    @for (m of minutesOptions; track m) {
+                                                        <option [value]="m" [disabled]="closeMinuteDisabled(g, m)">
+                                                            {{ m }}
+                                                        </option>
+                                                    }
                                                 </select>
                                             </div>
                                         }
                                         @if (g.errors?.['timeRequired'] && hoursTouched()) {
-                                            <span class="text-xs text-red-500">{{ 'supplier.errors.timeRequired' | transloco }}</span>
+                                            <span class="text-xs text-red-500">{{
+                                                'supplier.errors.timeRequired' | transloco
+                                            }}</span>
                                         } @else if (g.errors?.['timeOrder'] && hoursTouched()) {
-                                            <span class="text-xs text-red-500">{{ 'supplier.errors.timeOrder' | transloco }}</span>
+                                            <span class="text-xs text-red-500">{{
+                                                'supplier.errors.timeOrder' | transloco
+                                            }}</span>
                                         }
                                     </div>
                                 }
                                 @if (hours.errors?.['atLeastOneOpen'] && hoursTouched()) {
-                                    <p class="text-xs text-red-500" role="alert">{{ 'dashboard.profileHome.fieldErrors.hoursAtLeastOne' | transloco }}</p>
+                                    <p class="text-xs text-red-500" role="alert">
+                                        {{ 'dashboard.profileHome.fieldErrors.hoursAtLeastOne' | transloco }}
+                                    </p>
                                 }
                             </fieldset>
                         }
 
                         <!-- Médiateur de la consommation -->
-                        <fieldset class="space-y-2 rounded-lg border p-3" [class.border-red-500]="companyForm.errors?.['mediatorIncomplete'] && companyForm.touched">
+                        <fieldset
+                            class="space-y-2 rounded-lg border p-3"
+                            [class.border-red-500]="companyForm.errors?.['mediatorIncomplete'] && companyForm.touched"
+                        >
                             <legend class="px-1 text-sm font-medium">{{ 'dashboard.pro.mediator' | transloco }}</legend>
-                            <input formControlName="mediatorName" class="w-full min-w-0 rounded border px-3 py-2" [class.border-red-500]="invalid(companyForm, 'mediatorName')" [placeholder]="'dashboard.pro.mediatorName' | transloco" />
-                            @if (err(companyForm, 'mediatorName'); as k) { <span class="text-xs text-red-500" role="alert">{{ k | transloco }}</span> }
-                            <input formControlName="mediatorAddress" class="w-full min-w-0 rounded border px-3 py-2" [class.border-red-500]="invalid(companyForm, 'mediatorAddress')" [placeholder]="'dashboard.pro.mediatorAddress' | transloco" />
-                            @if (err(companyForm, 'mediatorAddress'); as k) { <span class="text-xs text-red-500" role="alert">{{ k | transloco }}</span> }
-                            <input type="url" formControlName="mediatorWebsite" class="w-full min-w-0 rounded border px-3 py-2" [class.border-red-500]="invalid(companyForm, 'mediatorWebsite')" [placeholder]="'dashboard.pro.mediatorWebsite' | transloco" />
-                            @if (err(companyForm, 'mediatorWebsite'); as k) { <span class="text-xs text-red-500" role="alert">{{ k | transloco }}</span> }
-                            <select formControlName="mediatorContactMethod" class="w-full min-w-0 rounded border px-3 py-2">
+                            <button
+                                type="button"
+                                class="inline-flex items-center gap-2 rounded-lg bg-grad-water-green px-4 py-2 text-sm text-[var(--primary-beige)] hover:opacity-80 w-fit"
+                                (click)="helpImages.set(MEDIATOR_GUIDE_IMAGES)"
+                            >
+                                <iconify-icon icon="lucide:book-open" class="shrink-0"></iconify-icon>
+                                {{ 'professional.mediator.guideBtn' | transloco }}
+                            </button>
+                            <p class="text-xs text-gray-500">{{ 'professional.mediator.description' | transloco }}</p>
+                            <input
+                                formControlName="mediatorName"
+                                class="w-full min-w-0 rounded border px-3 py-2"
+                                [class.border-red-500]="invalid(companyForm, 'mediatorName')"
+                                [placeholder]="'dashboard.pro.mediatorName' | transloco"
+                            />
+                            @if (err(companyForm, 'mediatorName'); as k) {
+                                <span class="text-xs text-red-500" role="alert">{{ k | transloco }}</span>
+                            }
+                            <input
+                                formControlName="mediatorAddress"
+                                class="w-full min-w-0 rounded border px-3 py-2"
+                                [class.border-red-500]="invalid(companyForm, 'mediatorAddress')"
+                                [placeholder]="'dashboard.pro.mediatorAddress' | transloco"
+                            />
+                            @if (err(companyForm, 'mediatorAddress'); as k) {
+                                <span class="text-xs text-red-500" role="alert">{{ k | transloco }}</span>
+                            }
+                            <input
+                                type="url"
+                                formControlName="mediatorWebsite"
+                                class="w-full min-w-0 rounded border px-3 py-2"
+                                [class.border-red-500]="invalid(companyForm, 'mediatorWebsite')"
+                                [placeholder]="'dashboard.pro.mediatorWebsite' | transloco"
+                            />
+                            @if (err(companyForm, 'mediatorWebsite'); as k) {
+                                <span class="text-xs text-red-500" role="alert">{{ k | transloco }}</span>
+                            }
+                            <select
+                                formControlName="mediatorContactMethod"
+                                class="w-full min-w-0 rounded border px-3 py-2"
+                            >
                                 <option value="">{{ 'professional.mediator.contactMethodSelect' | transloco }}</option>
-                                <option value="courrier">{{ 'professional.mediator.contactMethodMail' | transloco }}</option>
-                                <option value="formulaire">{{ 'professional.mediator.contactMethodForm' | transloco }}</option>
-                                <option value="les deux">{{ 'professional.mediator.contactMethodBoth' | transloco }}</option>
+                                <option value="courrier">
+                                    {{ 'professional.mediator.contactMethodMail' | transloco }}
+                                </option>
+                                <option value="formulaire">
+                                    {{ 'professional.mediator.contactMethodForm' | transloco }}
+                                </option>
+                                <option value="les deux">
+                                    {{ 'professional.mediator.contactMethodBoth' | transloco }}
+                                </option>
                             </select>
-                            <textarea formControlName="mediatorAdditionalInfo" rows="3" maxlength="500" class="w-full min-w-0 rounded border px-3 py-2" [placeholder]="'dashboard.pro.mediatorAdditionalInfo' | transloco"></textarea>
+                            <textarea
+                                formControlName="mediatorAdditionalInfo"
+                                rows="3"
+                                maxlength="500"
+                                class="w-full min-w-0 rounded border px-3 py-2"
+                                [placeholder]="'dashboard.pro.mediatorAdditionalInfo' | transloco"
+                            ></textarea>
                             @if (companyForm.errors?.['mediatorIncomplete'] && companyForm.touched) {
-                                <p class="text-xs text-red-500" role="alert">{{ 'dashboard.pro.mediatorIncompleteError' | transloco }}</p>
+                                <p class="text-xs text-red-500" role="alert">
+                                    {{ 'dashboard.pro.mediatorIncompleteError' | transloco }}
+                                </p>
                             }
                         </fieldset>
 
                         <!-- Remarques personnelles -->
-                        <label class="flex flex-col gap-1 text-sm">{{ 'dashboard.pro.additionalRemarks' | transloco }}
-                            <textarea formControlName="additionalRemarks" rows="3" maxlength="500" class="w-full min-w-0 rounded border px-3 py-2"></textarea>
+                        <label class="flex flex-col gap-1 text-sm"
+                            >{{ 'dashboard.pro.additionalRemarks' | transloco }}
+                            <span class="text-xs text-gray-500">{{ 'dashboard.pro.additionalRemarksHint' | transloco }}</span>
+                            <textarea
+                                formControlName="additionalRemarks"
+                                [placeholder]="'professional.additionalRemarks.placeholder' | transloco"
+                                rows="3"
+                                [attr.maxlength]="remarksMax"
+                                class="w-full min-w-0 rounded border px-3 py-2"
+                            ></textarea>
+                            <span class="self-end text-xs text-gray-400" data-test="additionalRemarks-counter"
+                                >({{ companyForm.controls.additionalRemarks.value.length }}/{{ remarksMax }})</span
+                            >
                         </label>
 
                         <!-- Contact de confiance -->
                         <fieldset class="grid gap-3 sm:grid-cols-2">
-                            <legend class="mb-1 text-sm font-medium">{{ 'dashboard.pro.trustedContact' | transloco }}</legend>
-                            <input formControlName="trustName" class="w-full min-w-0 rounded border px-3 py-2" [class.border-red-500]="companyForm.errors?.['trustedContactIncomplete'] && companyForm.touched" [placeholder]="'professional.fields.trustName' | transloco" />
-                            <input type="tel" formControlName="trustPhone" class="w-full min-w-0 rounded border px-3 py-2" [class.border-red-500]="invalid(companyForm, 'trustPhone') || (companyForm.errors?.['trustedContactIncomplete'] && companyForm.touched)" [placeholder]="'professional.fields.trustPhone' | transloco" />
-                            @if (err(companyForm, 'trustPhone'); as k) { <span class="text-xs text-red-500 sm:col-span-2" role="alert">{{ k | transloco }}</span> }
+                            <legend class="mb-1 text-sm font-medium">
+                                {{ 'dashboard.pro.trustedContact' | transloco }}
+                            </legend>
+                            <input
+                                formControlName="trustName"
+                                class="w-full min-w-0 rounded border px-3 py-2"
+                                [class.border-red-500]="
+                                    companyForm.errors?.['trustedContactIncomplete'] && companyForm.touched
+                                "
+                                [placeholder]="'professional.fields.trustName' | transloco"
+                            />
+                            <input
+                                type="tel"
+                                formControlName="trustPhone"
+                                class="w-full min-w-0 rounded border px-3 py-2"
+                                [class.border-red-500]="
+                                    invalid(companyForm, 'trustPhone') ||
+                                    (companyForm.errors?.['trustedContactIncomplete'] && companyForm.touched)
+                                "
+                                [placeholder]="'professional.fields.trustPhone' | transloco"
+                            />
+                            @if (err(companyForm, 'trustPhone'); as k) {
+                                <span class="text-xs text-red-500 sm:col-span-2" role="alert">{{ k | transloco }}</span>
+                            }
                             @if (companyForm.errors?.['trustedContactIncomplete'] && companyForm.touched) {
-                                <p class="text-xs text-red-500 sm:col-span-2" role="alert">{{ 'dashboard.profileHome.fieldErrors.trustedIncomplete' | transloco }}</p>
+                                <p class="text-xs text-red-500 sm:col-span-2" role="alert">
+                                    {{ 'dashboard.profileHome.fieldErrors.trustedIncomplete' | transloco }}
+                                </p>
                             }
                         </fieldset>
 
@@ -276,15 +678,37 @@
                         <fieldset class="space-y-2">
                             <legend class="mb-1 text-sm font-medium">{{ 'dashboard.pro.partners' | transloco }}</legend>
                             <div class="flex gap-2">
-                                <input name="supplierInput" [ngModelOptions]="{ standalone: true }" [(ngModel)]="supplierInput" (keydown.enter)="addSupplier($event)" class="w-full min-w-0 rounded border px-3 py-2" [placeholder]="'professional.fields.suppliersPlaceholder' | transloco" />
-                                <button type="button" class="shrink-0 rounded-lg border px-3 py-2 text-sm" (click)="addSupplier()">{{ 'professional.fields.suppliersAdd' | transloco }}</button>
+                                <input
+                                    name="supplierInput"
+                                    [ngModelOptions]="{ standalone: true }"
+                                    [(ngModel)]="supplierInput"
+                                    (keydown.enter)="addSupplier($event)"
+                                    class="w-full min-w-0 rounded border px-3 py-2"
+                                    [placeholder]="'professional.fields.suppliersPlaceholder' | transloco"
+                                />
+                                <button
+                                    type="button"
+                                    class="shrink-0 rounded-lg border px-3 py-2 text-sm"
+                                    (click)="addSupplier()"
+                                >
+                                    {{ 'professional.fields.suppliersAdd' | transloco }}
+                                </button>
                             </div>
                             @if (companyForm.controls.suppliers.value.length) {
                                 <ul class="flex flex-wrap gap-2">
                                     @for (name of companyForm.controls.suppliers.value; track name) {
-                                        <li class="inline-flex items-center gap-2 rounded-full border px-3 py-1 text-sm">
+                                        <li
+                                            class="inline-flex items-center gap-2 rounded-full bg-grad-water-green px-3 py-1 text-sm text-[var(--primary-beige)]"
+                                        >
                                             {{ name }}
-                                            <button type="button" class="opacity-70" (click)="removeSupplier(name)" [attr.aria-label]="name">×</button>
+                                            <button
+                                                type="button"
+                                                class="opacity-70"
+                                                (click)="removeSupplier(name)"
+                                                [attr.aria-label]="name"
+                                            >
+                                                ×
+                                            </button>
                                         </li>
                                     }
                                 </ul>
@@ -292,12 +716,30 @@
                         </fieldset>
 
                         <!-- Remarques entreprise -->
-                        <label class="flex flex-col gap-1 text-sm">{{ 'dashboard.pro.companyRemarks' | transloco }}
-                            <textarea formControlName="companyRemarks" rows="3" maxlength="500" class="w-full min-w-0 rounded border px-3 py-2"></textarea>
+                        <label class="flex flex-col gap-1 text-sm"
+                            >{{ 'dashboard.pro.companyRemarks' | transloco }}
+                            <span class="text-xs text-gray-500">{{ 'dashboard.pro.companyRemarksHint' | transloco }}</span>
+                            <textarea
+                                formControlName="companyRemarks"
+                                [placeholder]="'professional.companyRemarks.placeholder' | transloco"
+                                rows="3"
+                                [attr.maxlength]="remarksMax"
+                                class="w-full min-w-0 rounded border px-3 py-2"
+                            ></textarea>
+                            <span class="self-end text-xs text-gray-400" data-test="companyRemarks-counter"
+                                >({{ companyForm.controls.companyRemarks.value.length }}/{{ remarksMax }})</span
+                            >
                         </label>
 
-                        @if (companyError(); as e) { <p class="text-sm text-red-600" role="alert">{{ e | transloco }}</p> }
-                        <button type="submit" id="save-company" class="rounded-lg bg-grad-water-green px-4 py-2 text-[var(--primary-beige)] disabled:opacity-60" [disabled]="savingCompany()">
+                        @if (companyError(); as e) {
+                            <p class="text-sm text-red-600" role="alert">{{ e | transloco }}</p>
+                        }
+                        <button
+                            type="submit"
+                            id="save-company"
+                            class="rounded-lg bg-grad-water-green px-4 py-2 text-[var(--primary-beige)] disabled:opacity-60"
+                            [disabled]="savingCompany()"
+                        >
                             {{ 'dashboard.profileHome.save' | transloco }}
                         </button>
                     </form>
@@ -305,17 +747,44 @@
             </section>
         } @else if (tab() === 'documents') {
             <section class="space-y-4" aria-labelledby="tab-documents">
+                <div class="space-y-3 text-sm" data-test="documents-help">
+                    <h3 class="font-bold text-[var(--primary-blue)]">{{ 'dashboard.profileHome.documents.help.title' | transloco }}</h3>
+                    <p class="text-gray-600">{{ 'dashboard.profileHome.documents.help.insurance' | transloco }}</p>
+                    <p class="text-gray-600">{{ 'dashboard.profileHome.documents.help.others' | transloco }}</p>
+                    <p class="font-bold text-gray-800">{{ 'dashboard.profileHome.documents.help.warning' | transloco }}</p>
+                    <p class="text-gray-600">{{ 'professional.documents.consultHelper' | transloco }}</p>
+                    <button type="button" class="inline-flex items-center gap-2 rounded-lg bg-grad-water-green px-4 py-2 text-[var(--primary-beige)] hover:opacity-80" (click)="helpImages.set(DOC_OBLIGATIONS_IMAGES)">
+                        <iconify-icon icon="lucide:file-text" class="shrink-0"></iconify-icon>
+                        {{ 'professional.documents.obligationsBtn' | transloco }}
+                    </button>
+                    <div class="flex items-start gap-2 rounded-lg border border-orange-300 bg-orange-50 p-3 text-orange-800">
+                        <iconify-icon icon="lucide:info" class="mt-0.5 shrink-0"></iconify-icon>
+                        <p><strong>{{ 'professional.documents.examplesLabel' | transloco }}</strong> {{ 'dashboard.profileHome.documents.help.examples' | transloco }}</p>
+                    </div>
+                </div>
+
                 @if (diplomas().length) {
                     <ul class="space-y-2">
                         @for (doc of diplomas(); track doc.id) {
                             <li class="flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-sm">
                                 <span>
                                     <strong><diploma-label [diploma]="doc" /></strong>
-                                    · {{ 'dashboard.pro.expiresOn' | transloco }} {{ doc.expiryDate | date: 'dd/MM/yyyy' }}
+                                    · {{ 'dashboard.pro.expiresOn' | transloco }}
+                                    {{ doc.expiryDate | date: 'dd/MM/yyyy' }}
                                 </span>
                                 <span class="flex gap-3">
-                                    @if (doc.url) { <a [href]="doc.url" target="_blank" rel="noopener" class="underline">{{ 'dashboard.profileHome.documents.view' | transloco }}</a> }
-                                    <button type="button" class="underline text-red-600" (click)="deleteDocument(doc.id)">{{ 'dashboard.profileHome.documents.delete' | transloco }}</button>
+                                    @if (doc.url) {
+                                        <a [href]="doc.url" target="_blank" rel="noopener" class="underline">{{
+                                            'dashboard.profileHome.documents.view' | transloco
+                                        }}</a>
+                                    }
+                                    <button
+                                        type="button"
+                                        class="underline text-red-600"
+                                        (click)="deleteDocument(doc.id)"
+                                    >
+                                        {{ 'dashboard.profileHome.documents.delete' | transloco }}
+                                    </button>
                                 </span>
                             </li>
                         }
@@ -323,49 +792,105 @@
                 }
 
                 <fieldset class="flex flex-col space-y-2 rounded-lg border p-3">
-                    <legend class="px-1 text-sm font-medium">{{ 'dashboard.profileHome.documents.insurance' | transloco }} *</legend>
+                    <legend class="px-1 text-sm font-medium">
+                        {{ 'dashboard.profileHome.documents.insurance' | transloco }} *
+                    </legend>
                     <p class="text-xs opacity-70">{{ 'dashboard.profileHome.documents.insuranceHint' | transloco }}</p>
                     <div class="grid gap-2 sm:grid-cols-2">
-                        <label class="flex flex-col gap-1 text-sm">{{ 'dashboard.profileHome.documents.insuranceType' | transloco }}
-                            <select name="insuranceType" [(ngModel)]="insurance.type" class="w-full h-full min-w-0 rounded border px-3 py-2">
+                        <label class="flex flex-col gap-1 text-sm"
+                            >{{ 'dashboard.profileHome.documents.insuranceType' | transloco }}
+                            <select
+                                name="insuranceType"
+                                [(ngModel)]="insurance.type"
+                                class="w-full h-full min-w-0 rounded border px-3 py-2"
+                            >
                                 <option value="">--</option>
-                                <option value="RC_PRO">{{ 'dashboard.profileHome.documents.types.RC_PRO' | transloco }}</option>
-                                <option value="DECENNIAL">{{ 'dashboard.profileHome.documents.types.DECENNIAL' | transloco }}</option>
+                                <option value="RC_PRO">
+                                    {{ 'dashboard.profileHome.documents.types.RC_PRO' | transloco }}
+                                </option>
+                                <option value="DECENNIAL">
+                                    {{ 'dashboard.profileHome.documents.types.DECENNIAL' | transloco }}
+                                </option>
                             </select>
                         </label>
-                        <label class="flex flex-col gap-1 text-sm">{{ 'dashboard.profileHome.documents.expiry' | transloco }}
-                            <input type="date" name="insuranceExpiry" [(ngModel)]="insurance.expiry" class="w-full min-w-0 rounded border px-3 py-2" />
+                        <label class="flex flex-col gap-1 text-sm"
+                            >{{ 'dashboard.profileHome.documents.expiry' | transloco }}
+                            <input
+                                type="date"
+                                name="insuranceExpiry"
+                                [(ngModel)]="insurance.expiry"
+                                class="w-full min-w-0 rounded border px-3 py-2"
+                            />
                         </label>
                     </div>
-                    <input #insuranceInput type="file" id="insurance-input" accept="application/pdf,image/jpeg,image/png,image/webp" (change)="onDocSelected($event, insurance)" class="text-sm" />
-                    <button type="button" id="save-insurance" class="w-fit rounded-lg border px-3 py-2 text-sm disabled:opacity-60" [disabled]="savingDoc()" (click)="saveDocument('insurance', insuranceInput)">
+                    <input
+                        #insuranceInput
+                        type="file"
+                        id="insurance-input"
+                        accept="application/pdf,image/jpeg,image/png,image/webp"
+                        (change)="onDocSelected($event, insurance)"
+                        class="text-sm"
+                    />
+                    <button
+                        type="button"
+                        id="save-insurance"
+                        class="w-fit rounded-lg border px-3 py-2 text-sm disabled:opacity-60"
+                        [disabled]="savingDoc()"
+                        (click)="saveDocument('insurance', insuranceInput)"
+                    >
                         {{ 'dashboard.profileHome.company.sendDocument' | transloco }}
                     </button>
                 </fieldset>
 
                 <fieldset class="flex flex-col space-y-2 rounded-lg border p-3">
-                    <legend class="px-1 text-sm font-medium">{{ 'dashboard.profileHome.documents.other' | transloco }}</legend>
+                    <legend class="px-1 text-sm font-medium">
+                        {{ 'dashboard.profileHome.documents.other' | transloco }}
+                    </legend>
                     <div class="grid gap-2 sm:grid-cols-2">
-                        <input name="otherName" [(ngModel)]="other.name" class="w-full min-w-0 rounded border px-3 py-2" placeholder="{{ 'dashboard.profileHome.company.documentName' | transloco }}" />
-                        <input type="date" name="otherExpiry" [(ngModel)]="other.expiry" class="w-full min-w-0 rounded border px-3 py-2" />
+                        <input
+                            name="otherName"
+                            [(ngModel)]="other.name"
+                            class="w-full min-w-0 rounded border px-3 py-2"
+                            placeholder="{{ 'dashboard.profileHome.company.documentName' | transloco }}"
+                        />
+                        <input
+                            type="date"
+                            name="otherExpiry"
+                            [(ngModel)]="other.expiry"
+                            class="w-full min-w-0 rounded border px-3 py-2"
+                        />
                     </div>
-                    <input #otherInput type="file" id="other-input" accept="application/pdf,image/jpeg,image/png,image/webp" (change)="onDocSelected($event, other)" class="text-sm" />
-                    <button type="button" id="save-other" class="w-fit rounded-lg border px-3 py-2 text-sm disabled:opacity-60" [disabled]="savingDoc()" (click)="saveDocument('other', otherInput)">
+                    <input
+                        #otherInput
+                        type="file"
+                        id="other-input"
+                        accept="application/pdf,image/jpeg,image/png,image/webp"
+                        (change)="onDocSelected($event, other)"
+                        class="text-sm"
+                    />
+                    <button
+                        type="button"
+                        id="save-other"
+                        class="w-fit rounded-lg border px-3 py-2 text-sm disabled:opacity-60"
+                        [disabled]="savingDoc()"
+                        (click)="saveDocument('other', otherInput)"
+                    >
                         {{ 'dashboard.profileHome.company.sendDocument' | transloco }}
                     </button>
                 </fieldset>
-                @if (companyError(); as e) { <p class="text-sm text-red-600" role="alert">{{ e | transloco }}</p> }
-
-                <div class="flex items-center gap-4">
-                    @if (logoUrl(); as url) { <img [src]="url" alt="" class="h-16 w-16 rounded border object-cover" /> }
-                    <label class="cursor-pointer rounded-lg border px-3 py-2 text-sm">
-                        {{ 'dashboard.profileHome.documents.logo' | transloco }}
-                        <input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only" (change)="onPhotoSelected($event, 'logo')" />
-                    </label>
-                </div>
+                @if (companyError(); as e) {
+                    <p class="text-sm text-red-600" role="alert">{{ e | transloco }}</p>
+                }
             </section>
         } @else {
             <p class="text-sm opacity-70">{{ 'dashboard.empty.reviews' | transloco }}</p>
         }
     </div>
+}
+
+@if (helpImages(); as images) {
+    <image-help-modal [images]="images" altKey="professional.goodPracticesAlt" (closed)="helpImages.set(null)" />
+}
+@if (goodPracticesVideoOpen()) {
+    <video-modal videoUrl="assets/video/help-good-practices-for-pro.mp4" (closed)="goodPracticesVideoOpen.set(false)" />
 }

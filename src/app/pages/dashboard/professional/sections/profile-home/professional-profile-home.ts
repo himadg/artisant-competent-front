@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormArray, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
@@ -28,10 +28,13 @@ import {
 import { ALLOWED_DOCUMENT_TYPES, ALLOWED_IMAGE_TYPES, isFileTypeAllowed } from '../../../../../core/utils/file-types';
 import { AddressFields, addressGroupControls } from '../../../../../shared/components/address-fields/address-fields';
 import { DiplomaLabel } from '../../../../../shared/components/diploma-label/diploma-label';
+import { ImageHelpModal } from '../../../../../shared/components/image-help-modal/image-help-modal';
+import { VideoModal } from '../../../../../shared/components/video-modal/video-modal';
 import { ProfessionalDashboardStateService, ProTab } from '../../professional-dashboard-state.service';
 
 const WEEK_DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const;
 const DESCRIPTION_MAX = 2000;
+const REMARKS_MAX = 500;
 
 interface SavedDay { day: string; closed: boolean; onCall: boolean; intervals: { start: string; end: string }[] }
 type SiretStatus = 'idle' | 'loading' | 'valid' | 'invalid' | 'closed';
@@ -55,6 +58,20 @@ const mediatorAllOrNone: ValidatorFn = (g: AbstractControl): ValidationErrors | 
   return values.some(Boolean) && !values.every(Boolean) ? { mediatorIncomplete: true } : null;
 };
 
+const GOOD_PRACTICES_IMAGES = [
+  'assets/img/help-good-practices-for-pro-1.png',
+  'assets/img/help-good-practices-for-pro-2.png',
+  'assets/img/help-good-practices-for-pro-3.png',
+] as const;
+const MEDIATOR_GUIDE_IMAGES = ['assets/img/help-consumer-ombudsman.png'] as const;
+const DOC_OBLIGATIONS_IMAGES = ['assets/img/help-doc-obligations-pro.jpeg'] as const;
+const DESCRIPTION_GUIDE_IMAGES = ['assets/img/help-company-description.jpeg'] as const;
+const WORK_ADDRESS_GUIDE_IMAGES = ['assets/img/help-working-address.png'] as const;
+const HOURS_GUIDE_IMAGES = ['assets/img/help-hours-vacations-oncalls.png'] as const;
+const CMOD_GUIDE_IMAGES = ['assets/img/help-cmod.jpeg'] as const;
+/** Expérience à partir de laquelle le guide CMOD s'affiche (comme dans l'ancien formulaire). */
+const CMOD_MIN_YEARS = 3;
+
 const DOCUMENT_ERROR_KEYS: Record<string, string> = {
   INSURANCE_EXPIRED: 'dashboard.profileHome.errors.insuranceExpired',
   DUPLICATE_INSURANCE: 'dashboard.profileHome.errors.duplicateInsurance',
@@ -64,8 +81,9 @@ const DOCUMENT_ERROR_KEYS: Record<string, string> = {
   selector: 'professional-profile-home',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, FormsModule, ReactiveFormsModule, TranslocoModule, AddressFields, DiplomaLabel],
+  imports: [DatePipe, FormsModule, ReactiveFormsModule, TranslocoModule, AddressFields, DiplomaLabel, ImageHelpModal, VideoModal],
   templateUrl: './professional-profile-home.html',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   styleUrl: './professional-profile-home.scss',
 })
 export class ProfessionalProfileHome implements OnInit {
@@ -97,6 +115,18 @@ export class ProfessionalProfileHome implements OnInit {
   readonly missing = computed(() => new Set<MissingProfileField>(this.status()?.missingFields ?? []));
   readonly resubmitting = signal(false);
 
+  // ── Aides (modes d'emploi) ─────────────────────────────────────────────
+  readonly GOOD_PRACTICES_IMAGES = GOOD_PRACTICES_IMAGES;
+  readonly MEDIATOR_GUIDE_IMAGES = MEDIATOR_GUIDE_IMAGES;
+  readonly DOC_OBLIGATIONS_IMAGES = DOC_OBLIGATIONS_IMAGES;
+  readonly DESCRIPTION_GUIDE_IMAGES = DESCRIPTION_GUIDE_IMAGES;
+  readonly WORK_ADDRESS_GUIDE_IMAGES = WORK_ADDRESS_GUIDE_IMAGES;
+  readonly HOURS_GUIDE_IMAGES = HOURS_GUIDE_IMAGES;
+  readonly CMOD_GUIDE_IMAGES = CMOD_GUIDE_IMAGES;
+  /** Images de la fenêtre d'aide ouverte (null = fermée). */
+  readonly helpImages = signal<readonly string[] | null>(null);
+  readonly goodPracticesVideoOpen = signal(false);
+
   /** Dossier refusé, profil corrigé : renvoi en validation (le back revérifie que le profil est complet). */
   async resubmit(): Promise<void> {
     const d = this.data();
@@ -123,7 +153,6 @@ export class ProfessionalProfileHome implements OnInit {
     lastName: ['', [Validators.required, Validators.maxLength(100), Validators.pattern(NAME_REGEXP)]],
     email: ['', [Validators.required, Validators.email]],
     managerPhone: ['', [Validators.required, phoneFrValidator]],
-    professionalEmail: ['', optionalEmailValidator],
     gender: ['', Validators.required],
     birthDate: ['', [Validators.required, pastDateValidator, adultValidator]],
     address: this.fb.nonNullable.group(addressGroupControls()),
@@ -141,6 +170,7 @@ export class ProfessionalProfileHome implements OnInit {
       companyName: ['', [Validators.required, Validators.maxLength(150), (c: AbstractControl) => this.companyNameMatchesSiret(c)]],
       siret: ['', [Validators.required, siretFormat, () => this.siretStatusError()]],
       companyStatus: ['', Validators.required],
+      professionalEmail: ['', optionalEmailValidator],
       description: ['', [Validators.required, Validators.maxLength(DESCRIPTION_MAX)]],
       tradeIds: [[] as string[], Validators.required],
       workAddress: this.fb.nonNullable.group(addressGroupControls()),
@@ -161,15 +191,16 @@ export class ProfessionalProfileHome implements OnInit {
       mediatorWebsite: ['', urlValidator],
       mediatorContactMethod: [''],
       mediatorAdditionalInfo: ['', Validators.maxLength(500)],
-      additionalRemarks: ['', Validators.maxLength(500)],
+      additionalRemarks: ['', Validators.maxLength(REMARKS_MAX)],
       trustName: [''],
       trustPhone: ['', optionalPhoneFrValidator],
       suppliers: [[] as string[]],
-      companyRemarks: ['', Validators.maxLength(500)],
+      companyRemarks: ['', Validators.maxLength(REMARKS_MAX)],
     },
     { validators: [trustedContactValidator, mediatorAllOrNone] },
   );
   readonly allTrades = signal<{ id: string; name: string }[]>([]);
+  readonly remarksMax = REMARKS_MAX;
   readonly savingCompany = signal(false);
   readonly companyError = signal<string | null>(null);
   readonly hoursTouched = signal(false);
@@ -204,6 +235,11 @@ export class ProfessionalProfileHome implements OnInit {
     this.companyForm.controls.description.valueChanges
       .pipe(takeUntilDestroyed())
       .subscribe((v) => this.descriptionLength.set(v.length));
+  }
+
+  /** Lu directement sur le contrôle : le formulaire est hydraté sans émettre de valueChanges. */
+  showCmodGuide(): boolean {
+    return (this.companyForm.controls.yearsExperience.value ?? 0) >= CMOD_MIN_YEARS;
   }
 
   get hours(): FormArray<FormGroup> {
@@ -241,7 +277,6 @@ export class ProfessionalProfileHome implements OnInit {
       lastName: d?.lastName ?? '',
       email: d?.email ?? '',
       managerPhone: p.managerPhone ?? '',
-      professionalEmail: p.professionalEmail ?? '',
       gender: d?.gender ?? '',
       birthDate: d?.birthDate ? String(d.birthDate).slice(0, 10) : '',
       address,
@@ -253,6 +288,7 @@ export class ProfessionalProfileHome implements OnInit {
         companyName: p.companyName ?? '',
         siret: p.siret ?? '',
         companyStatus: p.companyStatus ?? '',
+        professionalEmail: p.professionalEmail ?? '',
         description: p.description ?? '',
         tradeIds: (p.trades ?? []).map((t: { id: string }) => t.id),
         workAddress,
@@ -372,10 +408,7 @@ export class ProfessionalProfileHome implements OnInit {
     try {
       await firstValueFrom(this.userApi.updateUser(d.id, payload as never));
       await firstValueFrom(
-        this.userApi.patchProfessional(d.id, {
-          managerPhone: normalizePhone(v.managerPhone),
-          professionalEmail: v.professionalEmail.trim() || null,
-        }),
+        this.userApi.patchProfessional(d.id, { managerPhone: normalizePhone(v.managerPhone) }),
       );
       this.saved.address = JSON.stringify(v.address);
       this.flash.set({ type: 'success', key: 'dashboard.profileHome.saved' });
@@ -589,6 +622,7 @@ export class ProfessionalProfileHome implements OnInit {
     const payload: Record<string, unknown> = {
       companyName: v.companyName.trim(),
       companyStatus: v.companyStatus,
+      professionalEmail: v.professionalEmail.trim() || null,
       description: v.description.trim(),
       tradeIds: v.tradeIds,
       onCall: v.onCall,

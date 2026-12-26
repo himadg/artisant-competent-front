@@ -2980,7 +2980,7 @@
     },
     "chooseType": "Quel type de compte souhaitez-vous créer ?",
     "title": "Inscription du particulier",
-    "workingAddressHelpAlt": "Mode d'emploi adresse de géolocalisation",
+    "workingAddressHelpAlt": "Mode d'emploi adresse",
     "addPhoto": "Ajouter une photo",
     "addId": "Ajouter une carte d'identité",
     "addRib": "Ajouter un RIB",
@@ -3146,7 +3146,7 @@
       "guideAlt": "Mode d'emploi conseils vente"
     },
     "workAddress": {
-      "guideBtn": "Mode d'emploi - Adresse de géolocalisation"
+      "guideBtn": "Mode d'emploi - Adresse"
     },
     "cmod": {
       "guideBtn": "Mode d'emploi - Conseiller à Maître d'Ouvrage Digital (CMOD)",
@@ -3864,6 +3864,7 @@
         "missing": "manque :"
       },
       "company": {
+        "logo": "Ajouter ou changer le logo (facultatif)",
         "empty": "Vous n'avez pas encore de profil entreprise.",
         "add": "Ajouter un profil",
         "status": "Statut",
@@ -3941,6 +3942,13 @@
       "locked": "Cette rubrique sera disponible une fois votre compte validé.",
       "professionalEmail": "Email professionnel",
       "documents": {
+        "help": {
+          "title": "Assurance obligatoire et justificatifs professionnels",
+          "insurance": "Une assurance RC Pro ou décennale en cours de validité est obligatoire pour que votre profil soit complet.",
+          "others": "Ajoutez aussi, dans « Autres documents », les certifications, habilitations, diplômes ou CERFA exigés pour les métiers que vous avez sélectionnés. Chaque professionnel reste responsable de vérifier qu'il respecte les obligations légales, réglementaires et documentaires applicables à son activité.",
+          "warning": "Tout document obligatoire manquant, expiré ou non conforme pourra entraîner le refus ou la suspension de votre inscription.",
+          "examples": "Qualibat, RGE, Qualifelec, QualiPAC, Certibiocide, attestation de capacité frigorifique, CERFA obligatoires, diplômes, habilitations, certifications professionnelles, attestations employeur, justificatifs de qualification, etc."
+        },
         "insurance": "Assurance RC Pro ou Décennale",
         "insuranceHint": "Obligatoire : l'une des deux suffit. Indiquez sa date de fin de validité.",
         "insuranceType": "Type d'assurance",
@@ -3949,11 +3957,10 @@
           "DECENNIAL": "Attestation décennale"
         },
         "expiry": "Date de fin de validité",
-        "other": "Autres documents (diplômes…) — facultatif",
+        "other": "Autres documents (diplômes…)",
         "view": "Voir",
         "delete": "Supprimer",
-        "confirmDelete": "Supprimer ce document ?",
-        "logo": "Ajouter ou changer le logo (facultatif)"
+        "confirmDelete": "Supprimer ce document ?"
       }
     },
     "title": "Mon compte",
@@ -4388,6 +4395,7 @@
       "mediatorAdditionalInfo": "Informations complémentaires",
       "mediatorNone": "Aucun médiateur renseigné",
       "additionalRemarks": "Remarques personnelles",
+      "additionalRemarksHint": "Précisions vous concernant",
       "companyInfo": "Infos entreprise",
       "siret": "SIRET",
       "companyName": "Raison sociale",
@@ -4400,6 +4408,7 @@
       "onCallYes": "Oui",
       "onCallNo": "Non",
       "companyRemarks": "Remarques entreprise",
+      "companyRemarksHint": "Précisions sur votre entreprise",
       "noneProvided": "Non renseigné",
       "expiresOn": "Expire le",
       "description": "Description",

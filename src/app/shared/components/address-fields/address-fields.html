@@ -1,5 +1,7 @@
 <fieldset class="grid gap-3 sm:grid-cols-2" [formGroup]="group()">
     <legend class="mb-1 text-sm font-medium">{{ legend() | transloco }} *</legend>
+    <!-- Contenu facultatif sous la légende (ex. bouton d'aide) ; masqué s'il n'y en a pas. -->
+    <div class="sm:col-span-2 empty:hidden"><ng-content /></div>
     <input
         [attr.name]="prefix() + '-num'"
         formControlName="streetNumber"

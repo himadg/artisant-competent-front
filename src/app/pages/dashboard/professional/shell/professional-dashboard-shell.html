@@ -7,12 +7,6 @@
 } @else if (data(); as pro) {
     @if (pro.status === 'ACTIVE' || pro.status === 'PENDING_VALIDATION' || pro.status === 'REJECTED') {
         <div class="h-dvh pro-layout">
-            <div
-                class="mobile-notification-bell"
-                [style.top.rem]="stripeSetupNeeded() || stripeActionNeeded() ? '12' : '1'"
-            >
-                <notification-bell></notification-bell>
-            </div>
 
             <!-- ═══════════════ TOPBAR ═══════════════ -->
             <div class="pro-topbar">
@@ -106,6 +100,13 @@
                     class="pro-content w-full h-full md:w-[32rem] lg:w-[52rem] xl:w-[64rem] md:py-8"
                     [class.pro-content--page-scroll]="isLongPage() && !moreMenuContentDisplayed()"
                 >
+                    <!-- Mobile : dans le contenu qui défile, pour partir avec la page. -->
+                    <div
+                        class="mobile-notification-bell"
+                        [style.top.rem]="stripeSetupNeeded() || stripeActionNeeded() ? '12' : '1'"
+                    >
+                        <notification-bell></notification-bell>
+                    </div>
                     @if (!isPaymentsSection()) {
                         @if (stripeSetupNeeded()) {
                             <div class="stripe-status-banner stripe-status-banner--setup">
@@ -162,52 +163,47 @@
                                         </svg>
                                     </button>
                                 }
-                                @if (pro.professionalProfile.logoUrl) {
-                                    <div
-                                        class="pro-badge-company pro-story-trigger"
-                                        [class.pro-badge-company--story-tips]="tipsStories().length > 0"
-                                        [title]="
-                                            tipsStories().length
-                                                ? ('dashboard.pro.storyViewHint' | transloco)
-                                                : ('dashboard.pro.storyAddTipsHint' | transloco)
-                                        "
-                                        (click)="onStoryCircleClick('TIPS')"
-                                    >
-                                        @if (pro.professionalProfile.logoUrl) {
-                                            <img
-                                                [src]="pro.professionalProfile.logoUrl"
-                                                [alt]="'common.logo' | transloco"
-                                                class="pro-badge-logo"
-                                            />
-                                        } @else {
-                                            <small>
-                                                <p>Artisan</p>
-                                                <strong>COMPÉTENT</strong>
-                                            </small>
-                                        }
-                                        @if (uploadingStoryType() === 'TIPS') {
-                                            <div class="pro-story-uploading-ring"></div>
-                                        }
-                                        @if (canAddTipsStory()) {
-                                            <button
-                                                type="button"
-                                                class="pro-story-add-btn pro-story-add-btn--tips"
-                                                [title]="'dashboard.pro.storyAddTipsHint' | transloco"
-                                                (click)="onAddStoryClick($event, 'TIPS')"
+                                <div
+                                    class="pro-badge-company pro-story-trigger"
+                                    [class.pro-badge-company--story-tips]="tipsStories().length > 0"
+                                    [title]="
+                                        tipsStories().length
+                                            ? ('dashboard.pro.storyViewHint' | transloco)
+                                            : ('dashboard.pro.storyAddTipsHint' | transloco)
+                                    "
+                                    (click)="onStoryCircleClick('TIPS')"
+                                >
+                                    @if (pro.professionalProfile.logoUrl) {
+                                        <img
+                                            [src]="pro.professionalProfile.logoUrl"
+                                            [alt]="'common.logo' | transloco"
+                                            class="pro-badge-logo"
+                                        />
+                                    } @else {
+                                        <iconify-icon icon="lucide:building-2" class="pro-badge-placeholder"></iconify-icon>
+                                    }
+                                    @if (uploadingStoryType() === 'TIPS') {
+                                        <div class="pro-story-uploading-ring"></div>
+                                    }
+                                    @if (canAddTipsStory()) {
+                                        <button
+                                            type="button"
+                                            class="pro-story-add-btn pro-story-add-btn--tips"
+                                            [title]="'dashboard.pro.storyAddTipsHint' | transloco"
+                                            (click)="onAddStoryClick($event, 'TIPS')"
+                                        >
+                                            <svg
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                stroke-width="2.5"
                                             >
-                                                <svg
-                                                    viewBox="0 0 24 24"
-                                                    fill="none"
-                                                    stroke="currentColor"
-                                                    stroke-width="2.5"
-                                                >
-                                                    <line x1="12" y1="5" x2="12" y2="19" />
-                                                    <line x1="5" y1="12" x2="19" y2="12" />
-                                                </svg>
-                                            </button>
-                                        }
-                                    </div>
-                                }
+                                                <line x1="12" y1="5" x2="12" y2="19" />
+                                                <line x1="5" y1="12" x2="19" y2="12" />
+                                            </svg>
+                                        </button>
+                                    }
+                                </div>
                             </div>
 
                             <div class="pro-user-info">
