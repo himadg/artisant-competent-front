@@ -2950,7 +2950,7 @@
     },
     "chooseType": "What type of account would you like to create?",
     "title": "Sign up as an individual",
-    "workingAddressHelpAlt": "Geolocation address instructions",
+    "workingAddressHelpAlt": "Address instructions",
     "addPhoto": "Add a photo",
     "addId": "Add an ID card",
     "addRib": "Add bank account (RIB)",
@@ -3084,7 +3084,7 @@
       "intro3": "Each professional is responsible for verifying that they comply with the legal, regulatory and documentary obligations applicable to their activity.",
       "warning": "Any missing, expired or non-compliant mandatory document may result in the refusal or suspension of registration.",
       "consultHelper": "For guidance, consult the following document:",
-      "obligationsBtn": "Employment mode - Your documentary obligations and insurance by trade",
+      "obligationsBtn": "User guide - Your documentary obligations and insurance by trade",
       "examplesLabel": "Examples:",
       "examples": "RC Pro, decennial insurance, Qualibat, RGE, Qualifelec, QualiPAC, Certibiocide, refrigeration capacity certificate, mandatory CERFA forms, diplomas, accreditations, professional certifications, employer certificates, qualification documents, etc.",
       "colName": "Name the document explicitly",
@@ -3100,7 +3100,7 @@
     "confirmDeleteFile": "Delete this file?",
     "onCall": "I am on call 24/7",
     "requiredFieldsNotice": "All required fields are marked with a *",
-    "goodPracticesBtn": "Employment mode - View good practices",
+    "goodPracticesBtn": "User guide - View good practices",
     "goodPracticesAlt": "Professional good practices",
     "insuranceExplanation": "Please provide your RC Pro insurance, your decennial insurance, or both. At least one complete insurance is required.",
     "hours": {
@@ -3116,7 +3116,7 @@
       "guideAlt": "Sales tips instructions"
     },
     "workAddress": {
-      "guideBtn": "User guide - Geolocation address"
+      "guideBtn": "User guide - Address"
     },
     "cmod": {
       "guideBtn": "User guide - Digital Project Owner Advisor (CMOD)",
@@ -3253,7 +3253,7 @@
     "stripeInfo": "Once your registration has been approved by the administrator, remember to create your Stripe account from the \"{{tab}}\" tab of your dashboard: it's required to appear in the results of client searches, receive requests and payments.",
     "mediator": {
       "title": "My consumer mediator",
-      "guideBtn": "Employment mode - Consumer mediator user guide",
+      "guideBtn": "User guide - Consumer mediator",
       "description": "As a professional, you are legally required to designate a consumer mediator and share their contact details with your clients. Fill in your mediator's information below. If you don't have one yet, check the guide above to choose one.",
       "name": "Mediator name",
       "namePlaceholder": "E.g.: CM2C, CNPM Médiation Consommation...",
@@ -3834,6 +3834,7 @@
         "missing": "missing:"
       },
       "company": {
+        "logo": "Add or change the logo (optional)",
         "empty": "You don't have a company profile yet.",
         "add": "Add a profile",
         "status": "Status",
@@ -3911,6 +3912,13 @@
       "locked": "This section will be available once your account is validated.",
       "professionalEmail": "Professional email",
       "documents": {
+        "help": {
+          "title": "Mandatory insurance and professional documents",
+          "insurance": "A valid professional liability (RC Pro) or ten-year (décennale) insurance is required for your profile to be complete.",
+          "others": "Also add, under “Other documents”, the certifications, authorisations, diplomas or CERFA forms required for the trades you selected. Each professional remains responsible for checking that they comply with the legal, regulatory and documentary obligations applicable to their business.",
+          "warning": "Any missing, expired or non-compliant mandatory document may lead to the rejection or suspension of your registration.",
+          "examples": "Qualibat, RGE, Qualifelec, QualiPAC, Certibiocide, refrigerant handling certificate, mandatory CERFA forms, diplomas, authorisations, professional certifications, employer certificates, proof of qualification, etc."
+        },
         "insurance": "Professional liability (RC Pro) or ten-year (décennale) insurance",
         "insuranceHint": "Required: either one is enough. Enter its expiry date.",
         "insuranceType": "Insurance type",
@@ -3919,11 +3927,10 @@
           "DECENNIAL": "Ten-year insurance certificate (décennale)"
         },
         "expiry": "Expiry date",
-        "other": "Other documents (diplomas…) — optional",
+        "other": "Other documents (diplomas…)",
         "view": "View",
         "delete": "Delete",
-        "confirmDelete": "Delete this document?",
-        "logo": "Add or change the logo (optional)"
+        "confirmDelete": "Delete this document?"
       }
     },
     "title": "Dashboard",
@@ -4358,6 +4365,7 @@
       "mediatorAdditionalInfo": "Additional information",
       "mediatorNone": "No mediator provided",
       "additionalRemarks": "Personal remarks",
+      "additionalRemarksHint": "Details about yourself",
       "companyInfo": "Company information",
       "siret": "SIRET",
       "companyName": "Company name",
@@ -4370,6 +4378,7 @@
       "onCallYes": "Yes",
       "onCallNo": "No",
       "companyRemarks": "Company remarks",
+      "companyRemarksHint": "Details about your company",
       "noneProvided": "Not provided",
       "expiresOn": "Expires on",
       "description": "Description",

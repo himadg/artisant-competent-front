@@ -230,6 +230,13 @@
   border-radius: 50%;
 }
 
+/* Pas de logo : icône d'entreprise, comme le placeholder de user-avatar. */
+.pro-badge-placeholder {
+  font-size: 2rem;
+  color: var(--primary-beige);
+  opacity: 0.7;
+}
+
 /* Stories : les cercles bleu (photo) et blanc (logo) déclenchent l'upload/suppression */
 .pro-story-trigger {
   cursor: pointer;
@@ -439,9 +446,13 @@
 
   .mobile-notification-bell {
     display: block;
-    position: fixed;
+    position: absolute;
     right: 1rem;
     z-index: 10;
+  }
+
+  .pro-content {
+    position: relative;
   }
 
   notification-bell {
