@@ -108,6 +108,8 @@ export class ChatService {
       const updated = {
         ...conversation,
         lastMessage: { content: message.content, type: message.type, createdAt: message.createdAt },
+        // Devis envoyé à l'instant : le menu doit aussitôt proposer « Modifier le devis ».
+        quoteStatus: message.quoteStatus ?? conversation.quoteStatus,
       };
       return [updated, ...list.filter((c) => c.id !== conversationId)];
     });
@@ -139,7 +141,14 @@ export class ChatService {
       }
       this.incomingMessage.set(message);
     });
-    this.socket.on('message:updated', (message: ConversationMessage) => this.updatedMessage.set(message));
+    this.socket.on('message:updated', (message: ConversationMessage) => {
+      if (message.quoteStatus) {
+        this.conversations.update((list) =>
+          list.map((c) => (c.id === message.conversationId ? { ...c, quoteStatus: message.quoteStatus } : c)),
+        );
+      }
+      this.updatedMessage.set(message);
+    });
     this.socket.on('connect_error', (err) => console.warn('Connexion WebSocket messagerie échouée', err));
   }
 

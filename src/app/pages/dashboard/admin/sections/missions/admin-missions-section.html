@@ -124,6 +124,11 @@
                                 {{ 'dashboard.admin.missions.invoiceDocument' | transloco }}
                             </button>
                         }
+                        <signature-evidence-panel
+                            kind="quote"
+                            [targetId]="mission.quote.id"
+                            [label]="'dashboard.admin.missions.evidence.quote' | transloco"
+                        />
                         @if (!mission.quoteSignedPdfUrl && !mission.invoiceUrl) {
                             <p class="text-sm text-gray-500">{{ 'dashboard.admin.noResults' | transloco }}</p>
                         }
@@ -196,6 +201,18 @@
                                 }
                                 @if (report.leveeSignedPdfUrl) {
                                     <button type="button" class="block text-sm text-blue-600 underline" (click)="modalDocument.set({url: report.leveeSignedPdfUrl!})">{{ 'dashboard.admin.missions.viewLeveePv' | transloco }}</button>
+                                }
+                                <signature-evidence-panel
+                                    kind="completion-report"
+                                    [targetId]="report.id"
+                                    [label]="'dashboard.admin.missions.evidence.report' | transloco"
+                                />
+                                @if (report.reservations.length) {
+                                    <signature-evidence-panel
+                                        kind="levee"
+                                        [targetId]="report.id"
+                                        [label]="'dashboard.admin.missions.evidence.levee' | transloco"
+                                    />
                                 }
                                 @if (report.reservations.length) {
                                     <div class="mt-3 space-y-2">

@@ -91,8 +91,7 @@ export class MissionDetailComponent {
     void this.router.navigate([], { relativeTo: this.route, queryParams: { tab }, queryParamsHandling: 'merge', replaceUrl: true });
   }
 
-  /** Recharge aussi dès qu'une notification temps réel arrive, le webhook de signature n'étant
-   * jamais synchrone avec le retour du widget. */
+  /** Recharge aussi dès qu'une notification temps réel arrive : l'autre partie vient d'agir. */
   private lastNotificationId: string | null = null;
   constructor() {
     effect(() => {
@@ -113,8 +112,8 @@ export class MissionDetailComponent {
       untracked(() => this.resetLocalState());
     });
 
-    // Recharge la ressource de l'onglet ouvert à chaque fois (un webhook peut avoir mis à jour le
-    // statut après qu'on ait quitté l'onglet, cf. awaitingStatusUpdate côté completion-report-preview).
+    // Recharge la ressource de l'onglet ouvert à chaque fois (l'autre partie peut avoir
+    // changé le statut entre-temps).
     effect(() => {
       const tab = this.activeTab();
       untracked(() => {

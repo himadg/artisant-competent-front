@@ -37,6 +37,12 @@
                                 }}
                             </button>
                         }
+                        @if (canModifyQuote() && !comingSoonEnabled) {
+                            <button type="button" (click)="modifyQuote.emit(conversation().demandId); closeActionsMenu()">
+                                <iconify-icon icon="lucide:file-pen"></iconify-icon>
+                                {{ 'quote.modify.action' | transloco }}
+                            </button>
+                        }
                         @if (conversation().missionId) {
                             <button type="button" (click)="reportDispute.emit(); closeActionsMenu()">
                                 <iconify-icon icon="lucide:flag"></iconify-icon>
@@ -108,7 +114,7 @@
                     }
                     <span class="chat-bubble-time">{{ formatBubbleTime(message.createdAt) }}</span>
                 </div>
-                @if (conversation().isAuthor && message.type === 'QUOTE' && message.quoteStatus === 'PENDING_PAYMENT' && !isLocked() && !comingSoonEnabled) {
+                @if (conversation().isAuthor && message.type === 'QUOTE' && message.quoteStatus === 'PENDING_PAYMENT' && isLatestOfQuote(message) && !isLocked() && !comingSoonEnabled) {
                     <div class="chat-quote-milestone">
                         <span class="chat-quote-milestone-line"></span>
                         <button

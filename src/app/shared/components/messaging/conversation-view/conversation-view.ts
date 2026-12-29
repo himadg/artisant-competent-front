@@ -57,6 +57,7 @@ export class ConversationView {
   readonly declineOffer = output<void>();
   readonly createQuote = output<string>();
   readonly viewQuote = output<string>();
+  readonly modifyQuote = output<string>();
   readonly leaveReview = output<void>();
   readonly reportDispute = output<void>();
   readonly openDemand = output<string>();
@@ -123,6 +124,11 @@ export class ConversationView {
     return !this.conversation().isAuthor && !(status === 'SIGNED_BY_PRO' || status === 'PENDING_PAYMENT' || status === 'PAID');
   });
 
+  /** Devis envoyé, pas encore signé par le client : l'artisan peut le reprendre. */
+  readonly canModifyQuote = computed(
+    () => !this.conversation().isAuthor && this.conversation().quoteStatus === 'SIGNED_BY_PRO',
+  );
+
   /** Verrouille la conversation (saisie désactivée) si la demande est annulée, ou si elle est
    * devenue indisponible parce qu'un AUTRE pro a été retenu (son devis à lui n'est pas PAID) — la
    * conversation du pro dont le devis est payé (devenue la mission) reste ouverte. */
@@ -177,6 +183,11 @@ export class ConversationView {
     this.sendAttachment.emit(file);
   }
 
+  /** Un devis modifié est annoncé par plusieurs messages (le plus récent en premier) : un seul bouton payer. */
+  isLatestOfQuote(message: ConversationMessage): boolean {
+    return this.messages().find((m) => m.quoteId === message.quoteId)?.id === message.id;
+  }
+
   openQuoteMessage(message: ConversationMessage): void {
     if (this.comingSoonEnabled || !message.quoteId) return;
     if (message.quoteStatus === 'PENDING_PAYMENT' || message.quoteStatus === 'PAID') {
@@ -184,6 +195,12 @@ export class ConversationView {
         .getSignedPdfUrl(message.quoteId)
         .then(({ url }) => window.open(url, '_blank', 'noopener'))
         .catch(() => this.flashMessage.set({ type: 'error', key: 'errors.unknown' }));
+      return;
+    }
+    // L'artisan a repris son devis : il retrouve son formulaire, le client attend la nouvelle version.
+    if (message.quoteStatus === 'DRAFT') {
+      if (this.conversation().isAuthor) this.flashMessage.set({ type: 'info', key: 'quote.modify.inProgress' });
+      else this.createQuote.emit(this.conversation().demandId);
       return;
     }
     this.viewQuote.emit(message.quoteId);

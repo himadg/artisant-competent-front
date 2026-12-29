@@ -28,7 +28,7 @@ import {
 import { ProfessionalDashboardData } from '../../interfaces/professional-dashboard';
 import { DemandDetail } from '../../interfaces/demand';
 import { QuotePreview } from '../quote-preview/quote-preview';
-import { YoutrustSignatureWidget } from '../youtrust-signature-widget/youtrust-signature-widget';
+import { SignatureDialog } from '../signature-dialog/signature-dialog';
 
 // Discriminant purement interne (routage vers le bon signal dans linesSignal()) — ce n'est pas une
 // forme de donnée, donc pas dans shared/interfaces/ contrairement à QuoteLineItem/QuoteDocumentDraft.
@@ -97,7 +97,7 @@ function generateQuoteNumber(): string {
   selector: 'quote-modal',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslocoModule, DecimalPipe, QuotePreview, YoutrustSignatureWidget],
+  imports: [TranslocoModule, DecimalPipe, QuotePreview, SignatureDialog],
   templateUrl: './quote-modal.html',
   styleUrl: './quote-modal.scss',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -576,11 +576,8 @@ export class QuoteModal implements OnInit {
       .finally(() => this.saving.set(false));
   }
 
-  // Rempli une fois la Signature Request YouTrust créée : affiche le widget de signature du pro
-  // (cf. quote-modal.html) — le devis ne passe réellement en SENT qu'une fois cette signature
-  // confirmée côté serveur par webhook (cf. onProSigned), jamais directement à la réponse de send().
-  readonly signatureLink = signal<string | null>(null);
-  readonly isSandbox = signal(false);
+  /** Devis figé, en attente de la signature de l'artisan : il n'est envoyé au client qu'une fois signé. */
+  readonly quoteToSign = signal<string | null>(null);
 
   sendQuote(): void {
     if (this.saving() || this.sending()) return;
@@ -592,17 +589,7 @@ export class QuoteModal implements OnInit {
     this.sending.set(true);
     this.persistDraft()
       .then(() => this.quoteService.send(this.demandId()))
-      .then(({ signatureLink, isSandbox, alreadySigned }) => {
-        if (!signatureLink) {
-          this.flash.set({
-            type: 'error',
-            key: alreadySigned ? 'quote.actions.alreadySignedPending' : 'errors.unknown',
-          });
-          return;
-        }
-        this.signatureLink.set(signatureLink);
-        this.isSandbox.set(isSandbox);
-      })
+      .then(({ quoteId }) => this.quoteToSign.set(quoteId))
       .catch((err: unknown) => {
         const hasFieldErrors = !!(err as { error?: { errors?: unknown[] } })?.error?.errors;
         if (hasFieldErrors) this.attemptedSend.set(true);
@@ -614,11 +601,8 @@ export class QuoteModal implements OnInit {
       .finally(() => this.sending.set(false));
   }
 
-  // Signature du pro confirmée côté widget YouTrust (cf. YoutrustSignatureWidget.success) — la
-  // bascule réelle en SENT + l'envoi du message dans la conversation se font côté serveur via
-  // webhook, on ferme simplement le formulaire ici.
   onProSigned(): void {
-    this.signatureLink.set(null);
+    this.quoteToSign.set(null);
     this.flash.set({ type: 'success', key: 'quote.actions.sendSuccess' });
     this.close();
   }

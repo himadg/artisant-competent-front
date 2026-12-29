@@ -57,6 +57,9 @@
         <div class="mission-body">
             @if (activeTab() === 'infos') {
                 <section class="mission-section">
+                    @if (!mission.quote.earlyStartAccepted) {
+                        <p class="mission__notice mb-6">{{ 'mission.infos.earlyStartRefused' | transloco }}</p>
+                    }
                     <h2>{{ 'mission.infos.description' | transloco }}</h2>
                     <p class="mb-6 whitespace-pre-line">{{ mission.demand.description }}</p>
 

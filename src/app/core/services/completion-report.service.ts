@@ -8,13 +8,10 @@ import {
   RecordDecisionPayload,
   ReservationLeveeUpdatePayload,
 } from '../../shared/interfaces/mission-completion-report';
-import { SignatureLinkResult } from '../../shared/interfaces/quote';
-import { LangService } from './lang.service';
 
 @Injectable({ providedIn: 'root' })
 export class CompletionReportService {
   private readonly http = inject(HttpClient);
-  private readonly langService = inject(LangService);
 
   private base(missionId: string): string {
     return `/missions/${missionId}/completion-report`;
@@ -54,12 +51,9 @@ export class CompletionReportService {
     return firstValueFrom(this.http.post<{ created: boolean }>(`${this.base(missionId)}/${reportId}/decision`, dto));
   }
 
-  sign(missionId: string, reportId: string): Promise<SignatureLinkResult> {
-    return firstValueFrom(
-      this.http.post<SignatureLinkResult>(`${this.base(missionId)}/${reportId}/sign`, {
-        lang: this.langService.lang(),
-      }),
-    );
+  /** Reprend un PV envoyé, tant que le client n'a rien décidé. */
+  reopen(missionId: string): Promise<MissionCompletionReport> {
+    return firstValueFrom(this.http.post<MissionCompletionReport>(`${this.base(missionId)}/reopen`, {}));
   }
 
   updateReservationLevee(missionId: string, reservationId: string, dto: ReservationLeveeUpdatePayload): Promise<void> {
@@ -70,11 +64,10 @@ export class CompletionReportService {
     return firstValueFrom(this.http.post<{ created: boolean }>(`${this.base(missionId)}/${reportId}/levee/submit`, {}));
   }
 
-  signLevee(missionId: string, reportId: string): Promise<SignatureLinkResult> {
+  /** Reprend une levée envoyée, tant que le client ne l'a pas signée. */
+  reopenLevee(missionId: string, reportId: string): Promise<MissionCompletionReport> {
     return firstValueFrom(
-      this.http.post<SignatureLinkResult>(`${this.base(missionId)}/${reportId}/levee/sign`, {
-        lang: this.langService.lang(),
-      }),
+      this.http.post<MissionCompletionReport>(`${this.base(missionId)}/${reportId}/levee/reopen`, {}),
     );
   }
 

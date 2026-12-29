@@ -38,6 +38,7 @@ export interface MissionDetail {
     quoteNumber: string;
     status: string;
     estimatedStartDate: string | null;
+    earlyStartAccepted: boolean;
     rcProInsurer: string | null;
     rcProPolicyNumber: string | null;
     decennaleInsurer: string | null;

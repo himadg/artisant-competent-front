@@ -1,0 +1,339 @@
+$brand: var(--primary-water-green);
+$muted: #5b6470;
+$line: #dfe3e8;
+
+.sd-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  background: rgb(0 0 0 / 60%);
+}
+
+.sd-box {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 48rem;
+  max-height: 95dvh;
+  overflow: hidden;
+  color: #1d2733;
+  text-align: left;
+  background: #fff;
+  border-radius: 1rem;
+}
+
+.sd-header,
+.sd-footer {
+  display: flex;
+  flex-shrink: 0;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.875rem 1.25rem;
+}
+
+.sd-header {
+  border-bottom: 1px solid $line;
+
+  h2 {
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+
+  p {
+    font-size: 0.8125rem;
+    color: $muted;
+  }
+}
+
+.sd-footer {
+  justify-content: flex-end;
+  border-top: 1px solid $line;
+}
+
+.sd-close {
+  padding: 0.5rem;
+  line-height: 0;
+  border-radius: 0.5rem;
+
+  &:hover {
+    background: #f1f3f5;
+  }
+}
+
+.sd-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1.75rem;
+  min-height: 0;
+  padding: 1.25rem;
+  overflow-y: auto;
+
+  h3 {
+    display: flex;
+    gap: 0.625rem;
+    align-items: center;
+    margin-bottom: 0.75rem;
+    font-weight: 600;
+  }
+}
+
+.sd-loading {
+  display: flex;
+  justify-content: center;
+  padding: 4rem 0;
+}
+
+.sd-step {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 1.625rem;
+  height: 1.625rem;
+  font-size: 0.8125rem;
+  color: #fff;
+  background: $brand;
+  border-radius: 50%;
+}
+
+.sd-pdf {
+  display: block;
+  width: 100%;
+  height: 26rem;
+  margin-bottom: 0.75rem;
+  border: 1px solid $line;
+  border-radius: 0.5rem;
+}
+
+.sd-muted {
+  font-size: 0.8125rem;
+  color: $muted;
+}
+
+.sd-other {
+  padding: 1rem;
+  background: #eef6f8;
+  border-radius: 0.75rem;
+
+  h3 {
+    margin-bottom: 0.25rem;
+    color: $brand;
+  }
+}
+
+.sd-other-consent {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+  font-size: 0.8125rem;
+  white-space: pre-line;
+
+  iconify-icon {
+    flex-shrink: 0;
+    margin-top: 0.125rem;
+    color: $brand;
+  }
+}
+
+.sd-consent {
+  display: flex;
+  gap: 0.75rem;
+  padding: 0.875rem;
+  margin-bottom: 0.625rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  white-space: pre-line;
+  cursor: pointer;
+  border: 1px solid $line;
+  border-radius: 0.75rem;
+
+  &:has(input:checked) {
+    background: #eef6f8;
+    border-color: $brand;
+  }
+
+  input {
+    flex-shrink: 0;
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: $brand;
+  }
+
+  strong {
+    display: block;
+    font-size: 0.75rem;
+    color: $brand;
+  }
+}
+
+.sd-info,
+.sd-error {
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  border-radius: 0.5rem;
+}
+
+.sd-info {
+  color: #6b4a00;
+  background: #fff6e0;
+}
+
+.sd-error {
+  // Hors de la zone qui défile : toujours visible, juste au-dessus du bouton.
+  flex-shrink: 0;
+  margin: 0 1.25rem 0.75rem;
+  color: #a11313;
+  background: #fdecec;
+}
+
+.sd-tabs {
+  display: flex;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  margin-bottom: 0.75rem;
+  background: #f1f3f5;
+  border-radius: 0.625rem;
+
+  button {
+    flex: 1;
+    padding: 0.5rem;
+    font-size: 0.875rem;
+    border-radius: 0.5rem;
+
+    &.active {
+      font-weight: 600;
+      background: #fff;
+      box-shadow: 0 1px 3px rgb(0 0 0 / 12%);
+    }
+  }
+}
+
+.sd-canvas {
+  display: block;
+  width: 100%;
+  height: 11rem;
+  // Le doigt dessine au lieu de faire défiler la page.
+  touch-action: none;
+  cursor: crosshair;
+  border: 1px dashed #9aa4b0;
+  border-radius: 0.75rem;
+}
+
+.sd-row {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 0.5rem;
+}
+
+.sd-name,
+.sd-code {
+  width: 100%;
+  background: #fff;
+  border: 1px solid #9aa4b0;
+  border-radius: 0.75rem;
+}
+
+.sd-name {
+  padding: 1rem;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 1.5rem;
+  font-style: italic;
+}
+
+.sd-code-label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+}
+
+.sd-code {
+  display: block;
+  max-width: 14rem;
+  padding: 0.625rem;
+  margin-bottom: 0.5rem;
+  font-size: 1.75rem;
+  letter-spacing: 0.4rem;
+  text-align: center;
+}
+
+.sd-btn {
+  display: inline-flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  border-radius: 0.625rem;
+
+  &--primary {
+    color: #fff;
+    background: $brand;
+
+    &:disabled {
+      cursor: not-allowed;
+      background: #93b3bc;
+    }
+  }
+
+  &--outline {
+    // Le PDF est déjà affiché au-dessus ; utile sur mobile, où il ne l'est pas.
+    display: none;
+    color: $brand;
+    border: 1px solid $brand;
+  }
+}
+
+.sd-link {
+  font-size: 0.875rem;
+  color: $brand;
+  text-decoration: underline;
+
+  &:disabled {
+    color: #8b95a1;
+    text-decoration: none;
+  }
+}
+
+// Les navigateurs mobiles n'affichent pas un PDF dans une page : on l'ouvre à part.
+@media (width <= 640px), (pointer: coarse) {
+  .sd-pdf {
+    display: none;
+  }
+
+  .sd-btn--outline {
+    display: flex;
+    width: 100%;
+    margin-bottom: 0.75rem;
+  }
+}
+
+@media (width <= 640px) {
+  .sd-backdrop {
+    padding: 0;
+  }
+
+  .sd-box {
+    height: 100dvh;
+    max-height: none;
+    border-radius: 0;
+  }
+
+  .sd-footer {
+    flex-direction: column;
+    align-items: stretch;
+
+    .sd-muted {
+      text-align: center;
+    }
+  }
+}

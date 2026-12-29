@@ -120,12 +120,6 @@ export interface QuotePaymentState {
   instructionsUrl: string | null;
 }
 
-export interface SignatureLinkResult {
-  signatureLink: string | null;
-  isSandbox: boolean;
-  alreadySigned: boolean;
-}
-
 /** Données assemblées pour l'aperçu HTML du devis (quote-preview) : snapshot du brouillon en cours
  * d'édition + identité pro/client récupérées séparément. Sera réutilisée telle quelle pour
  * l'impression PDF finale (Playwright) une fois le devis signé. */
