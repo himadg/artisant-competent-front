@@ -37,6 +37,7 @@ const ERROR_KEYS: Record<string, string> = {
   SIGNATURE_IMAGE_INVALID: 'signature.errors.imageInvalid',
   QUOTE_EXPIRED: 'signature.errors.quoteExpired',
   DEMAND_UNAVAILABLE: 'signature.errors.demandUnavailable',
+  PROFESSIONAL_NOT_ELIGIBLE: 'signature.errors.professionalNotEligible',
 };
 // Le document affiché n'est plus le bon : inutile de laisser l'utilisateur continuer.
 const FATAL_CODES = new Set([
@@ -46,6 +47,7 @@ const FATAL_CODES = new Set([
   'SIGNATURE_FILE_ALTERED',
   'QUOTE_EXPIRED',
   'DEMAND_UNAVAILABLE',
+  'PROFESSIONAL_NOT_ELIGIBLE',
 ]);
 
 /**

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, input, linkedSignal, signal } from '@angular/core';
 import { TranslocoModule } from '@jsverse/transloco';
 import { FlashMessageService } from '../../../../../../core/services/flash-message.service';
 import { SignatureService } from '../../../../../../core/services/signature.service';
@@ -21,11 +21,19 @@ export class SignatureEvidencePanel {
   private readonly signatures = inject(SignatureService);
   private readonly flash = inject(FlashMessageService);
 
-  readonly evidence = signal<SignatureEvidence | null>(null);
+  /** Remis à zéro dès que l'on change de mission : jamais la preuve d'un autre document. */
+  readonly evidence = linkedSignal<string, SignatureEvidence | null>({
+    source: this.targetId,
+    computation: () => null,
+  });
   readonly loading = signal(false);
 
   load(): void {
-    this.run(async () => this.evidence.set(await this.signatures.evidence(this.kind(), this.targetId())));
+    this.run(async () => {
+      const targetId = this.targetId();
+      const evidence = await this.signatures.evidence(this.kind(), targetId);
+      if (targetId === this.targetId()) this.evidence.set(evidence);
+    });
   }
 
   download(): void {
