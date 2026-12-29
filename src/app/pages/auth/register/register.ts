@@ -13,6 +13,7 @@ import { UserType } from '../../../core/utils/common-utils';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, TranslocoModule, RegisterIndividual, RegisterProfessionalShort, RegisterSupplier],
   templateUrl: './register.html',
+  styleUrl: './register.scss',
 })
 export class RegisterPage {
   userType: UserType | null = null;

@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 import { AuthUser } from '../../shared/interfaces/user';
+import { MissingProfileField } from '../../shared/interfaces/professional-profile';
 
 type OpeningHoursUpdate = {
   days: { day: string; closed: boolean; intervals: { start: string; end: string }[] }[];
@@ -71,6 +72,11 @@ export class UserApiService {
     return this.http.get<ProfessionalStatus>(`/professionals/${userId}/status`);
   }
 
+  /** Dossier refusé puis corrigé : le renvoie en validation (profil complet obligatoire). */
+  resubmitProfessional(userId: string): Observable<void> {
+    return this.http.post<void>(`/professionals/${userId}/resubmit`, {});
+  }
+
   /** Sauvegarde partielle du profil entreprise : seuls les champs envoyés sont modifiés. */
   patchProfessional(userId: string, data: Record<string, unknown>): Observable<void> {
     return this.http.patch<void>(`/professionals/${userId}`, data);
@@ -103,10 +109,6 @@ export class UserApiService {
   }
 
 }
-
-export type MissingProfileField =
-  | 'photo' | 'birthDate' | 'gender' | 'personalAddress' | 'companyName' | 'siret'
-  | 'companyStatus' | 'workAddress' | 'description' | 'trade' | 'openingHours' | 'document';
 
 export interface ProfessionalStatus {
   profileComplete: boolean;

@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
+import { AuthService } from './auth.service';
 import { DashboardApiService } from './dashboard-api.service';
 
 /**
@@ -10,7 +11,10 @@ import { DashboardApiService } from './dashboard-api.service';
 @Injectable({ providedIn: 'root' })
 export class DashboardDataService {
   private readonly api = inject(DashboardApiService);
+  private readonly auth = inject(AuthService);
   private readonly cache = new Map<string, Promise<unknown>>();
+  /** Compte pour lequel le cache a été rempli : un autre compte connecté ne doit jamais le lire. */
+  private cacheOwnerId: string | null = null;
 
   loadOwn<T>(): Promise<T> {
     return this.loadCached('own', () => firstValueFrom(this.api.getOwnDashboard<T>()));
@@ -26,6 +30,12 @@ export class DashboardDataService {
   }
 
   private loadCached<T>(key: string, fetch: () => Promise<T>): Promise<T> {
+    // Vérifié à chaque lecture (et non via un effect, asynchrone) : changement de compte sans rechargement.
+    const currentUserId = this.auth.currentUser()?.id ?? null;
+    if (currentUserId !== this.cacheOwnerId) {
+      this.cache.clear();
+      this.cacheOwnerId = currentUserId;
+    }
     if (!this.cache.has(key)) {
       this.cache.set(key, fetch());
     }

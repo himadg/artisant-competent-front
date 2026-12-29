@@ -73,6 +73,7 @@ export class ProfessionalDashboardShell implements OnInit {
   readonly selectedDemandEditable = this.state.selectedDemandEditable;
   readonly activeTab = this.state.activeTab;
   readonly workCity = this.state.workCity;
+  readonly paymentsLocked = this.state.paymentsLocked;
   readonly stripeSetupNeeded = this.state.stripeSetupNeeded;
   readonly stripeActionNeeded = this.state.stripeActionNeeded;
 
@@ -181,6 +182,8 @@ export class ProfessionalDashboardShell implements OnInit {
 
   setTab(tab: ProTab): void {
     this.activeTab.set(tab);
+    // Onglet gardé dans l'URL pour survivre à un rechargement (relu par profile-home).
+    void this.router.navigate([], { relativeTo: this.route, queryParams: { tab }, queryParamsHandling: 'merge', replaceUrl: true });
   }
 
   onDemandUpdated(updated: DemandDetail): void {

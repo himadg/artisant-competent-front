@@ -1,5 +1,5 @@
 import { Address } from './address';
-import { Role } from './user';
+import { ProRejectionReason, Role } from './user';
 
 export interface Trade { id: string; name: string; }
 
@@ -22,7 +22,7 @@ export interface ProfessionalProfile {
   idFrontUrl: string | null;
   idBackKey: string;
   idBackUrl: string | null;
-  diplomas: { id: string; documentName: string; expiryDate: string; fileKey: string; url: string | null }[];
+  diplomas: { id: string; documentName: string; expiryDate: string; fileKey: string; url: string | null; isRcPro: boolean; isDecennial: boolean }[];
   // RIB désactivé (plus demandé aux pros)
   // ribKey: string;
   // ribUrl: string | null;
@@ -60,6 +60,9 @@ export interface ProfessionalDashboardData {
   birthDate: string;
   createdAt: string;
   status: 'PENDING_VALIDATION' | 'ACTIVE' | 'REJECTED';
+  rejectedAt: string | null;
+  rejectionReason: ProRejectionReason | null;
+  rejectionDetails: string | null;
   role: Role;
   address: Address;
   professionalProfile: ProfessionalProfile;

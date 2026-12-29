@@ -1,0 +1,30 @@
+<div class="flex fixed inset-0 z-50 justify-center items-center p-4 bg-black/60" (click)="onOverlayClick($event)">
+    <div class="flex overflow-auto relative flex-col max-w-2xl max-h-[90%] rounded-xl bg-white shadow-xl" role="dialog" aria-modal="true">
+        <button
+            type="button"
+            class="absolute top-2 right-3 text-2xl text-gray-500 hover:text-gray-800"
+            [attr.aria-label]="'common.close' | transloco"
+            (click)="closed.emit()"
+        >
+            ×
+        </button>
+
+        @if (images().length > 1) {
+            <div class="flex gap-4 justify-center items-center p-3 text-sm">
+                <button type="button" class="px-3 py-1 rounded border disabled:opacity-40" [disabled]="index() === 0" (click)="previous()" [attr.aria-label]="'dashboard.goodPractices.pagination.prev' | transloco">‹</button>
+                <span>{{ 'dashboard.goodPractices.pagination.page' | transloco: { current: index() + 1, total: images().length } }}</span>
+                <button type="button" class="px-3 py-1 rounded border disabled:opacity-40" [disabled]="index() === images().length - 1" (click)="next()" [attr.aria-label]="'dashboard.goodPractices.pagination.next' | transloco">›</button>
+            </div>
+        }
+
+        <img [src]="current()" [alt]="altKey() | transloco" class="w-full h-auto" />
+
+        @if (images().length > 1) {
+            <div class="flex gap-4 justify-center items-center p-3 text-sm">
+                <button type="button" class="px-3 py-1 rounded border disabled:opacity-40" [disabled]="index() === 0" (click)="previous()" [attr.aria-label]="'dashboard.goodPractices.pagination.prev' | transloco">‹</button>
+                <span>{{ 'dashboard.goodPractices.pagination.page' | transloco: { current: index() + 1, total: images().length } }}</span>
+                <button type="button" class="px-3 py-1 rounded border disabled:opacity-40" [disabled]="index() === images().length - 1" (click)="next()" [attr.aria-label]="'dashboard.goodPractices.pagination.next' | transloco">›</button>
+            </div>
+        }
+    </div>
+</div>

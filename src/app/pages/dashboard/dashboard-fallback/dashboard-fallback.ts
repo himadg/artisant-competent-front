@@ -10,6 +10,7 @@ import { AuthService } from '../../../core/services/auth.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslocoModule],
   templateUrl: './dashboard-fallback.html',
+  styleUrl: './dashboard-fallback.scss',
 })
 export class DashboardFallback {
   private readonly authService = inject(AuthService);

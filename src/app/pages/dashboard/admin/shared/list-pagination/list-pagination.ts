@@ -8,6 +8,7 @@ import { TranslocoModule } from '@jsverse/transloco';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, TranslocoModule],
   templateUrl: './list-pagination.html',
+  styleUrl: './list-pagination.scss',
 })
 export class ListPagination {
   page = input.required<number>();

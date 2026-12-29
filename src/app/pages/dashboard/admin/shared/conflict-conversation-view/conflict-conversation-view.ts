@@ -13,6 +13,7 @@ import { PreviewDocument } from '../../../../../shared/interfaces/preview-docume
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [CommonModule, TranslocoModule, LocalizedDatePipe],
   templateUrl: './conflict-conversation-view.html',
+  styleUrl: './conflict-conversation-view.scss',
 })
 export class ConflictConversationView {
   messages = input.required<ConflictConversationMessage[]>();

@@ -1,4 +1,12 @@
 {
+  "proRejection": {
+    "reasons": {
+      "MISSING_INFO": "Missing information",
+      "INVALID_INFO": "Incorrect information",
+      "MISSING_DOCUMENT": "Missing document",
+      "INVALID_DOCUMENT": "Incorrect document"
+    }
+  },
   "quote": {
     "title": "Quote",
     "subtitle": "Draw up a clear, detailed and professional quote.",
@@ -2942,7 +2950,7 @@
     },
     "chooseType": "What type of account would you like to create?",
     "title": "Sign up as an individual",
-    "workingAddressHelpAlt": "Geolocation address instructions",
+    "workingAddressHelpAlt": "Address instructions",
     "addPhoto": "Add a photo",
     "addId": "Add an ID card",
     "addRib": "Add bank account (RIB)",
@@ -3076,7 +3084,7 @@
       "intro3": "Each professional is responsible for verifying that they comply with the legal, regulatory and documentary obligations applicable to their activity.",
       "warning": "Any missing, expired or non-compliant mandatory document may result in the refusal or suspension of registration.",
       "consultHelper": "For guidance, consult the following document:",
-      "obligationsBtn": "Employment mode - Your documentary obligations and insurance by trade",
+      "obligationsBtn": "User guide - Your documentary obligations and insurance by trade",
       "examplesLabel": "Examples:",
       "examples": "RC Pro, decennial insurance, Qualibat, RGE, Qualifelec, QualiPAC, Certibiocide, refrigeration capacity certificate, mandatory CERFA forms, diplomas, accreditations, professional certifications, employer certificates, qualification documents, etc.",
       "colName": "Name the document explicitly",
@@ -3092,7 +3100,7 @@
     "confirmDeleteFile": "Delete this file?",
     "onCall": "I am on call 24/7",
     "requiredFieldsNotice": "All required fields are marked with a *",
-    "goodPracticesBtn": "Employment mode - View good practices",
+    "goodPracticesBtn": "User guide - View good practices",
     "goodPracticesAlt": "Professional good practices",
     "insuranceExplanation": "Please provide your RC Pro insurance, your decennial insurance, or both. At least one complete insurance is required.",
     "hours": {
@@ -3108,7 +3116,7 @@
       "guideAlt": "Sales tips instructions"
     },
     "workAddress": {
-      "guideBtn": "User guide - Geolocation address"
+      "guideBtn": "User guide - Address"
     },
     "cmod": {
       "guideBtn": "User guide - Digital Project Owner Advisor (CMOD)",
@@ -3245,7 +3253,7 @@
     "stripeInfo": "Once your registration has been approved by the administrator, remember to create your Stripe account from the \"{{tab}}\" tab of your dashboard: it's required to appear in the results of client searches, receive requests and payments.",
     "mediator": {
       "title": "My consumer mediator",
-      "guideBtn": "Employment mode - Consumer mediator user guide",
+      "guideBtn": "User guide - Consumer mediator",
       "description": "As a professional, you are legally required to designate a consumer mediator and share their contact details with your clients. Fill in your mediator's information below. If you don't have one yet, check the guide above to choose one.",
       "name": "Mediator name",
       "namePlaceholder": "E.g.: CM2C, CNPM Médiation Consommation...",
@@ -3826,6 +3834,7 @@
         "missing": "missing:"
       },
       "company": {
+        "logo": "Add or change the logo (optional)",
         "empty": "You don't have a company profile yet.",
         "add": "Add a profile",
         "status": "Status",
@@ -3882,7 +3891,9 @@
         "document": "Add the file and its expiry date (and a name for other documents).",
         "identity": "First name, last name, email and phone are required.",
         "documentExpired": "This expiry date has already passed.",
-        "rcProExpired": "This liability certificate has expired."
+        "insuranceExpired": "This insurance certificate has expired.",
+        "duplicateInsurance": "You have already uploaded a certificate of this type with the same expiry date. Delete it first if you want to replace it.",
+        "insuranceType": "Choose the insurance type (RC Pro or décennale)."
       },
       "missing": {
         "photo": "photo",
@@ -3896,19 +3907,30 @@
         "description": "description",
         "trade": "trade",
         "openingHours": "opening hours",
-        "document": "liability certificate"
+        "document": "RC Pro or ten-year insurance certificate"
       },
       "locked": "This section will be available once your account is validated.",
       "professionalEmail": "Professional email",
       "documents": {
-        "rcPro": "Professional liability certificate",
-        "rcProHint": "Required. Enter its expiry date.",
+        "help": {
+          "title": "Mandatory insurance and professional documents",
+          "insurance": "A valid professional liability (RC Pro) or ten-year (décennale) insurance is required for your profile to be complete.",
+          "others": "Also add, under “Other documents”, the certifications, authorisations, diplomas or CERFA forms required for the trades you selected. Each professional remains responsible for checking that they comply with the legal, regulatory and documentary obligations applicable to their business.",
+          "warning": "Any missing, expired or non-compliant mandatory document may lead to the rejection or suspension of your registration.",
+          "examples": "Qualibat, RGE, Qualifelec, QualiPAC, Certibiocide, refrigerant handling certificate, mandatory CERFA forms, diplomas, authorisations, professional certifications, employer certificates, proof of qualification, etc."
+        },
+        "insurance": "Professional liability (RC Pro) or ten-year (décennale) insurance",
+        "insuranceHint": "Required: either one is enough. Enter its expiry date.",
+        "insuranceType": "Insurance type",
+        "types": {
+          "RC_PRO": "Professional liability certificate (RC Pro)",
+          "DECENNIAL": "Ten-year insurance certificate (décennale)"
+        },
         "expiry": "Expiry date",
-        "other": "Other documents (ten-year insurance, diplomas) — optional",
+        "other": "Other documents (diplomas…)",
         "view": "View",
         "delete": "Delete",
-        "confirmDelete": "Delete this document?",
-        "logo": "Add or change the logo (optional)"
+        "confirmDelete": "Delete this document?"
       }
     },
     "title": "Dashboard",
@@ -3955,11 +3977,35 @@
       "noResults": "No results",
       "searchPlaceholder": "Search…",
       "nav": {
-        "pendingPros": "Pending pros",
         "pros": "Pros",
         "individuals": "Individuals",
         "demands": "Requests",
         "missions": "Missions"
+      },
+      "pros": {
+        "tabs": {
+          "INCOMPLETE": "Incomplete",
+          "PENDING_VALIDATION": "Pending",
+          "ACTIVE": "Approved",
+          "REJECTED": "Rejected",
+          "BANNED": "Banned",
+          "DELETED": "Deleted"
+        },
+        "rejection": {
+          "title": "Application rejected",
+          "on": "Rejected on",
+          "by": "by {{name}}",
+          "hint": "The professional can correct their profile and resubmit their application: it will then reappear in the “Pending” tab."
+        }
+      },
+      "incomplete": {
+        "missingCount": "{{count}} missing",
+        "missingFields": "Missing information",
+        "reminders": "Automatic reminders",
+        "remindersSent": "Reminders sent",
+        "lastReminder": "Last reminder",
+        "noReminderYet": "No reminder sent yet",
+        "remindersSchedule": "The professional automatically receives a reminder email on day 3, 7, 14 and 30 after signing up, as long as their profile is incomplete."
       },
       "pagination": {
         "previous": "Previous",
@@ -3978,6 +4024,8 @@
         "client": "Client",
         "author": "Request author",
         "recipients": "Recipients",
+        "publishedOn": "Published on",
+        "trade": "Trade",
         "photos": "Photos",
         "viewMission": "View mission"
       },
@@ -4022,6 +4070,7 @@
       "managerPhone": "Manager phone",
       "professionalEmail": "Professional email",
       "notProvided": "Not provided",
+      "dataDeleted": "Information deleted",
       "companyAddress": "Company address",
       "experience": "Experience",
       "years": "years",
@@ -4069,22 +4118,16 @@
       "dayOnCall": "On call",
       "rejectModal": {
         "title": "Reject {{name}}'s application",
-        "warning": "This action cannot be undone: the account, its information and its documents will be deleted. The person will receive an email with the reason and will be able to register again.",
+        "warning": "The account will be marked as rejected: the person will receive an email with the reason, will be able to correct their profile from their dashboard and resubmit their application.",
         "reasonLabel": "Reason for rejection",
         "reasonPlaceholder": "Select a reason",
-        "reasons": {
-          "MISSING_INFO": "Missing information",
-          "INVALID_INFO": "Incorrect information",
-          "MISSING_DOCUMENT": "Missing document",
-          "INVALID_DOCUMENT": "Incorrect document"
-        },
         "detailsLabel": "Details (optional)",
-        "detailsPlaceholder": "E.g. the back of the ID document is unreadable. This text will be included in the email sent.",
+        "detailsPlaceholder": "E.g. the RC Pro certificate is unreadable. This text will be included in the email sent and shown in the professional's dashboard.",
         "cancel": "Cancel",
-        "submit": "Reject and delete the account",
+        "submit": "Reject the application",
         "submitting": "Rejecting…",
-        "success": "Application rejected: the account has been deleted and the rejection email sent.",
-        "mailFailed": "The account has been deleted, but the rejection email could not be sent to {{email}}. Please notify the person manually.",
+        "success": "Application rejected: the rejection email has been sent.",
+        "mailFailed": "The application has been rejected, but the rejection email could not be sent to {{email}}. Please notify the person manually.",
         "error": "The rejection failed. Please try again."
       },
       "userStatus": {
@@ -4092,7 +4135,8 @@
         "PENDING_VALIDATION": "Pending",
         "ACTIVE": "Active",
         "REJECTED": "Rejected",
-        "BANNED": "Banned"
+        "BANNED": "Banned",
+        "DELETED": "Deleted"
       },
       "banModal": {
         "title": "Ban {{name}}",
@@ -4119,6 +4163,21 @@
         "bannedNotice": "This account is banned",
         "bannedUntil": "Until",
         "bannedPermanent": "Permanent"
+      },
+      "deleteModal": {
+        "title": "Delete {{name}}",
+        "warning": "This action is irreversible. Personal documents (ID, bank details) will be deleted immediately. Quotes and completion reports are kept for the 10-year legal retention period.",
+        "reasonLabel": "Reason",
+        "reasonPlaceholder": "Explain the reason for the deletion.",
+        "confirmationLabel": "To confirm, type the company name: {{name}}",
+        "confirmationPlaceholder": "Company name",
+        "confirmationMismatch": "The text entered does not match the company name.",
+        "cancel": "Cancel",
+        "submit": "Delete",
+        "submitting": "Deleting…",
+        "success": "Account deleted.",
+        "mailFailed": "The account was deleted, but the email could not be sent to {{email}}. Notify the person manually.",
+        "error": "Deletion failed. Please try again."
       },
       "conflicts": {
         "title": "Disputes",
@@ -4239,7 +4298,14 @@
         "pendingTitle": "Profile under review",
         "pendingBody": "Your profile is currently being reviewed by our team. It will be visible to clients once approved.",
         "rejectedTitle": "Registration rejected",
-        "rejectedBody": "Your profile could not be approved. Please check your documents or contact support."
+        "rejectedBody": "Correct or complete your profile, then resubmit your application so that our team can review it again.",
+        "rejectedReason": "Reason:",
+        "resubmit": "Resubmit my application",
+        "resubmitting": "Sending…",
+        "resubmitNeedsComplete": "Your profile must be complete before you can resubmit your application.",
+        "resubmitSuccess": "Your application has been resubmitted and is awaiting approval again.",
+        "resubmitIncomplete": "Your profile is incomplete: complete it before resubmitting your application.",
+        "resubmitError": "Resubmitting your application failed. Please try again."
       },
       "docs": {
         "idFront": "ID card (front)",
@@ -4299,6 +4365,7 @@
       "mediatorAdditionalInfo": "Additional information",
       "mediatorNone": "No mediator provided",
       "additionalRemarks": "Personal remarks",
+      "additionalRemarksHint": "Details about yourself",
       "companyInfo": "Company information",
       "siret": "SIRET",
       "companyName": "Company name",
@@ -4311,6 +4378,7 @@
       "onCallYes": "Yes",
       "onCallNo": "No",
       "companyRemarks": "Company remarks",
+      "companyRemarksHint": "Details about your company",
       "noneProvided": "Not provided",
       "expiresOn": "Expires on",
       "description": "Description",

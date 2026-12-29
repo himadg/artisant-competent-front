@@ -27,7 +27,7 @@
                 >
                     <option value="" disabled>{{ 'dashboard.admin.rejectModal.reasonPlaceholder' | transloco }}</option>
                     @for (reason of reasons; track reason) {
-                        <option [value]="reason">{{ 'dashboard.admin.rejectModal.reasons.' + reason | transloco }}</option>
+                        <option [value]="reason">{{ 'proRejection.reasons.' + reason | transloco }}</option>
                     }
                 </select>
             </div>

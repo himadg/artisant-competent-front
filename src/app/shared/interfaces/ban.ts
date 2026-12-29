@@ -5,7 +5,13 @@ export interface BanUserPayload {
   reason: string;
 }
 
-export interface BanUserResult {
+export interface DeleteProfessionalPayload {
+  reason: string;
+  confirmation: string;
+}
+
+/** Résultat commun à toute action admin déclenchant un email (ban, suppression...). */
+export interface AdminMailActionResult {
   mailSent: boolean;
   email: string;
 }
