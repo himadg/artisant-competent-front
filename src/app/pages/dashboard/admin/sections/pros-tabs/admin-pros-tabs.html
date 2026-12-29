@@ -1,0 +1,15 @@
+<nav class="flex justify-between md:justify-start overflow-x-auto gap-1 px-2 md:px-0 mb-4 border-b border-gray-200 shrink-0" [attr.aria-label]="'dashboard.admin.nav.pros' | transloco">
+    @for (tab of tabs; track tab.path) {
+        <a
+            [routerLink]="tab.path"
+            routerLinkActive="!border-gray-900 !text-gray-900"
+            class="px-3 py-2 -mb-px text-sm font-medium !text-gray-500 whitespace-nowrap border-b-4 border-transparent hover:text-gray-700"
+        >
+            {{ tab.label | transloco }}
+        </a>
+    }
+</nav>
+
+<div class="flex relative flex-col flex-1 min-h-0">
+    <router-outlet />
+</div>

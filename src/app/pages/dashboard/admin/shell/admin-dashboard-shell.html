@@ -8,10 +8,7 @@
         </div>
 
         <div class="admin-tabs-row shrink-0 md:mb-6">
-            <nav class="admin-tabs" #tabsRow (scroll)="onTabsScroll()">
-                <a routerLink="pending-pros" routerLinkActive="gp-tab--active" [routerLinkActiveOptions]="{ exact: false }" class="gp-tab">
-                    {{ 'dashboard.admin.nav.pendingPros' | transloco }}
-                </a>
+            <nav class="admin-tabs px-2 md:px-0" #tabsRow (scroll)="onTabsScroll()">
                 <a routerLink="pros" routerLinkActive="gp-tab--active" [routerLinkActiveOptions]="{ exact: false }" class="gp-tab">
                     {{ 'dashboard.admin.nav.pros' | transloco }}
                 </a>

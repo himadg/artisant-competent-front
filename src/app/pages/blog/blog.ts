@@ -5,5 +5,6 @@ import { TranslocoModule } from '@jsverse/transloco';
   standalone: true,
   imports: [TranslocoModule],
   templateUrl: './blog.html',
+  styleUrl: './blog.scss',
 })
 export class BlogPage {}

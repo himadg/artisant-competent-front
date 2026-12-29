@@ -11,6 +11,7 @@ import { TranslocoModule } from '@jsverse/transloco';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslocoModule],
   templateUrl: './legal-sections.html',
+  styleUrl: './legal-sections.scss',
 })
 export class LegalSections {
   readonly titleKey = input.required<string>();

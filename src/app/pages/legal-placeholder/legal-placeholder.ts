@@ -31,6 +31,7 @@ const LEGAL_DOC_CONTENT: Record<LegalDoc, { titleKey: string; keys: string[] }> 
   standalone: true,
   imports: [TranslocoModule, LegalSections],
   templateUrl: './legal-placeholder.html',
+  styleUrl: './legal-placeholder.scss',
 })
 export class LegalPlaceholderPage {
   private readonly route = inject(ActivatedRoute);

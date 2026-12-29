@@ -10,7 +10,7 @@
     "watch": "ng build --watch --configuration development",
     "build": "ng build",
     "build:staging": "node scripts/generate-config.js && ng build -c staging && node scripts/csp-hashes.js",
-    "build:prod": "node scripts/generate-config.js && ng build -c production && node scripts/csp-hashes.js",
+    "build:prod": "node scripts/generate-config.js && node --max-old-space-size=8192 ./node_modules/.bin/ng build -c production && node scripts/csp-hashes.js",
     "test": "ng test",
     "ssr": "npm run build && node dist/artisan-competent/server/server.mjs",
     "update-csp": "ng build && node scripts/csp-hashes.js --update"

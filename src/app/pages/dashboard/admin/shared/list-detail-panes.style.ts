@@ -5,6 +5,12 @@
 // — ne couvre que la zone sous le header/la nav admin, qui restent donc toujours accessibles.
 export const LIST_DETAIL_PANES_STYLE = `
   @media (max-width: 768px) {
+    /* Cadre des panneaux : sans overflow hidden, le panneau décalé hors écran crée un scroll horizontal. */
+    :host {
+      position: relative;
+      overflow: hidden;
+    }
+
     .admin-list-pane,
     .admin-detail-pane {
       position: absolute;

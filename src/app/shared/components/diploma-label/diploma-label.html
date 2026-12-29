@@ -1,0 +1,7 @@
+@if (diploma().isRcPro) {
+    {{ 'dashboard.profileHome.documents.types.RC_PRO' | transloco }}
+} @else if (diploma().isDecennial) {
+    {{ 'dashboard.profileHome.documents.types.DECENNIAL' | transloco }}
+} @else {
+    {{ diploma().documentName }}
+}

@@ -26,6 +26,7 @@ export const addressGroupControls = () => ({
   // Détection par défaut : les bordures rouges dépendent de l'état du FormGroup du parent (touched après un envoi refusé).
   imports: [ReactiveFormsModule, TranslocoModule],
   templateUrl: './address-fields.html',
+  styleUrl: './address-fields.scss',
 })
 export class AddressFields {
   private readonly geocoding = inject(GeocodingService);

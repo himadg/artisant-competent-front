@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, computed, effect, inject, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, ChangeDetectionStrategy, ChangeDetectorRef, Component, DestroyRef, OnInit, computed, effect, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormArray, FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
@@ -7,7 +7,8 @@ import { TranslocoModule, TranslocoService } from '@jsverse/transloco';
 import { firstValueFrom } from 'rxjs';
 import { FlashMessageService } from '../../../../../core/services/flash-message.service';
 import { SiretService } from '../../../../../core/services/siret.service';
-import { MissingProfileField, ProfessionalStatus, UserApiService } from '../../../../../core/services/user-api.service';
+import { ProfessionalStatus, UserApiService } from '../../../../../core/services/user-api.service';
+import { InsuranceType, MissingProfileField } from '../../../../../shared/interfaces/professional-profile';
 import { formatFirstName, formatLastName, normalizeName, normalizePhone } from '../../../../../core/utils/common-utils';
 import { NAME_REGEXP, SIRET_REGEXP } from '../../../../../core/utils/regexp';
 import {
@@ -26,10 +27,14 @@ import {
 } from '../../../../../core/utils/validators';
 import { ALLOWED_DOCUMENT_TYPES, ALLOWED_IMAGE_TYPES, isFileTypeAllowed } from '../../../../../core/utils/file-types';
 import { AddressFields, addressGroupControls } from '../../../../../shared/components/address-fields/address-fields';
+import { DiplomaLabel } from '../../../../../shared/components/diploma-label/diploma-label';
+import { ImageHelpModal } from '../../../../../shared/components/image-help-modal/image-help-modal';
+import { VideoModal } from '../../../../../shared/components/video-modal/video-modal';
 import { ProfessionalDashboardStateService, ProTab } from '../../professional-dashboard-state.service';
 
 const WEEK_DAYS = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'] as const;
 const DESCRIPTION_MAX = 2000;
+const REMARKS_MAX = 500;
 
 interface SavedDay { day: string; closed: boolean; onCall: boolean; intervals: { start: string; end: string }[] }
 type SiretStatus = 'idle' | 'loading' | 'valid' | 'invalid' | 'closed';
@@ -53,17 +58,33 @@ const mediatorAllOrNone: ValidatorFn = (g: AbstractControl): ValidationErrors | 
   return values.some(Boolean) && !values.every(Boolean) ? { mediatorIncomplete: true } : null;
 };
 
-/**
- * Contenu de « Infos personnelles » : les onglets Données personnelles, Entreprise, Documents et Avis
- * (affichés par le shell). Données personnelles et Entreprise sont chacun un seul formulaire validé,
- * enregistré d'un seul coup par le bouton « Enregistrer » en bas de l'onglet.
- */
+const GOOD_PRACTICES_IMAGES = [
+  'assets/img/help-good-practices-for-pro-1.png',
+  'assets/img/help-good-practices-for-pro-2.png',
+  'assets/img/help-good-practices-for-pro-3.png',
+] as const;
+const MEDIATOR_GUIDE_IMAGES = ['assets/img/help-consumer-ombudsman.png'] as const;
+const DOC_OBLIGATIONS_IMAGES = ['assets/img/help-doc-obligations-pro.jpeg'] as const;
+const DESCRIPTION_GUIDE_IMAGES = ['assets/img/help-company-description.jpeg'] as const;
+const WORK_ADDRESS_GUIDE_IMAGES = ['assets/img/help-working-address.png'] as const;
+const HOURS_GUIDE_IMAGES = ['assets/img/help-hours-vacations-oncalls.png'] as const;
+const CMOD_GUIDE_IMAGES = ['assets/img/help-cmod.jpeg'] as const;
+/** Expérience à partir de laquelle le guide CMOD s'affiche (comme dans l'ancien formulaire). */
+const CMOD_MIN_YEARS = 3;
+
+const DOCUMENT_ERROR_KEYS: Record<string, string> = {
+  INSURANCE_EXPIRED: 'dashboard.profileHome.errors.insuranceExpired',
+  DUPLICATE_INSURANCE: 'dashboard.profileHome.errors.duplicateInsurance',
+};
+
 @Component({
   selector: 'professional-profile-home',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [DatePipe, FormsModule, ReactiveFormsModule, TranslocoModule, AddressFields],
+  imports: [DatePipe, FormsModule, ReactiveFormsModule, TranslocoModule, AddressFields, DiplomaLabel, ImageHelpModal, VideoModal],
   templateUrl: './professional-profile-home.html',
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  styleUrl: './professional-profile-home.scss',
 })
 export class ProfessionalProfileHome implements OnInit {
   private readonly state = inject(ProfessionalDashboardStateService);
@@ -92,6 +113,37 @@ export class ProfessionalProfileHome implements OnInit {
 
   readonly profileComplete = computed(() => this.status()?.profileComplete ?? false);
   readonly missing = computed(() => new Set<MissingProfileField>(this.status()?.missingFields ?? []));
+  readonly resubmitting = signal(false);
+
+  // ── Aides (modes d'emploi) ─────────────────────────────────────────────
+  readonly GOOD_PRACTICES_IMAGES = GOOD_PRACTICES_IMAGES;
+  readonly MEDIATOR_GUIDE_IMAGES = MEDIATOR_GUIDE_IMAGES;
+  readonly DOC_OBLIGATIONS_IMAGES = DOC_OBLIGATIONS_IMAGES;
+  readonly DESCRIPTION_GUIDE_IMAGES = DESCRIPTION_GUIDE_IMAGES;
+  readonly WORK_ADDRESS_GUIDE_IMAGES = WORK_ADDRESS_GUIDE_IMAGES;
+  readonly HOURS_GUIDE_IMAGES = HOURS_GUIDE_IMAGES;
+  readonly CMOD_GUIDE_IMAGES = CMOD_GUIDE_IMAGES;
+  /** Images de la fenêtre d'aide ouverte (null = fermée). */
+  readonly helpImages = signal<readonly string[] | null>(null);
+  readonly goodPracticesVideoOpen = signal(false);
+
+  /** Dossier refusé, profil corrigé : renvoi en validation (le back revérifie que le profil est complet). */
+  async resubmit(): Promise<void> {
+    const d = this.data();
+    if (!d || this.resubmitting()) return;
+    this.resubmitting.set(true);
+    try {
+      await firstValueFrom(this.userApi.resubmitProfessional(d.id));
+      this.flash.set({ type: 'success', key: 'dashboard.pro.status.resubmitSuccess' });
+      this.state.reload();
+    } catch (err) {
+      const incomplete = (err as { error?: { code?: string } })?.error?.code === 'PROFILE_INCOMPLETE';
+      this.flash.set({ type: 'error', key: incomplete ? 'dashboard.pro.status.resubmitIncomplete' : 'dashboard.pro.status.resubmitError' });
+      this.refreshStatus();
+    } finally {
+      this.resubmitting.set(false);
+    }
+  }
   /** « Ajouter un profil » : tant que rien de l'entreprise n'a été renseigné, on propose d'abord le bouton. */
   readonly companyStarted = signal(false);
 
@@ -101,7 +153,6 @@ export class ProfessionalProfileHome implements OnInit {
     lastName: ['', [Validators.required, Validators.maxLength(100), Validators.pattern(NAME_REGEXP)]],
     email: ['', [Validators.required, Validators.email]],
     managerPhone: ['', [Validators.required, phoneFrValidator]],
-    professionalEmail: ['', optionalEmailValidator],
     gender: ['', Validators.required],
     birthDate: ['', [Validators.required, pastDateValidator, adultValidator]],
     address: this.fb.nonNullable.group(addressGroupControls()),
@@ -119,6 +170,7 @@ export class ProfessionalProfileHome implements OnInit {
       companyName: ['', [Validators.required, Validators.maxLength(150), (c: AbstractControl) => this.companyNameMatchesSiret(c)]],
       siret: ['', [Validators.required, siretFormat, () => this.siretStatusError()]],
       companyStatus: ['', Validators.required],
+      professionalEmail: ['', optionalEmailValidator],
       description: ['', [Validators.required, Validators.maxLength(DESCRIPTION_MAX)]],
       tradeIds: [[] as string[], Validators.required],
       workAddress: this.fb.nonNullable.group(addressGroupControls()),
@@ -139,22 +191,22 @@ export class ProfessionalProfileHome implements OnInit {
       mediatorWebsite: ['', urlValidator],
       mediatorContactMethod: [''],
       mediatorAdditionalInfo: ['', Validators.maxLength(500)],
-      additionalRemarks: ['', Validators.maxLength(500)],
+      additionalRemarks: ['', Validators.maxLength(REMARKS_MAX)],
       trustName: [''],
       trustPhone: ['', optionalPhoneFrValidator],
       suppliers: [[] as string[]],
-      companyRemarks: ['', Validators.maxLength(500)],
+      companyRemarks: ['', Validators.maxLength(REMARKS_MAX)],
     },
     { validators: [trustedContactValidator, mediatorAllOrNone] },
   );
   readonly allTrades = signal<{ id: string; name: string }[]>([]);
+  readonly remarksMax = REMARKS_MAX;
   readonly savingCompany = signal(false);
   readonly companyError = signal<string | null>(null);
   readonly hoursTouched = signal(false);
   readonly descriptionLength = signal(0);
   supplierInput = '';
-  /** Deux envois distincts : l'attestation RC Pro (obligatoire) et les documents facultatifs. */
-  readonly rcPro = { name: '', expiry: '', file: null as File | null };
+  readonly insurance = { type: '' as InsuranceType | '', name: '', expiry: '', file: null as File | null };
   readonly other = { name: '', expiry: '', file: null as File | null };
   readonly savingDoc = signal(false);
 
@@ -185,6 +237,11 @@ export class ProfessionalProfileHome implements OnInit {
       .subscribe((v) => this.descriptionLength.set(v.length));
   }
 
+  /** Lu directement sur le contrôle : le formulaire est hydraté sans émettre de valueChanges. */
+  showCmodGuide(): boolean {
+    return (this.companyForm.controls.yearsExperience.value ?? 0) >= CMOD_MIN_YEARS;
+  }
+
   get hours(): FormArray<FormGroup> {
     return this.companyForm.controls.hours as unknown as FormArray<FormGroup>;
   }
@@ -192,7 +249,7 @@ export class ProfessionalProfileHome implements OnInit {
   ngOnInit(): void {
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const tab = params.get('tab') as ProTab | null;
-      if (tab && ['personal', 'company', 'documents', 'reviews'].includes(tab)) this.tab.set(tab);
+      this.tab.set(tab && ['personal', 'company', 'documents', 'reviews'].includes(tab) ? tab : 'personal');
     });
     this.userApi.getAllTrades().subscribe((t) => this.allTrades.set(t));
     this.refreshStatus();
@@ -220,7 +277,6 @@ export class ProfessionalProfileHome implements OnInit {
       lastName: d?.lastName ?? '',
       email: d?.email ?? '',
       managerPhone: p.managerPhone ?? '',
-      professionalEmail: p.professionalEmail ?? '',
       gender: d?.gender ?? '',
       birthDate: d?.birthDate ? String(d.birthDate).slice(0, 10) : '',
       address,
@@ -232,6 +288,7 @@ export class ProfessionalProfileHome implements OnInit {
         companyName: p.companyName ?? '',
         siret: p.siret ?? '',
         companyStatus: p.companyStatus ?? '',
+        professionalEmail: p.professionalEmail ?? '',
         description: p.description ?? '',
         tradeIds: (p.trades ?? []).map((t: { id: string }) => t.id),
         workAddress,
@@ -351,10 +408,7 @@ export class ProfessionalProfileHome implements OnInit {
     try {
       await firstValueFrom(this.userApi.updateUser(d.id, payload as never));
       await firstValueFrom(
-        this.userApi.patchProfessional(d.id, {
-          managerPhone: normalizePhone(v.managerPhone),
-          professionalEmail: v.professionalEmail.trim() || null,
-        }),
+        this.userApi.patchProfessional(d.id, { managerPhone: normalizePhone(v.managerPhone) }),
       );
       this.saved.address = JSON.stringify(v.address);
       this.flash.set({ type: 'success', key: 'dashboard.profileHome.saved' });
@@ -422,8 +476,8 @@ export class ProfessionalProfileHome implements OnInit {
     if (matched) {
       errorSignal.set('dashboard.profileHome.fieldErrors.formInvalid');
       this.scrollToFirstError();
-    } else if (code === 'RC_PRO_EXPIRED') {
-      errorSignal.set('dashboard.profileHome.errors.rcProExpired');
+    } else if (code === 'INSURANCE_EXPIRED') {
+      errorSignal.set('dashboard.profileHome.errors.insuranceExpired');
     } else {
       this.flash.set({ type: 'error', key: 'dashboard.profileHome.errors.generic' });
     }
@@ -568,6 +622,7 @@ export class ProfessionalProfileHome implements OnInit {
     const payload: Record<string, unknown> = {
       companyName: v.companyName.trim(),
       companyStatus: v.companyStatus,
+      professionalEmail: v.professionalEmail.trim() || null,
       description: v.description.trim(),
       tradeIds: v.tradeIds,
       onCall: v.onCall,
@@ -630,7 +685,7 @@ export class ProfessionalProfileHome implements OnInit {
     return (this.data() as any)?.professionalProfile?.logoUrl ?? null;
   }
 
-  diplomas(): { id: string; documentName: string; expiryDate: string; url: string | null; isRcPro?: boolean }[] {
+  diplomas(): { id: string; documentName: string; expiryDate: string; url: string | null; isRcPro?: boolean; isDecennial?: boolean }[] {
     return (this.data() as any)?.professionalProfile?.diplomas ?? [];
   }
 
@@ -647,11 +702,18 @@ export class ProfessionalProfileHome implements OnInit {
     target.file = file;
   }
 
-  async saveDocument(kind: 'rcPro' | 'other', input: HTMLInputElement): Promise<void> {
+  async saveDocument(kind: 'insurance' | 'other', input: HTMLInputElement): Promise<void> {
+    if (this.savingDoc()) return;
+
     const d = this.data();
-    const doc = kind === 'rcPro' ? this.rcPro : this.other;
-    const name = kind === 'rcPro' ? 'Attestation RC Pro' : doc.name.trim();
-    if (!d || !doc.file || !name || !doc.expiry) {
+    const isInsurance = kind === 'insurance';
+    const doc = isInsurance ? this.insurance : this.other;
+    if (isInsurance && !this.insurance.type) {
+      this.companyError.set('dashboard.profileHome.errors.insuranceType');
+      return;
+    }
+    const name = isInsurance ? '' : doc.name.trim();
+    if (!d || !doc.file || (!isInsurance && !name) || !doc.expiry) {
       this.companyError.set('dashboard.profileHome.errors.document');
       return;
     }
@@ -662,20 +724,30 @@ export class ProfessionalProfileHome implements OnInit {
     this.companyError.set(null);
     const form = new FormData();
     form.append('diplomas', doc.file);
-    form.append('diplomasMeta', JSON.stringify([{ documentName: name, expiryDate: doc.expiry, isRcPro: kind === 'rcPro' }]));
+    form.append(
+      'diplomasMeta',
+      JSON.stringify([
+        {
+          documentName: name,
+          expiryDate: doc.expiry,
+          isRcPro: isInsurance && this.insurance.type === 'RC_PRO',
+          isDecennial: isInsurance && this.insurance.type === 'DECENNIAL',
+        },
+      ]),
+    );
     this.savingDoc.set(true);
     try {
       await firstValueFrom(this.userApi.saveProfessionalFiles(d.id, form));
       doc.file = null;
       doc.name = '';
       doc.expiry = '';
+      if (isInsurance) this.insurance.type = '';
       input.value = '';
       this.flash.set({ type: 'success', key: 'dashboard.profileHome.saved' });
       this.state.reload();
       this.refreshStatus();
     } catch (err) {
-      const expired = (err as { error?: { code?: string } })?.error?.code === 'RC_PRO_EXPIRED';
-      this.companyError.set(expired ? 'dashboard.profileHome.errors.rcProExpired' : 'dashboard.profileHome.errors.document');
+      this.companyError.set(DOCUMENT_ERROR_KEYS[(err as { error?: { code?: string } })?.error?.code ?? ''] ?? 'dashboard.profileHome.errors.document');
     } finally {
       this.savingDoc.set(false);
     }
