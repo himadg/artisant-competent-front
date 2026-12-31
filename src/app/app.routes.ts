@@ -37,6 +37,11 @@ export const routes: Routes = [
         loadChildren: () => import('./pages/dashboard/admin/admin.routes').then((r) => r.adminDashboardRoutes),
       },
       {
+        path: '',
+        canMatch: [roleMatch('DIRECTION')],
+        loadChildren: () => import('./pages/dashboard/direction/direction.routes').then((r) => r.directionDashboardRoutes),
+      },
+      {
         path: '**',
         loadComponent: () => import('./pages/dashboard/dashboard-fallback/dashboard-fallback').then((m) => m.DashboardFallback),
       },
